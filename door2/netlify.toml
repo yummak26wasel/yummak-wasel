@@ -1,0 +1,9 @@
+# الباب المؤقت لـ leemak.app على Netlify — لحد ما توافق أمازون على CloudFront
+# Netlify ← Import from Git ← yummak-wasel ← Base directory: door2
+[build]
+  publish = "site"
+  command = ""
+
+[build.environment]
+  # ما نحتاج بناء — بس Edge Function توصّل كل طلب للتطبيق على Cloudflare
+  NODE_VERSION = "20"
