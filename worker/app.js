@@ -416,8 +416,18 @@ export default {
       /* v591: الباب الثاني (mirror/main.ts على Deno) يوصل من رقم واحد لكل الزباين.
          إذا الطلب جاي منه فعلاً (المفتاح PROXY_KEY يطابق)، ناخذ رقم الزبون الحقيقي — حتى حد رسائل الواتساب يبقى لكل زبون.
          بدون المفتاح: رؤوس الباب الثاني تنشال وما نثق بيها. */
-      { const pk = h.get('x-leemak-proxy'), cip = h.get('x-leemak-client-ip') || '';
-        if (env.PROXY_KEY && pk === env.PROXY_KEY && /^[0-9a-fA-F:.]{3,45}$/.test(cip)) h.set('CF-Connecting-IP', cip);
+      { const pk = h.get('x-leemak-proxy');
+        if (env.PROXY_KEY && pk === env.PROXY_KEY) {
+          /* رقم الزبون: من الباب الثاني مباشرة، أو من أمازون (CloudFront-Viewer-Address = رقم:منفذ)،
+             أو من X-Forwarded-For (أمازون تضيف رقم الزبون بالآخر، وCloudflare تضيف بعده رقم أمازون) */
+          let cip = h.get('x-leemak-client-ip') || '';
+          const va = h.get('CloudFront-Viewer-Address') || '';
+          if (!cip && va) cip = va.slice(0, va.lastIndexOf(':')).replace(/^\[|\]$/g, '');
+          if (!cip) { const xs = (h.get('X-Forwarded-For') || '').split(',').map(x => x.trim()).filter(Boolean);
+            if (xs.length && xs[xs.length - 1] === (req.headers.get('CF-Connecting-IP') || '')) xs.pop();
+            cip = xs.length ? xs[xs.length - 1] : ''; }
+          if (/^[0-9a-fA-F:.]{3,45}$/.test(cip)) h.set('CF-Connecting-IP', cip);
+        }
         h.delete('x-leemak-proxy'); h.delete('x-leemak-client-ip'); }
       const init = { method: req.method, headers: h, redirect: 'manual' };
       if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
