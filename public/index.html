@@ -9033,11 +9033,22 @@ function tImg320(u){ u=oImg(u); return (/^\/m\/[\w\/.-]+\.webp$/.test(u) && !/\.
 /* v571: «ناس نتهم تعبان» — بالنت البطيء الكروت تاخذ نسخة 160px (أخف ٤ مرات، ‎~3KB) بدل 320px. تنصنع وقت النشر (tools/sbimg.mjs).
    إذا ما موجودة (صورة جديدة قبل النشر الجاي) ← ترجع للـ320 وحدها (معالج الخطأ تحت) */
 var __imgLite=false;
+/* v591: صور المحلات (الشعار والغلاف) صارت إلها نسخ صغيرة هم (tools/sbimg.mjs) — قبل جانت تنزل الأصل 70–260KB بكل كرت */
+function sImg(u){ const t=tImg320(u); return /^\/m\/[\w\/.-]+\.t\.webp$/.test(t) ? t.replace(/\.t\.webp$/,'.s.webp') : t }
+function covImg(u){ let sl=false; try{ sl=lzSlowNet() }catch(e){} return sl ? tImg320(u) : oImg(u) }
+/* v591: إذا نسخة /m/sb/ ما موجودة أو علكت ← نسخة صغيرة من Supabase (نفس اللي يطلبها sw.js) بدل الأصل الكبير */
+const SB_RND=(typeof SB_URL!=='undefined'?SB_URL:'https://obvxqyfmcmldruauhsgw.supabase.co')+'/storage/v1/render/image/public/images/';
+function sbAltUrl(path, rel){
+  if(/\.s\.webp$/.test(path)) return SB_RND+rel+'?width=160&height=160&resize=contain&quality=55';
+  if(/\.t\.webp$/.test(path)) return SB_RND+rel+'?width=320&height=320&resize=contain&quality=70';
+  return SB_PIMG+rel;
+}
 function tImg(u){ const t=tImg320(u); return (__imgLite && /^\/m\/[\w\/.-]+\.t\.webp$/.test(t)) ? t.replace(/\.t\.webp$/,'.s.webp') : t }
 document.addEventListener('error',e=>{ const t=e.target; if(!t||t.tagName!=='IMG') return;
   if(/\/m\/.+\.s\.webp$/.test(t.src)&&!t.dataset.sf){ t.dataset.sf='1'; t.dataset.tf='1'; t.src=t.src.replace(/\.s\.webp$/,'.t.webp'); return }   /* v571: النسخة الخفيفة ما موجودة ← 320.  v576: صارت قبل «الأصل» — قبل: صورة /m/sb/ خفيفة ناقصة تروح للأصل الكبير (‎~84KB) بالنت الضعيف */
   const m=/\/m\/sb\/(.+?)(?:\.[ts])?\.webp$/.exec(t.src||'');
-  if(m && !t.dataset.sbf){ t.dataset.sbf='1'; t.dataset.tf='1'; if(t.dataset.lz) t.dataset.lz=SB_PIMG+m[1]; t.src=SB_PIMG+m[1]; return }   /* v515: ما الها نسخة بعد ← الأصل */
+  if(m && !t.dataset.sbf){ t.dataset.sbf='1'; t.dataset.tf='1'; t.dataset.sbrel=m[1]; const a=sbAltUrl(t.src,m[1]); if(t.dataset.lz) t.dataset.lz=a; t.src=a; return }   /* v515: ما الها نسخة بعد ← v591: نسخة صغيرة من Supabase */
+  if(t.dataset.sbrel && !t.dataset.sbo && (t.src||'').indexOf(SB_RND)===0){ t.dataset.sbo='1'; const o=SB_PIMG+t.dataset.sbrel; if(t.dataset.lz) t.dataset.lz=o; t.src=o; return }   /* v591: الصغيرة فشلت ← الأصل */
   if(/\.t\.webp$/.test(t.src)&&!t.dataset.tf){ t.dataset.tf='1'; t.src=t.src.replace(/\.t\.webp$/,'.webp') } },true);
 function _cpThumb(p){
   return p.img
@@ -12460,7 +12471,7 @@ function shopCardHTML(s){
     const H=(typeof shopHours==='function')?shopHours(s):{close:''};
     const ps=pickFeatured(s);
     const feat=ps.length?`<div class="feat">${ps.map(pp=>`
-      <div class="fitem">${pp.img?`<img loading="lazy" decoding="async" src="${pp.img}">`:`<div class="fx">${s.type==='restaurant'?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3v8.5a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21"/><path d="M17 3c-1.6 1.4-2.4 3.4-2.4 5.6 0 1.6.8 2.6 2.4 2.9V21"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>'}</div>`}
+      <div class="fitem">${pp.img?`<img loading="lazy" decoding="async" src="${tImg(pp.img)}">`:`<div class="fx">${s.type==='restaurant'?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3v8.5a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21"/><path d="M17 3c-1.6 1.4-2.4 3.4-2.4 5.6 0 1.6.8 2.6 2.4 2.9V21"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>'}</div>`}
         <div class="fn">${esc(pp.name)}</div> <div class="fp">${pBase(pp).toLocaleString()}</div> </div>`).join('')}</div>`:'';
     const _st = shopSubtitle(s);
     const catsTxt = _st ? _st
@@ -12476,8 +12487,8 @@ function shopCardHTML(s){
     const rate=ratingTxt(s);
     return `<div class="shc-card ${op?'':'off'}" onclick="openShop('${s.id}')">
       <div class="shc-media">
-        ${s.cover_url?`<img loading="lazy" decoding="async" class="shc-cov" src="${s.cover_url}" alt="">`:(s.img?`<span class="shc-fill" style="--bg:url('${s.img}')"></span>`:'')}
-        <span class="shc-logo">${s.img?`<img loading="lazy" decoding="async" src="${s.img}" alt="">`:ic}</span>
+        ${s.cover_url?`<img loading="lazy" decoding="async" class="shc-cov" src="${covImg(s.cover_url)}" alt="">`:(s.img?`<span class="shc-fill" style="--bg:url('${tImg320(s.img)}')"></span>`:'')}
+        <span class="shc-logo">${s.img?`<img loading="lazy" decoding="async" src="${sImg(s.img)}" alt="">`:ic}</span>
         <span class="shc-chip rate">${rate}</span>
         ${discPct?`<span class="shc-chip disc">خصم <bdi dir="ltr">${discPct}%</bdi></span>`:(discFix?`<span class="shc-chip disc">خصم ${discFix.toLocaleString()}</span>`:'')}
         <button class="shc-heart${isFav(s.id)?' on':''}" onclick="event.stopPropagation();toggleFav('${s.id}');this.classList.toggle('on')" aria-label="مفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20.3 4.7 13a4.6 4.6 0 0 1 6.5-6.5l.8.8.8-.8A4.6 4.6 0 0 1 19.3 13z"/></svg></button>
@@ -12537,7 +12548,7 @@ function renderRecent(){
   sec.style.display=''; wrap.style.display='';
   tr.innerHTML=list.map(s=>{
     const r=shopRating(s);
-    return `<div class="rec-card" onclick="openShop('${s.id}')"><div class="rec-img${s.img?' bf':''}"${s.img?` style="--bg:url('${s.img}')"`:''}>${s.img?`<img loading="lazy" decoding="async" src="${s.img}" alt="">`:''}</div>
+    return `<div class="rec-card" onclick="openShop('${s.id}')"><div class="rec-img${s.img?' bf':''}"${s.img?` style="--bg:url('${tImg320(s.img)}')"`:''}>${s.img?`<img loading="lazy" decoding="async" src="${tImg320(s.img)}" alt="">`:''}</div>
       <div class="rec-name">${esc(s.name)}</div>
       <div class="rec-meta">${r?`<svg class="wic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 3.5 2.7 5.6 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 10l6-.9z"/></svg> ${r.avg.toFixed(1)}`:'جديد'}</div></div>`}).join('');
 }
@@ -12792,7 +12803,7 @@ function pfPump(){
 function lzLoad(img){
   if(!img || !img.dataset.lz || img.dataset.lzs) return;
   /* v524: إذا صورة من /m/sb/ علكت قبل بهالجلسة، الباقي نجيبه من الأصل مباشرة (ما ننتظر 7 ثواني لكل دفعة) */
-  if(LZ.sbStuck && !img.dataset.sbf){ const m2=/\/m\/sb\/(.+?)(?:\.[ts])?\.webp$/.exec(img.dataset.lz||''); if(m2){ img.dataset.sbf='1'; img.dataset.lz=SB_PIMG+m2[1] } }
+  if(LZ.sbStuck && !img.dataset.sbf){ const m2=/\/m\/sb\/(.+?)(?:\.[ts])?\.webp$/.exec(img.dataset.lz||''); if(m2){ img.dataset.sbf='1'; img.dataset.sbrel=m2[1]; img.dataset.lz=sbAltUrl(img.dataset.lz,m2[1]) } }   /* v591: صغيرة مو الأصل */
   img.dataset.lzs='1'; LZ.run++; const g=LZ.gen; if(!img.dataset.lz0) img.dataset.lz0=img.dataset.lz;
   /* v514: إذا صورة علكت (النت ضعيف) ما نبقى ننتظرها للأبد — بعد 7 ثواني نفك مكانها وتكمل الباقي، وهي تكمل تنزل وحدها */
   let fin=false; const rel=()=>{ if(fin) return false; fin=true; clearTimeout(tm); if(g===LZ.gen) LZ.run=Math.max(0,LZ.run-1); img.classList.add('lzok'); return true };
@@ -12802,7 +12813,7 @@ function lzLoad(img){
     if(_sl){ if(rel()) lzPump(); return }   /* v570: نت بطيء — ما نلغي الصورة (تكمل تنزل)، بس نفك مكانها */
     /* v524: نسخة /m/sb/ علكت 7 ثواني (اتصال عالك بعنوان التطبيق) ← نجيبها هسه من الأصل بـ Supabase بدل ما تنعاد بالأخير وتعلك مرة ثانية */
     const mm=(!img.complete && !img.dataset.sbf) ? /\/m\/sb\/(.+?)(?:\.[ts])?\.webp$/.exec(img.dataset.lz||'') : null;
-    if(mm){ fin=true; LZ.sbStuck=true; if(g===LZ.gen) LZ.run=Math.max(0,LZ.run-1); img.dataset.sbf='1'; img.removeAttribute('src'); delete img.dataset.lzs; img.dataset.lz=SB_PIMG+mm[1]; LZ.vq.unshift(img); lzPump(); return }
+    if(mm){ fin=true; LZ.sbStuck=true; if(g===LZ.gen) LZ.run=Math.max(0,LZ.run-1); img.dataset.sbf='1'; img.dataset.sbrel=mm[1]; img.removeAttribute('src'); delete img.dataset.lzs; img.dataset.lz=sbAltUrl(img.dataset.lz,mm[1]); LZ.vq.unshift(img); lzPump(); return }   /* v591: صغيرة مو الأصل */
     if(!img.dataset.lzr && !img.complete){   /* أول مرة: نلغي الطلب العالك (يفك الخط) ونرجعها لآخر الدور (بعد كل الصور) تنعاد */
       img.dataset.lzr='1'; fin=true; if(g===LZ.gen) LZ.run=Math.max(0,LZ.run-1); img.removeAttribute('src'); delete img.dataset.lzs; img.dataset.lzw='1'; LZ.rt.push(img); lzPump(); return }
     if(rel()) lzPump() },_sl?20000:7000);
@@ -12858,7 +12869,7 @@ function openShop(id){
   /* ١ — غلاف */
   document.getElementById('shopHero').innerHTML=`
     <div class="sphero">
-      ${(curShop.cover_url||curShop.img)?`<img class="spcov" src="${curShop.cover_url||curShop.img}" alt="">`:`<div class="spcov ph">${FALLBACK}</div>`}
+      ${(curShop.cover_url||curShop.img)?`<img class="spcov" src="${covImg(curShop.cover_url||curShop.img)}" alt="">`:`<div class="spcov ph">${FALLBACK}</div>`}
       <div class="spshade"></div>
       <div class="spacts">
         <button class="spic" onclick="goHome()" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -30936,7 +30947,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v590', seen={}, n=0, q=[], t=null;
+  var VER='v591', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31189,7 +31200,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v590', t0=Date.now();
+  var VER='v591', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{

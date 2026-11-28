@@ -42,6 +42,8 @@ function collect(shops) {
     add(p.img);
     if (Array.isArray(p.sizes)) for (const z of p.sizes) if (z && typeof z === 'object') add(z.img);
   }
+  /* v591: شعار المحل وغلافه هم (كروت الرئيسية وراس صفحة المحل) */
+  for (const s of shops || []) { add(s.image_url); add(s.cover_url); }
   return [...set];
 }
 
@@ -95,7 +97,7 @@ async function main() {
 
   let shops;
   try {
-    const r = await fetch(`${SB}/rest/v1/shops?select=id,products&is_approved=eq.true`,
+    const r = await fetch(`${SB}/rest/v1/shops?select=id,products,image_url,cover_url&is_approved=eq.true`,
       { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB }, signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error('shops ' + r.status);
     shops = await r.json();
