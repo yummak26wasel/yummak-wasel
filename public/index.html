@@ -8162,15 +8162,18 @@ let SET={deliveryFee:1250,commissionPerOrder:250,graceDays:7,specialFee:2000};
    ═══════════════════════════════════════════════════════ */
 /* نفس شرائح القاعدة (fix_order): لحد 12,500 = 250 · لحد 25,000 = 500 · لحد 31,000 = 750 · فوقها = 1,000 */
 const SVC_TIERS=[[12500,250],[25000,500],[31000,750],[Infinity,1000]];
+/* v592: إطلاق — رسوم الخدمة مجانية لحد settings.svcFreeUntil (القاعدة نفسها تصفّرها بـ fix_order و sp_insert_guard) */
+function svcFreeNow(){ try{ const u=SET&&SET.svcFreeUntil; return !!u && Date.now() < new Date(u).getTime() }catch(e){ return false } }
 function svcFee(sub){
   const v=Number(sub)||0;
   if(v<=0) return 0;
+  if(svcFreeNow()) return 0;
   for(const t of SVC_TIERS){ if(v<=t[0]) return t[1] }
   return 1000;
 }
 function svcRow(sub){
   return `<div class="bl2"><span>رسوم الخدمة<button type="button" class="feei" onclick="openSvc(event)" aria-label="ما هي رسوم الخدمة؟">i</button></span>`
-       + `<b>${svcFee(sub).toLocaleString()} د.ع</b></div>`;
+       + (svcFreeNow() ? `<b>مجاناً</b></div>` : `<b>${svcFee(sub).toLocaleString()} د.ع</b></div>`);
 }
 function openSvc(e){ if(e)e.stopPropagation(); document.getElementById('svcSheet').classList.add('on') }
 function openCom(e){ if(e)e.stopPropagation(); document.getElementById('comSheet').classList.add('on') }
@@ -14321,11 +14324,11 @@ function spRefreshFee(){
   const svc=spSvcFee();
   const f=document.getElementById('sp_fee'), v=document.getElementById('sp_svc'), t=document.getElementById('sp_tot');
   if(f)f.textContent=hasLoc?fee.toLocaleString('en-US')+' د.ع':'حدد موقعك';
-  if(v)v.textContent=svc.toLocaleString('en-US')+' د.ع';
+  if(v)v.textContent=svc ? svc.toLocaleString('en-US')+' د.ع' : 'مجاناً';
   if(t)t.textContent=hasLoc?((bd?bd+fee+svc:fee+svc).toLocaleString('en-US')+' د.ع'+(bd?'':' + قيمة المشتريات')):'حدد موقعك أولاً';
 }
 /* اشتريلي: رسوم الخدمة ثابتة 250، وعمولة السائق حسب الإعدادات (إذا معطّلة = صفر) */
-function spSvcFee(){ return 250 }
+function spSvcFee(){ return svcFreeNow() ? 0 : 250 }
 /* حصة السائق من طلب اشتريلي = الأجرة ناقص العمولة (العمولة بس إذا مفعّلة بالإعدادات) */
 function spEarn(o){ const f=Number(o.deliveryFee||0); const c=SET.commissionEnabled?Number(o.commission!=null?o.commission:(SET.commissionPerOrder||0)):0; return Math.max(0,f-c) }
 function spDrvCom(){ return SET.commissionEnabled ? Number(SET.commissionPerOrder||0) : 0 }
@@ -30947,7 +30950,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v591', seen={}, n=0, q=[], t=null;
+  var VER='v592', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31200,7 +31203,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v591', t0=Date.now();
+  var VER='v592', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
