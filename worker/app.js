@@ -413,6 +413,12 @@ export default {
       u.pathname = url.pathname.slice(pre.length) || '/';
       const h = new Headers(req.headers);
       if (h.has('Origin')) h.set('Origin', OLD_ORIGIN);
+      /* v591: الباب الثاني (mirror/main.ts على Deno) يوصل من رقم واحد لكل الزباين.
+         إذا الطلب جاي منه فعلاً (المفتاح PROXY_KEY يطابق)، ناخذ رقم الزبون الحقيقي — حتى حد رسائل الواتساب يبقى لكل زبون.
+         بدون المفتاح: رؤوس الباب الثاني تنشال وما نثق بيها. */
+      { const pk = h.get('x-leemak-proxy'), cip = h.get('x-leemak-client-ip') || '';
+        if (env.PROXY_KEY && pk === env.PROXY_KEY && /^[0-9a-fA-F:.]{3,45}$/.test(cip)) h.set('CF-Connecting-IP', cip);
+        h.delete('x-leemak-proxy'); h.delete('x-leemak-client-ip'); }
       const init = { method: req.method, headers: h, redirect: 'manual' };
       if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
       let res;
