@@ -19619,10 +19619,12 @@ async function tarekyTiles(map){
   try{ lmAttach(map) }catch(_){}   /* v449: المعالم فوگ كل الخرائط */
   if((!MAP_TAREKY && !MAP_NEW) || (!MAP_NEW && tkOff())){ try{ tiles().addTo(map) }catch(_){} return; }
   let done=false;
-  const fallback=(why)=>{ if(done) return; done=true; try{ __silent(new Error(why),'tareky') }catch(_){} try{ tiles().addTo(map) }catch(_){} };
+  const fallback=(why)=>{ if(done) return; done=true; if(!map._mapPane) return; try{ __silent(new Error(why),'tareky') }catch(_){} try{ tiles().addTo(map) }catch(_){} };
   try{
     if(!document.createElement('canvas').getContext('webgl')) return fallback('no webgl');
     await loadMapLibre();
+    /* v616: الخريطة انسدّت (السائق سكّر شاشة الطلب) قبل ما تخلص مكتبة الخرائط — قبل: خطأ _leaflet_pos يوصل للمراقب. ما بيه شي يبين للمستخدم */
+    if(!map._mapPane || !(map.getContainer() && map.getContainer().isConnected)){ done=true; return }
     const lyr=L.maplibreGL({ style:(MAP_NEW?OFM_STYLE:TAREKY_STYLE), attributionControl:false });
     lyr.addTo(map);
     const gl=lyr.getMaplibreMap&&lyr.getMaplibreMap();
@@ -31132,7 +31134,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v615', seen={}, n=0, q=[], t=null;
+  var VER='v616', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31385,7 +31387,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v615', t0=Date.now();
+  var VER='v616', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31440,7 +31442,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v615', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v616', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
