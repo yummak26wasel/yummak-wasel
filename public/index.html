@@ -15734,7 +15734,8 @@ async function setProdReview(id,on,btn){
    v564: 🎡 عجلة الافتتاح — السيرفر يسحب الجائزة (wheel_spin)، والتطبيق بس يدوّر لحد النتيجة
    ══════════════════════════════════════════════════════════ */
 const WH={st:null,busy:false,rot:0,skip:false};
-const WH_SEG=[4000,1000,1500,0,2000,1000,1500,0];
+const WH_SEG=[4000,1000,1500,0,2000,-1,1500,0];   /* v594: -1 = توصيل مجاني */
+function _whPzT(p){ return Number(p)<0 ? 'توصيل مجاني' : 'خصم '+_whFmt(p)+' د.ع' }
 const WH_LOGO='792707e8.png';
 const WH_IC={
   gift:'<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.6-3.4-6-3.8-6-1.2C6 9.2 9.6 9 12 9zM12 9c1.6-3.4 6-3.8 6-1.2 0 1.4-3.6 1.2-6 1.2z"/>',
@@ -15755,7 +15756,8 @@ function whWheelSVG(){
     const fill = v===4000?'#F97402' : (i%2?'#fff':'#5B2BC9'), ink = v===4000||!(i%2)?'#fff':(v?'#5B2BC9':'#8C84A6'), sub = v===4000?'#FFE3C8':(i%2?'#8C84A6':'#CBBDF5');
     h+='<path d="M150 150L'+x0.toFixed(1)+' '+y0.toFixed(1)+'A'+R+' '+R+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+'Z" fill="'+fill+'"/>';
     h+='<g transform="rotate('+(i*S)+' 150 150)">';
-    if(v) h+='<text x="150" y="64" text-anchor="middle" fill="'+ink+'" font-family="Cairo,sans-serif" font-weight="900" font-size="22">'+v+'</text><text x="150" y="84" text-anchor="middle" fill="'+sub+'" font-family="Cairo,sans-serif" font-weight="800" font-size="11.5">دينار</text>';
+    if(v<0) h+='<text x="150" y="66" text-anchor="middle" fill="'+ink+'" font-family="Cairo,sans-serif" font-weight="900" font-size="16">توصيل</text><text x="150" y="85" text-anchor="middle" fill="'+ink+'" font-family="Cairo,sans-serif" font-weight="800" font-size="13">مجاني</text>';
+    else if(v) h+='<text x="150" y="64" text-anchor="middle" fill="'+ink+'" font-family="Cairo,sans-serif" font-weight="900" font-size="22">'+v+'</text><text x="150" y="84" text-anchor="middle" fill="'+sub+'" font-family="Cairo,sans-serif" font-weight="800" font-size="11.5">دينار</text>';
     else h+='<svg x="139" y="40" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+ink+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+WH_IC.again+'</svg><text x="150" y="84" text-anchor="middle" fill="'+sub+'" font-family="Cairo,sans-serif" font-weight="800" font-size="11">حظ أوفر</text>';
     h+='</g>';
   });
@@ -15784,10 +15786,10 @@ function whTilePaint(){
   const st=WH.st;
   if(st&&st.can){
     el.innerHTML='<div class="wh-tile" onclick="whOpen()"><svg class="wt-ic" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#4A25AE"/><path d="M24 24 24 4A20 20 0 0 1 38.1 9.9z" fill="#F97402"/><path d="M24 24 38.1 9.9A20 20 0 0 1 44 24z" fill="#fff"/><path d="M24 24 44 24A20 20 0 0 1 38.1 38.1z" fill="#7B5AE0"/><path d="M24 24 38.1 38.1A20 20 0 0 1 24 44z" fill="#fff"/><path d="M24 24 24 44A20 20 0 0 1 9.9 38.1z" fill="#7B5AE0"/><path d="M24 24 9.9 38.1A20 20 0 0 1 4 24z" fill="#fff"/><path d="M24 24 4 24A20 20 0 0 1 9.9 9.9z" fill="#7B5AE0"/><path d="M24 24 9.9 9.9A20 20 0 0 1 24 4z" fill="#fff"/><circle cx="24" cy="24" r="6" fill="#fff" stroke="#E9E3F7"/></svg>'
-      +'<div class="wt-t"><b>دوّر واربح خصم لحد 4,000 د.ع</b><span>عجلة الافتتاح · دورة وحدة لكل رقم</span></div><i>‹</i></div>';
+      +'<div class="wt-t"><b>دوّر واربح خصم أو توصيل مجاني</b><span>عجلة الافتتاح · دورة وحدة لكل رقم</span></div><i>‹</i></div>';
   }else if(_whPrizeLive(st)){
     el.innerHTML='<div class="wh-tile won" onclick="whShowPrize()"><span class="wt-ic">'+_whSv(WH_IC.gift)+'</span>'
-      +'<div class="wt-t"><b>جائزتك: خصم '+_whFmt(st.prize)+' د.ع</b><span>تنطبق وحدها على طلبك الجاي'+(st.code_ends?' · لحد '+_whDate(st.code_ends):'')+'</span></div><i>‹</i></div>';
+      +'<div class="wt-t"><b>جائزتك: '+_whPzT(st.prize)+'</b><span>تنطبق وحدها على طلبك الجاي'+(st.code_ends?' · لحد '+_whDate(st.code_ends):'')+'</span></div><i>‹</i></div>';
   }else el.innerHTML='';
 }
 function _whSheet(){
@@ -15802,10 +15804,10 @@ function whOpen(fromCk){
   WH.fromCk=!!fromCk;
   const mo=_whFmt(st.min_order||7000);
   sh.innerHTML='<div class="whbox"><button type="button" class="wh-x" onclick="whClose()" aria-label="سد">'+_whSv(WH_IC.x,'',2.4)+'</button>'
-    +'<span class="wh-tag">عجلة الافتتاح · دورة وحدة</span><h2>دوّر واربح</h2><div class="wh-sub">'+(WH.fromCk?'دوّر قبل ما تأكد — الخصم ينطبق على هذا الطلب':'خصم لحد 4,000 د.ع على طلبك')+'</div>'
+    +'<span class="wh-tag">عجلة الافتتاح · دورة وحدة</span><h2>دوّر واربح</h2><div class="wh-sub">'+(WH.fromCk?'دوّر قبل ما تأكد — الجائزة تنطبق على هذا الطلب':'خصم لحد 4,000 د.ع أو توصيل مجاني')+'</div>'
     +'<div class="wh-wrap">'+WH_PTR+whWheelSVG()+'</div>'
     +'<button type="button" class="wh-go" id="whGo" onclick="whSpin()">دوّر</button>'
-    +'<div class="wh-fine">الجائزة كود خصم على طلب بـ'+mo+' د.ع أو أكثر · صالح 7 أيام</div></div>';
+    +'<div class="wh-fine">الجائزة كود على طلب بـ'+mo+' د.ع أو أكثر · صالح 7 أيام</div></div>';
   requestAnimationFrame(()=>sh.classList.add('on'));
 }
 async function whSpin(){
@@ -15832,13 +15834,13 @@ function whResult(pz){
 }
 function _whPrizeHTML(st){
   const ap=WH.fromCk?WH.apply:null, till=(st.code_ends?' · لحد '+_whDate(st.code_ends):'');
-  const msg = ap&&ap.k==='ok' ? '<b>انطبق على طلبك هسه</b> — نقص '+_whFmt(st.prize)+' د.ع من الحساب'
+  const msg = ap&&ap.k==='ok' ? '<b>انطبق على طلبك هسه</b> — '+(Number(st.prize)<0?'التوصيل صار مجاني':'نقص '+_whFmt(st.prize)+' د.ع من الحساب')
     : ap&&ap.k==='min' ? 'ينطبق من يصير طلبك '+_whFmt(st.min_order||7000)+' د.ع أو أكثر — زيد '+_whFmt(ap.need)+' د.ع بس<br>أو استخدمه بطلبك الجاي'+till
     : ap&&ap.k==='bigger' ? 'طلبك هسه عليه كود خصم أكبر، فجائزتك تبقى لطلبك الجاي'+till
     : 'ينطبق وحده على طلبك الجاي بـ'+_whFmt(st.min_order||7000)+' د.ع أو أكثر<br>ينستخدم مرة وحدة'+till;
-  return '<div class="wh-res"><div class="wh-ric">'+_whSv(WH_IC.gift)+'</div><h2>مبروك! ربحت خصم '+_whFmt(st.prize)+' د.ع</h2>'
+  return '<div class="wh-res"><div class="wh-ric">'+_whSv(WH_IC.gift)+'</div><h2>مبروك! ربحت '+_whPzT(st.prize)+'</h2>'
     +'<p>'+msg+'</p>'
-    +'<button type="button" class="wh-code" onclick="whCopy(this)"><span class="wc-t"><span>كود الخصم</span><b>'+esc(st.code||'')+'</b></span>'
+    +'<button type="button" class="wh-code" onclick="whCopy(this)"><span class="wc-t"><span>كود الجائزة</span><b>'+esc(st.code||'')+'</b></span>'
     +'<span class="wc-bt">'+_whSv('<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>')+'<em>نسخ</em></span></button>'
     +(WH.fromCk?'<button type="button" class="wh-go" onclick="whClose()">كمّل طلبك</button></div>':'<button type="button" class="wh-go" onclick="whClose();try{goHome&&goHome()}catch(e){}">اطلب هسه</button></div>');
 }
@@ -15875,7 +15877,7 @@ async function whAdmLoad(){
   el.innerHTML='<div class="wh-adm"><div class="wa-h"><b>عجلة الافتتاح</b><span class="wa-st'+(act?' on':'')+'">'+(act?'شغّالة'+(ends?' لحد '+ends:''):(r.is_on?'خلص وقتها':'مطفية'))+'</span></div>'
     +'<div class="wa-g"><div><span>باقي بالكيس</span><em>'+r.left+' / '+r.total+'</em></div><div><span>دوّروا</span><em>'+r.spins+'</em></div>'
     +'<div><span>ربحوا</span><em>'+r.winners+'</em><small>بقيمة '+_whFmt(r.given)+' د.ع</small></div><div><span>استخدموا الكود</span><em>'+r.used+'</em><small>صرفنا '+_whFmt(r.spent)+' د.ع</small></div></div>'
-    +'<div class="wa-cs">'+C('4000','4,000')+C('2000','2,000')+C('1500','1,500')+C('1000','1,000')+C('0','حظ أوفر')+'</div>'
+    +'<div class="wa-cs">'+C('4000','4,000')+C('2000','2,000')+C('1500','1,500')+C('1000','1,000')+C('-1','توصيل مجاني')+C('0','حظ أوفر')+'</div>'
     +'<button type="button" class="'+(act?'off':'')+'" onclick="whAdmToggle('+(act?'false':'true')+')">'+(act?'إيقاف العجلة':'تشغيل العجلة')+'</button></div>';
 }
 async function whAdmToggle(on){
@@ -30950,7 +30952,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v593', seen={}, n=0, q=[], t=null;
+  var VER='v594', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31203,7 +31205,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v593', t0=Date.now();
+  var VER='v594', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31258,7 +31260,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v593', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v594', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
