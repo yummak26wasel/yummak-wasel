@@ -22970,7 +22970,7 @@ function aoOpen(id){
     sh.innerHTML='<div class="aobox" id="aoBox"></div>'; document.body.appendChild(sh) }
   const n=v=>Number(v||0).toLocaleString();
   const t=_anyTs(o.created_at)||_anyTs(o.createdAt);
-  const tel=(ph,lbl)=>ph?`<a class="aocall" href="tel:${esc(ph)}" aria-label="${lbl}">📞</a>`:'';
+  const tel=(ph,lbl)=>ph?`<span class="aoacts"><a class="aocall aowa" href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a class="aocall" href="tel:${esc(ph)}" aria-label="${lbl}">📞</a></span>`:'';   /* v610: عبد — واتساب جنب الاتصال */
   const items=Array.isArray(o.items)?o.items:[];
   const active=AO_ACTIVE.indexOf(o.status)>-1;
   const canRel=o.status==='assigned' && !!o.driverUid;
@@ -25473,8 +25473,8 @@ function holdAdmPaint(){
   el.innerHTML=`<div class="ha-h">⏳ طلبات معلّقة — السائق ينتظر <i>${L.length}</i></div>`+L.map(o=>{ const at=holdMs(o); return `<div class="ha-c${Date.now()-at>=HOLD_MAX?' late':''}" data-hold-at="${at}">
     <div class="ha-top"><b>طلب #${esc(String(holdNo(o)))} · ${esc(o.shopName||'')}</b><b class="hold-tm" data-hold-tm>${holdFmt(Date.now()-at)}</b></div>
     <div class="ha-r">${esc(o.hold_reason||'الزبون ما استلم')}</div>
-    <div class="ha-p"><span>الزبون</span><b>${esc(o.customer||'—')}</b>${o.phone?`<a href="tel:${esc(o.phone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
-    <div class="ha-p"><span>السائق</span><b>${esc(o.driverName||'—')}</b>${o.driverPhone?`<a href="tel:${esc(o.driverPhone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
+    <div class="ha-p"><span>الزبون</span><b>${esc(o.customer||'—')}</b>${o.phone?`<a href="https://wa.me/${dvbWa(o.phone)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a href="tel:${esc(o.phone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
+    <div class="ha-p"><span>السائق</span><b>${esc(o.driverName||'—')}</b>${o.driverPhone?`<a href="https://wa.me/${dvbWa(o.driverPhone)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a href="tel:${esc(o.driverPhone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
     ${o.hold_paid!=null?`<div class="ha-p"><span>دفع للمطعم؟</span><b>${o.hold_paid?'إي، دفع':'لا'}</b></div>`:''}
     <div class="ha-acts"><button class="ub ub-p" onclick="holdDeliver('${o.id}')">يكمّل التوصيل</button><button class="ub ub-d" onclick="holdCancel('${o.id}')">ينلغي</button></div>
   </div>` }).join('');
@@ -30849,6 +30849,7 @@ html[data-theme=dark] .aoper button{background:#1c1730;color:#cfc2ff}
 #aoSheet .aorow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F1EEF7}
 #aoSheet .aorow>i{font-style:normal;font-size:18px;width:26px;text-align:center}
 #aoSheet .aorow>div{flex:1;min-width:0}#aoSheet .aorow b{display:block;font-size:14px;color:#140d24}#aoSheet .aorow span{display:block;font-size:12px;color:#8a849c;margin-top:2px}
+#aoSheet .aorow .aoacts{display:flex;flex-direction:row;gap:8px;flex:none;margin:0}
 #aoSheet .aocall{width:38px;height:38px;border-radius:12px;background:#EEF9F1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:17px}
 #aoSheet .aoitems{margin:10px 0;background:#FAF9FD;border-radius:14px;padding:8px 12px}
 #aoSheet .aoitems div{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}#aoSheet .aoitems em{font-style:normal;color:#8a849c}
@@ -31106,7 +31107,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v609', seen={}, n=0, q=[], t=null;
+  var VER='v610', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31359,7 +31360,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v609', t0=Date.now();
+  var VER='v610', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31414,7 +31415,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v609', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v610', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
