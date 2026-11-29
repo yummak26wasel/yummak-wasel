@@ -23118,6 +23118,11 @@ function shBcX(id){ try{ localStorage.setItem('bc_x_'+id,'1') }catch(e){} shRend
 function shRender(){
   const box=document.getElementById('shiftBox'); if(!box) return;
   if(!me || me.role!=='driver' || me.approved!==true || me.blocked===true){ box.innerHTML=''; return }
+  /* v607: عبد — أول أسبوع بدون شفتات (settings.shiftsOffUntil). السيرفر هم: drv_can_see و drivers_for_broadcast ما يفرّقون، والغياب ما ينخصم */
+  if(SET && SET.shiftsOffUntil && Date.now() < new Date(SET.shiftsOffUntil).getTime()){
+    if(!shData || Date.now()-shAt>60000) shLoad();
+    box.innerHTML=(typeof shBcHTML==='function'?shBcHTML():'')+'<div class="sh-card"><div class="sh-st"><span class="sh-dot on"></span><div><b>هذا الأسبوع بدون شفتات</b><span>كل السواق المتاحين توصلهم الطلبات سوا لحد نهاية الجمعة — بس خلّي نفسك «متاح»</span></div></div></div>';
+    return }
   if(!shData){ box.innerHTML=''; shLoad(); return }
   if(Date.now()-shAt>60000) shLoad();
   const now=Date.now(), pts=Number(shData.points==null?100:shData.points), cur=shStarted(), nx=shNext();
@@ -23292,6 +23297,7 @@ function shKpiBox(k, mine){
 function shAutoAsk(){
   try{
     if(!me || me.role!=='driver' || me.approved!==true || me.blocked) return;
+    if(SET && SET.shiftsOffUntil && Date.now() < new Date(SET.shiftsOffUntil).getTime()) return;   /* v607: أسبوع بدون شفتات */
     if(!shData || !Array.isArray(shData.days)) return;
     const tr=document.getElementById('drvTrainFull'); if(tr && tr.style.display && tr.style.display!=='none') return;   /* شاشة التدريب أول */
     const ts=document.getElementById('tripSheet'); if(ts && ts.classList.contains('on')) return;                          /* وسط طلب */
@@ -31084,7 +31090,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v606', seen={}, n=0, q=[], t=null;
+  var VER='v607', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31337,7 +31343,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v606', t0=Date.now();
+  var VER='v607', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31392,7 +31398,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v606', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v607', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
