@@ -30950,7 +30950,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v592', seen={}, n=0, q=[], t=null;
+  var VER='v593', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31203,7 +31203,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v592', t0=Date.now();
+  var VER='v593', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31236,6 +31236,39 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
   /* الصفحة كلها انقرت هنا — نبدي التطبيق مباشرة بدون ما ننتظر أي ملف خارجي */
   try{ if(!window.__booted && typeof initFirebase==='function') initFirebase() }catch(e){ window.__step='err:'+(e&&e.message||e) }
   window.addEventListener('error',function(ev){ try{ if(window.__step!=='ready') window.__step='err:'+String(ev.message||'').slice(0,40) }catch(_){} });
+})();
+</script>
+<script>
+/* v593: فحص صامت للباب الثاني (Netlify، على أرقام أمازون مو Cloudflare) — بدون أي شي يشوفه الزبون.
+   مرة كل 6 ساعات لكل جهاز: هل يوصل leemak.app؟ وهل يوصل الباب الثاني؟ النتيجة تروح لـ Supabase (app_net_report)
+   حتى نعرف بالأرقام إذا الباب الثاني يفتح عند الناس اللي عدهم «ماكو اتصال» قبل ما نحوّل عليه. */
+(function(){
+  var DOOR='https://legendary-biscuit-0e2803.netlify.app';
+  var KEY='wl_door_probe_at';
+  try{ var last=+(localStorage.getItem(KEY)||0); if(Date.now()-last < 6*3600e3) return }catch(e){ return }
+  function hit(u, opt){
+    var t0=Date.now(), c=('AbortController' in window)?new AbortController():null, tm=null;
+    if(c) tm=setTimeout(function(){ try{ c.abort() }catch(e){} }, 9000);
+    opt=opt||{}; opt.cache='no-store'; if(c) opt.signal=c.signal;
+    return fetch(u, opt).then(function(r){ clearTimeout(tm); return {ok:1, st:(r&&r.status)||0, ms:Date.now()-t0} })
+      .catch(function(e){ clearTimeout(tm); return {ok:0, er:String((e&&e.name)||'err').slice(0,20), ms:Date.now()-t0} });
+  }
+  function run(){
+    try{ localStorage.setItem(KEY, String(Date.now())) }catch(e){}
+    var q='?np='+Date.now();
+    Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
+      var cn=navigator.connection||{};
+      var p={ platform:'web-door', ver:'v593', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+        detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
+          sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
+          nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
+      return fetch('https://obvxqyfmcmldruauhsgw.supabase.co/rest/v1/rpc/app_net_report', { method:'POST',
+        headers:{ 'Content-Type':'application/json', apikey:'sb_publishable_HJxHDApXLZVPVQ1p8wqq6w_ELPotqfq',
+                  Authorization:'Bearer sb_publishable_HJxHDApXLZVPVQ1p8wqq6w_ELPotqfq' },
+        body: JSON.stringify({ p:p }), keepalive:true });
+    }).catch(function(){});
+  }
+  setTimeout(run, 12000);
 })();
 </script>
 </body>
