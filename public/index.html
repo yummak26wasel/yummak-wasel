@@ -14639,7 +14639,7 @@ async function takeSpecialOrder(id){
     try{ const o=(specialAvailOrders||[]).find(x=>x.id===id); if(o&&o.customerUid) pushTo(o.customerUid,'السائق استلم طلبك',((me&&me.name)||'السائق')+' استلم طلبك وراح يشتريه',{type:'assigned'}) }catch(e){}
     toast('استلمت طلب الشراء');
     return true;
-  }catch(e){toast(e.message||'ما گدرنا نستلم الطلب'); return false}
+  }catch(e){ claimFail(e,'ما گدرنا نستلم الطلب'); return false }
 }
 function viewPhoto(src){
   let v=document.getElementById('photoView');
@@ -18704,6 +18704,14 @@ const RPC_KICK={
 function _kickTbls(L){ try{ if(!L||!L.length||!window.__sbKick) return; const go=()=>L.forEach(t=>{ try{ window.__sbKick(t) }catch(_){} }); setTimeout(go,60); setTimeout(go,1500) }catch(e){} }
 function _rpcKick(fn){ _kickTbls(RPC_KICK[fn]) }
 
+/* v609: عبد — «سائق ثاني سبقك» جان شريط يختفي بثانيتين، والسائق يظن الطلب انمسح. هسه نافذة تبقى لحد ما يضغط تمام */
+function claimFail(e, fb){
+  const m=String((e&&e.message)||fb||'ما گدرنا نستلم الطلب');
+  if(/سبقك|ما عاد متاح/.test(m)){
+    try{ return askConfirm('ضغطت موافق، بس <b>سائق ثاني ضغط قبلك بثواني</b> وأخذ الطلب.<br><br>الطلب ما انمسح، هو هسه عند السائق الثاني. الطلب الجاي يوصلك عادي 👍', {title:'سائق ثاني سبقك', ok:'تمام', noCancel:true}) }catch(_){}
+  }
+  toast(m);
+}
 async function claim(id){
   stopAlarm();
   if(drvBusy()){ try{ dofClose&&dofClose() }catch(e){} return toast('عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
@@ -18728,7 +18736,7 @@ async function claim(id){
       driverPhoto: me.photo||'' })
       .catch(e=>toast('تنبيه: ما انحفظت بيانات المندوب — '+String(e.message||e)));
     if(c) pushTo(c.customerUid,'السائق استلم طلبك', (me.name||'السائق')+' استلم طلبك',{type:'assigned'});
-  }catch(e){ toast(e.message) }
+  }catch(e){ claimFail(e) }
 }
 
 async function goOnTheWay(id){
@@ -31098,7 +31106,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v608', seen={}, n=0, q=[], t=null;
+  var VER='v609', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31351,7 +31359,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v608', t0=Date.now();
+  var VER='v609', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31406,7 +31414,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v608', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v609', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
