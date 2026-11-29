@@ -20955,7 +20955,7 @@ async function doSetlOk(){
     if(bad && bad.length && x.kind!=='market') return toast('ما انحسمت — '+bad.length+' طلب ما انعلّم مستلَم. جرّب مرة ثانية');
     await sbPatch('settlements?id=eq.'+id,
       {status:'confirmed', confirmed_at:new Date().toISOString(), confirmed_by:uid});
-    if(x.driver_id) pushTo(x.driver_id,'الإدارة أكّدت تسديدك',
+    if(x.driver_id) pushTo(x.driver_id,'💵 الإدارة أكّدت تسديدك',
       'انحسم مبلغ '+Number(x.amount||0).toLocaleString()+' د.ع',{type:'cash_ok'});
     allSetls=allSetls.filter(y=>y.id!==id);
     closeSetlSheet(); renderPendingSetls(); toast('انحسمت');
@@ -21168,7 +21168,7 @@ async function adminSetl(id){
     if(bad && bad.length && x.kind!=='market') return toast('ما انحسمت — '+bad.length+' طلب ما انعلّم مستلَم. جرّب مرة ثانية');
     await sbPatch('settlements?id=eq.'+id,
       {status:'confirmed', confirmed_at:new Date().toISOString(), confirmed_by:uid});
-    if(x.driver_id) pushTo(x.driver_id,'الإدارة أكّدت تسديدك',
+    if(x.driver_id) pushTo(x.driver_id,'💵 الإدارة أكّدت تسديدك',
       'انحسم مبلغ '+Number(x.amount||0).toLocaleString()+' د.ع',{type:'cash_ok'});
     toast('انحسمت');
     loadAllSetls();
@@ -24800,8 +24800,8 @@ async function shopTakeCash(key){
       toast('تنبيه: ما انختم سجل التسديدات — '+String(e.message||e));
     }
     /* إشعار السائق يُدزّ مهما صار بالسجل */
-    if(drv) pushTo(drv,'المحل أكّد الاستلام',
-      (myShopDoc&&myShopDoc.name||'المحل')+' أكّد استلام '+amt.toLocaleString()+' د.ع',{type:'cash_ok'});
+    if(drv) pushTo(drv,'💵 المحل استلم فلوسه منك',   /* v618: قبل «المحل أكّد الاستلام» — السائق يحسبه طلب جديد */
+      (myShopDoc&&myShopDoc.name||'المحل')+' أكّد إنه استلم منك '+amt.toLocaleString()+' د.ع',{type:'cash_ok'});
     /* الموظف استلم — نبلّغ صاحب المحل منو استلم وشكد ومن ياهو مندوب */
     try{
       const own = me.staff && myShopDoc && (myShopDoc.ownerUid||myShopDoc.owner_id);
