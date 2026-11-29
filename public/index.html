@@ -9785,8 +9785,9 @@ function _fmtDist(m){
 /* v324: الطريق ووقت الوصول من «طريق» (يعرف شوارع العراق)، وإذا ما ردّ نرجع للسيرفر المجاني القديم */
 async function routeFetch(pts){
   const path=pts.map(c=>Number(c.lng)+','+Number(c.lat)).join(';');
-  try{
+  if(!tkOff()) try{
     const r=await _fto('https://api.tareky.com/v1/directions/driving/'+path+'?overview=full&geometries=geojson&access_token='+TAREKY_PK,null,8000);   /* v324: مهلة */
+    if(!r.ok) tkTrip(r.status,'route');
     if(r.ok){ const rt=((await r.json()).routes||[])[0]; if(rt && rt.geometry && Array.isArray(rt.geometry.coordinates)) return rt }
   }catch(e){}
   const r2=await _fto('https://router.project-osrm.org/route/v1/driving/'+path+'?overview=full&geometries=geojson',null,10000);
@@ -19344,6 +19345,18 @@ function loadMapLibre(){
   return _mlPromise;
 }
 /* يحط خريطة طريق على خريطة Leaflet، وإذا فشلت يحط OSM */
+/* v597: إذا «طريق» رجّعت 401/402/403/429 (الرصيد خلص أو المفتاح انرفض) ← هذا التلفون يحوّل للمجاني 3 ساعات ويبلّغ السيرفر.
+   السيرفر (map_quota_report) بعد 3 بلاغات يحوّل الكل (settings.mapOffUntil) ويدز تنبيه لعبد. */
+const TK_OFF_KEY='wl_tk_off_until';
+function tkOff(){ try{ if(SET&&SET.mapOffUntil&&Date.parse(SET.mapOffUntil)>Date.now()) return true; return +(localStorage.getItem(TK_OFF_KEY)||0)>Date.now() }catch(e){ return false } }
+function tkTrip(st,what){
+  st=Number(st)||0; if(!(st===401||st===402||st===403||st===429)) return;
+  try{ if(+(localStorage.getItem(TK_OFF_KEY)||0)>Date.now()) return; localStorage.setItem(TK_OFF_KEY,String(Date.now()+3*3600e3)) }catch(e){}
+  try{ __silent(new Error('quota '+st+' '+what),'tareky') }catch(e){}
+  try{ fetch('https://obvxqyfmcmldruauhsgw.supabase.co/rest/v1/rpc/map_quota_report',{method:'POST',keepalive:true,
+    headers:{'Content-Type':'application/json',apikey:'sb_publishable_HJxHDApXLZVPVQ1p8wqq6w_ELPotqfq',Authorization:'Bearer sb_publishable_HJxHDApXLZVPVQ1p8wqq6w_ELPotqfq'},
+    body:JSON.stringify({p_status:st,p_what:String(what||'').slice(0,20)})}).catch(()=>{}) }catch(e){}
+}
 var MAP_TAREKY=true;    /* v423: خريطة «طريق» بكل الشاشات (طلب عبد). إذا ما اشتغلت لأي سبب ترجع OSM وحدها. false = OSM */
 /* v348: تجربة خريطة OpenFreeMap «Liberty» (شكل قريب من Google، مجانية وبلا مفتاح).
    تنفتح بس بالرابط ?map=new وتبقى لهذا التلفون — و ?map=old يرجّع القديمة. الباقين ما يتغير عليهم شي. */
@@ -19477,7 +19490,7 @@ async function lmSave(){
 
 async function tarekyTiles(map){
   try{ lmAttach(map) }catch(_){}   /* v449: المعالم فوگ كل الخرائط */
-  if(!MAP_TAREKY && !MAP_NEW){ try{ tiles().addTo(map) }catch(_){} return; }
+  if((!MAP_TAREKY && !MAP_NEW) || (!MAP_NEW && tkOff())){ try{ tiles().addTo(map) }catch(_){} return; }
   let done=false;
   const fallback=(why)=>{ if(done) return; done=true; try{ __silent(new Error(why),'tareky') }catch(_){} try{ tiles().addTo(map) }catch(_){} };
   try{
@@ -19489,7 +19502,7 @@ async function tarekyTiles(map){
     const tmr=setTimeout(()=>{ if(!done){ try{ map.removeLayer(lyr) }catch(_){} fallback('style timeout') } },9000);
     if(gl){
       gl.once('load',()=>{ if(!done){ done=true; clearTimeout(tmr) } if(!MAP_NEW) _tkPoi(gl) });
-      gl.on('error',ev=>{ const st=ev&&ev.error&&ev.error.status; if(!done && (st===401||st===403||st===429||!gl.isStyleLoaded())){ clearTimeout(tmr); try{ map.removeLayer(lyr) }catch(_){} fallback('style error '+(st||'')) } });
+      gl.on('error',ev=>{ const st=ev&&ev.error&&ev.error.status; if(!MAP_NEW) tkTrip(st,'style'); if(!done && (st===401||st===403||st===429||!gl.isStyleLoaded())){ clearTimeout(tmr); try{ map.removeLayer(lyr) }catch(_){} fallback('style error '+(st||'')) } });
     }
     try{ L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution(MAP_NEW?'© OpenFreeMap © OpenMapTiles © OpenStreetMap':'© OpenMapTiles © OpenStreetMap').addTo(map) }catch(_){}
   }catch(e){ fallback(String(e&&e.message||e)) }
@@ -19596,17 +19609,30 @@ async function mapQRun(q){
   const ar=v=>(v&&typeof v==='object')?(v.ar||v.en||v.name||''):(v||'');
   const norm=x=>({n:nm(x), d:ar(x.area&&(x.area.name||x.area))||ar(x.description)||'', lat:Number(x.lat), lng:Number(x.lng), m:x.distanceMeters});
   let items=[], bad=0;
-  try{
+  const tkOn=!tkOff();
+  if(tkOn) try{
     /* 1) بحث الأماكن (الاسم: query، الرد: place) */
     const r=await _fto('https://api.tareky.com/v1/locations/search?query='+encodeURIComponent(q)+'&limit=8&lat='+lat+'&lng='+lng+tk,null,9000);
-    if(r.ok){ const j=await r.json().catch(()=>null); items=((j&&(j.place||j.places||j.results))||[]).map(norm) } else bad++;
-  }catch(e){ bad++ }
+    if(r.ok){ const j=await r.json().catch(()=>null); items=((j&&(j.place||j.places||j.results))||[]).map(norm) } else { bad++; tkTrip(r.status,'search') }
+  }catch(e){ bad++ } else bad++;
   if(seq!==_mqSeq) return;
-  if(!items.filter(x=>x.n).length){
+  if(tkOn && !tkOff() && !items.filter(x=>x.n).length){
     try{
       /* 2) احتياط: تحويل الاسم لموقع (الاسم: q، الرد: results) */
       const r2=await _fto('https://api.tareky.com/v1/locations/geocode?q='+encodeURIComponent(q)+'&limit=8&proximity='+lng+','+lat+tk,null,9000);
-      if(r2.ok){ const j2=await r2.json().catch(()=>null); items=((j2&&j2.results)||[]).map(norm) } else bad++;
+      if(r2.ok){ const j2=await r2.json().catch(()=>null); items=((j2&&j2.results)||[]).map(norm) } else { bad++; tkTrip(r2.status,'geocode') }
+    }catch(e){ bad++ }
+  } else if(!tkOn) bad++;
+  if(seq!==_mqSeq) return;
+  /* v597: 3) إذا «طريق» ما ردّت أو موقوفة ← بحث مجاني (Photon من OpenStreetMap) */
+  if(!items.filter(x=>x.n).length){
+    try{
+      const r3=await _fto('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=8&lat='+lat+'&lon='+lng,null,9000);
+      if(r3.ok){ const j3=await r3.json().catch(()=>null);
+        items=((j3&&j3.features)||[]).map(f=>{ const p=f.properties||{}, c=(f.geometry&&f.geometry.coordinates)||[];
+          return {n:p.name||p.street||'', d:[p.district,p.city||p.county,p.state].filter(Boolean).join('، '), lat:Number(c[1]), lng:Number(c[0])} });
+        if(items.length) bad=0;
+      } else bad++;
     }catch(e){ bad++ }
   }
   if(seq!==_mqSeq) return;
@@ -19711,7 +19737,7 @@ function preview(elId,loc,key){
   /* v440: الضغط على خريطتك الصغيرة يفتح «تعديل الموقع» (مثل التطبيقات العالمية) — قبل كان يفتح شاشة «افتح الملاحة بخرائط جوجل» وهي للسائق مو إلك */
   el.onclick=()=>{ try{ openMap(key==='sh'?'shop':'delivery', false) }catch(e){} };
   /* v324: صورة خريطة جاهزة من «طريق» (أخف من خريطة كاملة)، وإذا ما نزلت نرجع للطريقة القديمة */
-  if(MAP_TAREKY) try{
+  if(MAP_TAREKY && !tkOff()) try{
     const w=Math.min(640, Math.max(240, Math.round(el.clientWidth||340)));
     const src='https://api.tareky.com/v1/static-map/light/'+Number(loc.lng).toFixed(5)+','+Number(loc.lat).toFixed(5)+',16/'+w+'x160@2x.webp?access_token='+TAREKY_PK;
     el.innerHTML='<div class="pvstat"><img alt="" loading="lazy"><svg class="pvpin" viewBox="0 0 48 48"><path d="M24 43S38 30.6 38 19A14 14 0 1 0 10 19c0 11.6 14 24 14 24Z" fill="#5B2BC9" stroke="#fff" stroke-width="2"/><circle cx="24" cy="19" r="5.2" fill="#fff"/></svg><i>© OpenStreetMap</i></div>';
@@ -30959,7 +30985,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v596', seen={}, n=0, q=[], t=null;
+  var VER='v597', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31212,7 +31238,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v596', t0=Date.now();
+  var VER='v597', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31267,7 +31293,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v596', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v597', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
