@@ -135,7 +135,7 @@ function _accSnap(extra){
 }
 window.__waselAccts = {
   list(){ const cur = (_load() || {}).uid;
-    return _accList().map(x => ({ uid: x.uid, phone: _phoneOf(x.email || ''), name: x.name || '', role: x.role || '', current: x.uid === cur })) },
+    return _accList().map(x => ({ uid: x.uid, phone: _phoneOf(x.email || ''), name: x.name || '', role: x.role || '', pic: x.pic || '', current: x.uid === cur })) },
   meta(o){ _accSnap(o) },
   switchTo(id){
     _accSnap();
