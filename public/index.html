@@ -7097,6 +7097,19 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script src="sb-layer.js"></script>
 <script src="auth-layer.js"></script>
+<script>
+/* v601: إشعار طلب لحساب ثاني بنفس التلفون (?nof= للمحل، ?dof= للسائق) ← نبدّل لذاك الحساب وحده، مثل انستا */
+(function(){ try{
+  var q=new URLSearchParams(location.search), want=q.get('nof')?'shop':(q.get('dof')?'driver':'');
+  if(!want||!window.__waselAccts||sessionStorage.getItem('wl_acc_auto')===location.search) return;
+  var L=__waselAccts.list(), cur=L.filter(function(a){return a.current})[0]; if(!cur||!cur.role||L.length<2) return;
+  var ok=function(r){ return want==='shop' ? (r==='store'||r==='staff') : r==='driver' };
+  if(ok(cur.role)) return;
+  var t=L.filter(function(a){ return !a.current && ok(a.role) })[0]; if(!t) return;
+  sessionStorage.setItem('wl_acc_auto', location.search);
+  if(__waselAccts.switchTo(t.uid)){ try{ localStorage.removeItem('lw_boot_v1'); localStorage.removeItem('lw_su_draft') }catch(e){} location.replace(location.href) }
+}catch(e){} })();
+</script>
 </head>
 <body>
 <div id="offBar"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3l18 18"/><path d="M5 12.5a11 11 0 0 1 4-2.6M2 8.8a16 16 0 0 1 5-3.2M22 8.8a16 16 0 0 0-9.5-3.6M19 12.5a11 11 0 0 0-2.6-1.9"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><path d="M12 20v.1"/></svg> ما مكو انترنت — التطبيق يشتغل بالمحفوظ</div>
@@ -11050,6 +11063,21 @@ function accPaint(){
 function accSwitch(id){ closeLogout(); _accMeta(); if(!window.__waselAccts || !__waselAccts.switchTo(id)) return toast('ما گدرنا نبدّل — سجّل دخول بالحساب مرة ثانية');
   _accClean(); location.reload() }
 function accAdd(){ closeLogout(); _accMeta(); if(!window.__waselAccts) return; __waselAccts.add(); _accClean(); location.reload() }
+setTimeout(_accMeta, 6000); setInterval(()=>{ try{ if(window.__waselAccts && __waselAccts.list().length>1) _accMeta() }catch(e){} }, 20000);
+/* v601: تطبيق المتجر يسأل الصفحة عن طريقة تسجيل الإشعارات (__waselPushRequest). إذا التلفون بيه أكثر من حساب،
+   نسجّل بـ /_api/push/register-multi حتى إشعارات الحسابات الثانية (طلبات المحل) تبقى توصل */
+window.__waselPushRequest = function(path, tok, platform, jwt){
+  const api = _SAME_ORIGIN ? location.origin+'/_api' : 'https://leemak.app/_api';
+  const sub = (()=>{ try{ return JSON.parse(atob(String(jwt).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'' }catch(e){ return '' } })();
+  const saved = (()=>{ try{ return window.__waselAccts ? __waselAccts.list().map(a=>a.uid) : [] }catch(e){ return [] } })();
+  if(path==='/push/unregister' && sub && saved.includes(sub)) return Promise.resolve(true);   /* الحساب بعده محفوظ بالتلفون — تبقى إشعاراته */
+  const go=(url, body)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),15000);
+    return fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+jwt},body:JSON.stringify(body)})
+      .then(r=>r.ok).catch(()=>false).finally(()=>clearTimeout(t)) };
+  const base={token:tok, platform};
+  if(path==='/push/register') return go(api+'/push/register-multi', Object.assign({keep:saved.filter(x=>x!==sub)}, base)).then(ok=>ok || go(api+path, base));
+  return go(api+path, base);
+};
 function closeLogout(){ const sh=document.getElementById('logoutSheet'); if(sh) sh.classList.remove('on') }
 async function confirmLogout(){ try{ closeLogout() }catch(e){} try{ unsubscribeTopics() }catch(e){}
   /* v445: نفصل إشعارات هذا التلفون عن الحساب (قبل: يبقى يوصله إشعارات الحساب القديم) + نمسح بيانات المستخدم المحفوظة بالتلفون */
@@ -31011,7 +31039,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v601', seen={}, n=0, q=[], t=null;
+  var VER='v602', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31264,7 +31292,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v601', t0=Date.now();
+  var VER='v602', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31319,7 +31347,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v601', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v602', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };

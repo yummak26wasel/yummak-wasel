@@ -367,6 +367,44 @@ async function shopMenu(url) {
   return jres({ error: 'not found' }, 404);
 }
 
+/* ═══ v601: تلفون بيه أكثر من حساب (محل + شخصي) ← إشعارات الحسابات كلها توصل لنفس التلفون ═══
+   نفس /push/register مال leemak-api (نفس مفاتيح KV)، بس ما يمسح حسابات التلفون الثانية إذا انذكرت بـ keep.
+   ما نثق بـ keep: يخلّي بس ربط موجود (انسوى من قبل بتوكن صاحبه على نفس التلفون)، وما يسوي ربط جديد لغير صاحب التوكن. */
+const EXPO_RE = /^Expo(nent)?PushToken\[[^\]]+\]$/;
+async function tokHash(t) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function pushRegMulti(req, env) {
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!jwt) return jres({ error: 'invalid_token' }, 401);
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const token = String(b.token || '');
+  if (!EXPO_RE.test(token)) return jres({ error: 'bad_token' }, 400);
+  const H = { apikey: SB_PUB, Authorization: 'Bearer ' + jwt };
+  const ur = await fetch(SB_URL + '/auth/v1/user', { headers: H });
+  if (!ur.ok) return jres({ error: 'invalid_token' }, 401);
+  const u = await ur.json().catch(() => null);
+  if (!u || !UUID_RE.test(String(u.id || ''))) return jres({ error: 'invalid_token' }, 401);
+  let pr = null;
+  try { const r = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id + '&select=role,shop_id', { headers: H }); if (r.ok) pr = (await r.json())[0] || null; } catch (e) {}
+  const h = await tokHash(token);
+  const keep = new Set((Array.isArray(b.keep) ? b.keep : []).map(String).filter(x => UUID_RE.test(x) && x !== u.id).slice(0, 4));
+  let was = []; try { was = JSON.parse((await env.PUSH.get('m:' + h)) || '[]'); } catch (e) {}
+  const prev = await env.PUSH.get('t:' + h);
+  if (prev) was.push(prev);
+  const kept = [];
+  for (const x of new Set(was.map(String).filter(x => UUID_RE.test(x) && x !== u.id))) {
+    if (keep.has(x)) kept.push(x); else await env.PUSH.delete('u:' + x + ':' + h);
+  }
+  await env.PUSH.put('u:' + u.id + ':' + h, token, { metadata: {
+    r: (pr && pr.role) || 'customer', s: (pr && pr.shop_id) || null, p: b.platform === 'android' ? 'android' : 'ios'
+  }});
+  await env.PUSH.put('t:' + h, u.id);
+  await env.PUSH.put('m:' + h, JSON.stringify([...kept, u.id]));
+  return jres({ ok: true, kept: kept.length });
+}
+
 /* v533: فحص «كلمة المرور مشهورة؟» قبل ما ندز رمز الواتساب. التلفون يحسب SHA-1 ويدز أول 5 حروف بس
    (ما تطلع كلمة المرور ولا الهاش كامل)، وإحنا نجيب القائمة من pwnedpasswords — نفس الفحص اللي يسويه Supabase.
    قبل: التلفون يطلبها مباشرة وأحياناً ما توصل بالعراق ← الرفض يصير بعد الرمز. */
@@ -389,6 +427,7 @@ export default {
     if (url.pathname === '/_api/feed' && req.method === 'GET') return shopsFeed();   /* v531 */
     if (url.pathname === '/_api/menu' && req.method === 'GET') return shopMenu(url);   /* v531 */
     if (url.pathname.startsWith('/_api/pw/') && req.method === 'GET') return pwRange(url);   /* v533 */
+    if (url.pathname === '/_api/push/register-multi' && req.method === 'POST') return pushRegMulti(req, env);   /* v601 */
     if ((url.pathname === '/' || url.pathname === '/index.html') && (req.method === 'GET' || req.method === 'HEAD')) {
       try { return await serveDoc(req, env); } catch (e) { return env.ASSETS.fetch(req); }
     }
