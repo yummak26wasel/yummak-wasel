@@ -38,6 +38,7 @@ async function _client(){
     /* v445: الجلسة انتهت أو انسحبت (مثلاً تجديدها انرفض) — قبل كان التطبيق يكمل «بدون حساب» بصمت:
        المحل يشوف قائمة طلبات فاضية وما يرن. هسه نرجّعه لشاشة الدخول ويا رسالة واضحة */
     if(_e === 'SIGNED_OUT' && !_selfOut && _load()){
+      _accForget((_load() || {}).uid);
       _clear();
       try{ sessionStorage.setItem('lw_sess_exp','1') }catch(e){}
       try{ localStorage.removeItem('lw_boot_v1') }catch(e){}
@@ -50,6 +51,7 @@ async function _client(){
         email: session.user.email,
         token: session.access_token
       });
+      setTimeout(_accSnap, 0);
     }
   });
 
@@ -111,6 +113,38 @@ function _mail(phone){ return phone + _DOM }
 function _save(u){ try{ localStorage.setItem(_SESS, JSON.stringify(u)) }catch(e){} }
 function _load(){ try{ return JSON.parse(localStorage.getItem(_SESS)) }catch(e){ return null } }
 function _clear(){ try{ localStorage.removeItem(_SESS) }catch(e){} }
+
+/* ── v601: أكثر من حساب على نفس التلفون (مثلاً محل + حساب شخصي) ──
+   نحفظ نسخة جلسة Supabase لكل حساب، والتبديل يحطها بمكانها ويعيد فتح التطبيق (بدون كلمة سر).
+   ما ننادي signOut عند التبديل، لأن signOut يلغي الجلسة بالسيرفر. */
+const _ACC = 'wl_accts';
+const _SBK = 'sb-' + new URL(SB_URL).hostname.split('.')[0] + '-auth-token';
+function _accList(){ try{ const a = JSON.parse(localStorage.getItem(_ACC)); return Array.isArray(a) ? a : [] }catch(e){ return [] } }
+function _accSet(a){ try{ localStorage.setItem(_ACC, JSON.stringify(a.slice(-5))) }catch(e){} }
+function _accForget(id){ if(id) _accSet(_accList().filter(x => x.uid !== id)) }
+function _accSnap(extra){
+  try{
+    const raw = localStorage.getItem(_SBK); if(!raw) return;
+    const ss = JSON.parse(raw), id = ss && ss.user && ss.user.id;
+    if(!id || !ss.refresh_token) return;
+    const a = _accList(), i = a.findIndex(x => x.uid === id);
+    const row = Object.assign({}, i > -1 ? a[i] : {}, extra || {}, { uid: id, email: ss.user.email, sb: raw });
+    if(i > -1) a[i] = row; else a.push(row);
+    _accSet(a);
+  }catch(e){}
+}
+window.__waselAccts = {
+  list(){ const cur = (_load() || {}).uid;
+    return _accList().map(x => ({ uid: x.uid, phone: _phoneOf(x.email || ''), name: x.name || '', role: x.role || '', current: x.uid === cur })) },
+  meta(o){ _accSnap(o) },
+  switchTo(id){
+    _accSnap();
+    const t = _accList().find(x => x.uid === id); if(!t || !t.sb) return false;
+    try{ const ss = JSON.parse(t.sb); localStorage.setItem(_SBK, t.sb); _save({ uid: t.uid, email: t.email, token: ss.access_token }) }catch(e){ return false }
+    return true;
+  },
+  add(){ _accSnap(); try{ localStorage.removeItem(_SBK) }catch(e){} _clear(); return true }
+};
 
 const _watchers = [];
 function _notify(u){ _watchers.forEach(f => { try{ f(u) }catch(e){} }) }
@@ -193,6 +227,7 @@ const auth = {
   async signOut(){
     const sb = await _client();
     _selfOut = true;
+    _accForget((_load() || {}).uid);
     /* v445: نطلّع هذا التلفون بس — قبل الخروج من تلفون واحد (أو تبويب غلط) يطلّع الحساب من كل التلفونات */
     try{ await sb.auth.signOut({ scope: 'local' }) }catch(e){}
     _live = null;
