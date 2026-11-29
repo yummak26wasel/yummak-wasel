@@ -15815,7 +15815,7 @@ function whOpen(fromCk){
     +'<span class="wh-tag">عجلة الافتتاح · دورة وحدة</span><h2>دوّر واربح</h2><div class="wh-sub">'+(WH.fromCk?'دوّر قبل ما تأكد — الجائزة تنطبق على هذا الطلب':'خصم لحد 4,000 د.ع أو توصيل مجاني')+'</div>'
     +'<div class="wh-wrap">'+WH_PTR+whWheelSVG()+'</div>'
     +'<button type="button" class="wh-go" id="whGo" onclick="whSpin()">دوّر</button>'
-    +'<div class="wh-fine">الجائزة كود على طلب بـ'+mo+' د.ع أو أكثر · صالح 7 أيام</div></div>';
+    +'<div class="wh-fine">الجائزة كود على طلب بـ'+mo+' د.ع أو أكثر · صالح 3 أيام</div></div>';   /* v599: wheel_cfg.valid_days = 3 */
   requestAnimationFrame(()=>sh.classList.add('on'));
 }
 async function whSpin(){
@@ -30986,7 +30986,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v598', seen={}, n=0, q=[], t=null;
+  var VER='v599', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31239,7 +31239,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v598', t0=Date.now();
+  var VER='v599', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31294,7 +31294,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v598', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v599', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
