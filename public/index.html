@@ -13660,7 +13660,7 @@ function renderSpBar(){
   const t=mine.reduce((a,c)=>a+c.price*c.qty,0);
   if(!n){
     if(curShop && _isMarket(curShop) && document.getElementById('p_shop').classList.contains('on')){   /* v384 */
-      bar.classList.add('on'); bar.innerHTML=`<div class="mkhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>تسوّق الآن — أقل طلب ${minOrderVal().toLocaleString()} د.ع</div>`; return }
+      bar.classList.add('on'); bar.innerHTML=`<div class="mkhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>تسوّق الآن — أقل طلب ${minOrderShop(curShop).toLocaleString()} د.ع</div>`; return }
     bar.innerHTML=''; bar.classList.remove('on'); return }
   bar.classList.add('on');
   bar.innerHTML=`
@@ -13812,15 +13812,22 @@ function cartSub(){ return cart.reduce((s,c)=>s+c.price*c.qty,0) }
 /* v324: أقل طلب من المطعم 3,000 د.ع (دليل الشراكة) — سعر الأكل قبل الخصم والتوصيل */
 function minOrderVal(){ const v=Number(SET&&SET.minOrder); return (SET&&SET.minOrder!=null&&!isNaN(v)) ? v : 2000 }   /* v428: 2,000 (قبل 3,000) — طلب عبد */
 /* v334: أقل طلب نفسه لكل المحلات (الدليل الموحّد) */
-function minOrderFor(t){ return minOrderVal() }
+/* v595: أقل طلب حسب نوع المحل (settings.minOrderSec — نفس اللي يفحصه السيرفر بـ fix_order):
+   مطاعم وحلويات 5,000 · كافيه 3,500 · سوبر ماركت 2,500 · صيدلية وباقي المحلات 2,000 */
+const MO_DEF={restaurant:5000,sweet:5000,cafe:3500,market:2500,pharmacy:2000,default:2000};
+function minOrderTbl(){ const t=SET&&SET.minOrderSec; return (t&&typeof t==='object')?t:MO_DEF }
+function minOrderFor(sec){ const t=minOrderTbl(), v=Number(t[sec]); return (t[sec]!=null&&!isNaN(v)) ? v : (Number(t.default)||minOrderVal()) }
+function minOrderShop(sh){ try{ return minOrderFor(shopSec(sh)) }catch(e){ return minOrderVal() } }
+function minOrderTxt(){ const t=minOrderTbl(), f=k=>Number(t[k]!=null?t[k]:t.default||2000).toLocaleString();
+  return 'المطاعم والحلويات '+f('restaurant')+' · الكافيه '+f('cafe')+' · السوبر ماركت '+f('market')+' · باقي المحلات '+f('default') }
 function minOrderNeed(){
   if(!cart.length) return 0;
   const sh=(shops||[]).find(x=>x.id===cart[0].shopId);
   if(!sh) return 0;
-  return Math.max(0, minOrderFor(sh.type)-cartSub());
+  return Math.max(0, minOrderShop(sh)-cartSub());
 }
-function _moShopType(){ try{ const sh=(shops||[]).find(x=>x.id===(cart[0]||{}).shopId); return sh?sh.type:'' }catch(e){ return '' } }
-function minOrderMsg(n){ const t=_moShopType(); return 'أقل طلب من '+(t==='restaurant'||t==='sweet'?'المطعم':'المحل')+' '+minOrderFor(t).toLocaleString()+' د.ع — أضف '+Number(n).toLocaleString()+' د.ع بعد' }
+function _moShopType(){ try{ const sh=(shops||[]).find(x=>x.id===(cart[0]||{}).shopId); return sh?shopSec(sh):'' }catch(e){ return '' } }
+function minOrderMsg(n){ const t=_moShopType(); return 'أقل طلب من '+(t==='restaurant'||t==='sweet'?'المطعم':(t==='cafe'?'الكافيه':'المحل'))+' '+minOrderFor(t).toLocaleString()+' د.ع — أضف '+Number(n).toLocaleString()+' د.ع بعد' }
 function _pvKey(){ return ((cart[0]&&cart[0].shopId)||'')+'|'+cartSub()+'|'+(orderCode||'') }
 async function promoRefresh(force){
   if(!cart.length){ _pv={key:'',res:null}; return }
@@ -14202,7 +14209,7 @@ function renderCart(){
     <div class="seclbl">ملاحظات للمحل</div> <textarea class="notes" id="ck_note" placeholder="مثال: بدون بصل، الجرس خربان دگ تلفون..."
       oninput="orderNote=this.value">${orderNote||''}</textarea> ${cart.some(c=>c.kg)?KG_BILL_NOTE:''}<div class="bill">${billHTML(sub)}</div>
     ${hasLoc()?'':'<div class="locset no" style="margin-top:12px"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3.6 2.8 19.4h18.4z"/><path d="M12 9.5v4.2M12 16.6v.1"/></svg> <b>موقعك مو محدّد</b><br>ما تكدر تكمّل الطلب قبل ما تحدده على الخريطة.</div>'}
-    ${minOrderNeed()>0?`<div class="mo-need"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.1"/></svg><span>أقل طلب من المطعم <b>${minOrderVal().toLocaleString()} د.ع</b> — أضف <b>${minOrderNeed().toLocaleString()} د.ع</b> بعد</span></div>`:''}
+    ${minOrderNeed()>0?`<div class="mo-need"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.1"/></svg><span>أقل طلب من ${(t=>t==='restaurant'||t==='sweet'?'المطعم':(t==='cafe'?'الكافيه':'المحل'))(_moShopType())} <b>${minOrderFor(_moShopType()).toLocaleString()} د.ع</b> — أضف <b>${minOrderNeed().toLocaleString()} د.ع</b> بعد</span></div>`:''}
     <button class="big-btn stickybtn ${hasLoc()?'':'needloc'} ${minOrderNeed()>0?'mo-off':''}" onclick="${hasLoc()?'goCheckout()':"openMap('delivery')"}">
       ${hasLoc()?'متابعة <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقعك أول'}</button>`;
 }
@@ -16128,7 +16135,7 @@ const FAQ=[   /* v429: مطابقة للتطبيق (الأجرة من fare_zone�
 ['شكد أجرة التوصيل؟','داخل مدينة عانة <b>١,٠٠٠ دينار</b>. خارج عانة من <b>١,٢٥٠ لـ ٣,٠٠٠</b> حسب بعدك عن المدينة. تشوف الأجرة بالسلة قبل ما ترسل الطلب.'],
 ['أكو رسوم غير التوصيل؟','رسوم خدمة صغيرة حسب سعر الطلب، تشوفها بالسلة قبل ما ترسل الطلب.'],
 ['شلون أدفع؟','نقداً للسائق من يوصلك الطلب.'],
-['شكد أقل مبلغ للطلب؟','<b>{MIN} دينار</b> من نفس المحل (سعر المنتجات، بدون التوصيل).'],
+['شكد أقل مبلغ للطلب؟','<b>{MIN} دينار</b><br>من نفس المحل (سعر المنتجات، بدون التوصيل).'],
 ['شكد يستغرق التوصيل؟','عادةً ٣٠–٤٥ دقيقة للمطاعم و٢٠–٣٠ دقيقة للمتاجر. الوقت المتوقع يطلعلك بشاشة تتبع الطلب.'],
 ['شلون أتابع طلبي؟','من «طلباتي» اضغط على الطلب: تشوف المراحل، والسائق على الخريطة، وتكدر تتصل بيه.'],
 ['أكدر ألغي طلبي؟','إي، <b>ببلاش قبل ما يقبله المحل</b>، من زر «إلغاء الطلب» بشاشة تتبع الطلب. بعد ما يقبله المحل ما ينلغي.'],
@@ -16153,7 +16160,7 @@ function sup(t,el){
   document.querySelectorAll('.sup').forEach(s=>s.classList.remove('on'));
   if(el)el.classList.add('on');
   const b=document.getElementById('supBox2')||document.getElementById('supBox');
-  if(t==='faq')b.innerHTML=FAQ.map(([q,a])=>`<div class="faq" onclick="this.classList.toggle('on')"><div class="q"><span>${q}</span><span></span></div><div class="a">${a.replace('{MIN}',(()=>{ try{ return minOrderVal().toLocaleString('ar-IQ') }catch(e){ return '٢,٠٠٠' } })())}</div></div>`).join('');
+  if(t==='faq')b.innerHTML=FAQ.map(([q,a])=>`<div class="faq" onclick="this.classList.toggle('on')"><div class="q"><span>${q}</span><span></span></div><div class="a">${a.replace('{MIN}',(()=>{ try{ return minOrderTxt() }catch(e){ return '2,000' } })())}</div></div>`).join('');
   else b.innerHTML=`<div class="panel" style="text-align:center"> <div style="font-size:38px"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg></div> <p style="margin:8px 0;color:var(--mut);font-size:13px">من ٩ صباحاً لين ١١ ليلاً</p> <a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" class="big-btn" style="display:block;text-decoration:none;text-align:center;background:#25D366"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg> راسلنا بالواتساب</a> <a href="tel:+${WA_NUM}" class="big-btn" style="display:block;text-decoration:none;text-align:center;margin-top:9px"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.2 3.8h3.1l1.6 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.6v3.1a1.9 1.9 0 0 1-2.1 1.9C10.9 19 5 13.1 4.3 5.9a1.9 1.9 0 0 1 1.9-2.1z"/></svg> اتصل بينا</a> <div class="sup-lk"><a href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط والأحكام</a></div> </div>`;
 }
 
@@ -25719,7 +25726,7 @@ function shopGuideHTML(){
   const f=n=>Math.round(n).toLocaleString('en-US'), P=p=>`<bdi dir="ltr">${pctTxt(p)}</bdi>`;
   const amt=n=>tierU(n,T)/10000, c=n=>f(amt(n));
   const isLast=i=>i===T.length-1||T[i].upto==null;
-  const MIN=f(minOrderVal());
+  const MIN=(()=>{ try{ const t=minOrderTbl(), v=Object.values(t).map(Number).filter(x=>x>0); return '<bdi dir="ltr">'+f(Math.min(...v))+'–'+f(Math.max(...v))+'</bdi>' }catch(e){ return f(minOrderVal()) } })(), MINTXT=(()=>{ try{ return minOrderTxt() }catch(e){ return f(minOrderVal()) } })();
   const EXT=f((SET&&SET.extCallFee!=null&&!isNaN(Number(SET.extCallFee)))?Number(SET.extCallFee):500);
   let lo=0;
   const cards=T.map((x,i)=>{ const L=isLast(i);
@@ -25786,7 +25793,7 @@ ${how}
 <ul class="tgd-ck">
   <li>السائق يسلّم فلوس الوجبة للمطعم <b>وقت ما يستلم الطلب</b>، أو <b>بعد ما يوصله للزبون</b>، حسب الاتفاق.</li>
   <li>أجرة التوصيل ورسوم الخدمة يدفعها الزبون، والمطعم ما إله علاقة بيها.</li>
-  <li><b>أقل طلب بالتطبيق ${MIN} د.ع.</b></li>
+  <li><b>أقل طلب بالتطبيق (د.ع): ${MINTXT}.</b></li>
 </ul>
 </div>
 
@@ -30952,7 +30959,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v594', seen={}, n=0, q=[], t=null;
+  var VER='v595', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31205,7 +31212,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v594', t0=Date.now();
+  var VER='v595', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31260,7 +31267,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v594', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v595', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
