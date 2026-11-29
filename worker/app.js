@@ -41,9 +41,9 @@ async function driverWave(ids, env) {
     const typ = info.kind === 's' ? 'special' : 'ready';
     const body = (String(info.shop || '') + ' ← ' + String(info.addr || '')).slice(0, 160);
     const users = info.users.map(String).filter(x => UUID_RE.test(x)).slice(0, 50);
+    const idx = await pushIndex(env);
     for (const u of users) {
-      const L = await env.PUSH.list({ prefix: 'u:' + u + ':' });
-      for (const k of L.keys) {
+      for (const [kn, kp] of (idx.get(u) || [])) { const k = { name: kn, metadata: { p: kp } };
         const t = await env.PUSH.get(k.name);
         if (!t) continue;
         const m = { to: t, title: '🛵 طلب ينتظر سايق', body, priority: 'high', sound: 'default', interruptionLevel: 'time-sensitive',
@@ -68,15 +68,23 @@ async function driverWave(ids, env) {
 /* 29/11: إشعارات الزباين الجماعية — قبل: كل إشعار = عملية list بالـ KV (الخطة المجانية 1,000 باليوم، و500 إشعار وصلت 50%).
    هسه: قائمة وحدة لكل الأجهزة، محفوظة دقيقتين بالذاكرة، فـ 300 إشعار ≈ 3-5 عمليات list بدل 300 */
 let _pIdx = null, _pIdxAt = 0;
+const PIDX_TTL = 180;   /* ثواني — 29/11: الطلبات (رنة المحل كل 15 ثانية) وموجات السواق هم صارت تستعمل نفس القائمة */
 async function pushIndex(env) {
-  if (_pIdx && Date.now() - _pIdxAt < 120000) return _pIdx;
+  if (_pIdx && Date.now() - _pIdxAt < PIDX_TTL * 1000) return _pIdx;
+  const ck = new Request('https://leemak.app/_cache/push-index');
+  try {
+    const hit = await caches.default.match(ck);
+    if (hit) { const o = await hit.json(); const m = new Map(Object.entries(o)); _pIdx = m; _pIdxAt = Date.now(); return m; }
+  } catch (e) {}
   const m = new Map(); let cursor;
   do {
     const r = await env.PUSH.list({ prefix: 'u:', cursor });
-    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); m.get(u).push(k.name); }
+    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); m.get(u).push([k.name, (k.metadata && k.metadata.p) || '']); }
     cursor = r.list_complete ? undefined : r.cursor;
   } while (cursor);
-  _pIdx = m; _pIdxAt = Date.now(); return m;
+  _pIdx = m; _pIdxAt = Date.now();
+  try { await caches.default.put(ck, new Response(JSON.stringify(Object.fromEntries(m)), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + PIDX_TTL } })); } catch (e) {}
+  return m;
 }
 async function notePush(ids, env) {
   const msgs = []; let checked = 0, sent = 0;
@@ -93,7 +101,7 @@ async function notePush(ids, env) {
     if (!info || !UUID_RE.test(String(info.to || ''))) continue;
     checked++;
     const idx = await pushIndex(env);
-    for (const kn of (idx.get(String(info.to)) || [])) {
+    for (const [kn] of (idx.get(String(info.to)) || [])) {
       const t = await env.PUSH.get(kn);
       if (!t) continue;
       msgs.push({ to: t, title: String(info.title || 'واصل ليمَك').slice(0, 80), body: String(info.body || '').slice(0, 180),
@@ -134,9 +142,9 @@ async function nudge(req, env) {
     if (!info || !Array.isArray(info.users) || !info.users.length) continue;
     checked++;
     const users = info.users.map(String).filter(x => UUID_RE.test(x)).slice(0, 10);
+    const idx = await pushIndex(env);
     for (const u of users) {
-      const L = await env.PUSH.list({ prefix: 'u:' + u + ':' });
-      for (const k of L.keys) {
+      for (const [kn, kp] of (idx.get(u) || [])) { const k = { name: kn, metadata: { p: kp } };
         const t = await env.PUSH.get(k.name);
         if (!t) continue;
         const g = byTok.get(t) || { orders: [], total: 0, shop: String(info.shop_id || ''), p: (k.metadata || {}).p };
