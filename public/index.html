@@ -13857,7 +13857,7 @@ function billHTML(sub){
     ${b.saved?`<div class="pr-saved"><span class="pr-spark">🎉</span><div><b>وفّرت ${b.saved.toLocaleString()} د.ع</b><span>على هذا الطلب</span></div></div>`:''}`;
 }
 const PR_WHY={invalid:'الكود غلط أو مو موجود',other_shop:'هذا الكوبون لمحل ثاني',not_started:'الكوبون بعده ما بدا',
-  expired:'الكوبون منتهي',used_up:'الكوبون خلص عدد استخداماته',already_used:'استخدمت هذا الكوبون قبل — كل كوبون مرة وحدة'};
+  expired:'الكوبون منتهي',used_up:'الكوبون خلص عدد استخداماته',already_used:'استخدمت هذا الكوبون قبل — كل كوبون مرة وحدة',not_yours:'هذا الكود مو إلك — كود الجائزة يشتغل بس لصاحبه'};   /* v596 */
 function promoWhy(r){ if(!r) return 'ما گدرنا نتحقق — جرّب مرة ثانية';
   if(r.reason==='min_order') return 'أضف '+Number(r.need||0).toLocaleString()+' د.ع بعد حتى ينطبق';
   return PR_WHY[r.reason]||'الكوبون ما ينطبق على هذا الطلب' }
@@ -30959,7 +30959,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v595', seen={}, n=0, q=[], t=null;
+  var VER='v596', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31212,7 +31212,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v595', t0=Date.now();
+  var VER='v596', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31267,7 +31267,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v595', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v596', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
