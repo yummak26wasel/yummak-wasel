@@ -8365,6 +8365,7 @@ async function bootRefresh(){
     if(fresh.role!==(_bootRole||me.role) || !betaOk(fresh.phone, fresh.role)){ bootClear(); location.reload(); return }
     me={...me,...fresh};
     try{ const c=await db.collection('settings').doc('app').get(); if(c && c.exists){ SET={...SET,...c.data()}; window.__setLoaded=1 } }catch(e){}
+    try{ paintOrdSoon() }catch(e){}   /* v603: لافتة «الطلبات تبدي قريباً» جانت تبقى من النسخة المحفوظة بعد ما انفتحت الطلبات */
     if(me.role==='customer'){ try{ await loadStaff() }catch(e){} if(me.staff){ bootSave(); location.reload(); return } }
     bootSave(); _bootTry=0; conn(true);
     try{
@@ -15491,7 +15492,7 @@ function renderSpTrack(box,id){
   <div class="trk-bill sp-bill">
     ${bd?`<div class="bl"><span>المبلغ التقريبي للمشتريات</span><b>${bd.toLocaleString()} د.ع</b></div>`:''}
     <div class="bl"><span>أجرة التوصيل</span><b>${dlv.toLocaleString()} د.ع</b></div>
-    <div class="bl"><span>رسوم الخدمة</span><b>${svc.toLocaleString()} د.ع</b></div>
+    <div class="bl"><span>رسوم الخدمة</span><b>${svc?svc.toLocaleString()+' د.ع':'مجاناً'}</b></div>
     <div class="bl"><span>طريقة الدفع</span><b>نقداً عند الاستلام</b></div>
     <div class="bl tt"><span>تدفع للسائق</span><b>${(dlv+svc).toLocaleString()} د.ع + المشتريات</b></div>
   </div>
@@ -15834,7 +15835,7 @@ async function whLoad(auto){
   /* v574: عبد — «اثناء طلب تطلعله»: ما تنفتح وحدها من يفتح التطبيق، تنفتح بصفحة تأكيد الطلب (whAtCheckout) */
 }
 async function whAtCheckout(){
-  if(!me||me.role!=='customer'||WH.ckShown) return;
+  if(!me||me.role!=='customer') return;   /* v603: عبد — إذا ما دوّر، تطلعله كل مرة يوصل لتأكيد الطلب لحد ما يدوّر */
   if(!WH.st){ try{ WH.st=await rpc('wheel_state',{}) }catch(e){ return } }
   if(!(WH.st&&WH.st.can)) return;
   if(!document.getElementById('p_checkout').classList.contains('on')) return;
@@ -31039,7 +31040,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v602', seen={}, n=0, q=[], t=null;
+  var VER='v603', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31292,7 +31293,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v602', t0=Date.now();
+  var VER='v603', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31347,7 +31348,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v602', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v603', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
