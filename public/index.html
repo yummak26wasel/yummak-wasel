@@ -12451,7 +12451,7 @@ function pickCat(v){
   cat = (cat===v ? 'all' : v);
   renderCats(); renderShops();
 }
-function hasLoc(){ return !!(me && me.loc && me.loc.lat) }
+function hasLoc(){ return !!(me && me.loc && me.loc.lat && !_locDef(me.loc)) }   /* v617 */
 function heroGreeting(){
   const sm=document.getElementById('hiSm'), big=document.getElementById('hiBig'); if(!sm||!big) return;
   const h=new Date().getHours();
@@ -12481,7 +12481,7 @@ function renderHomeLoc(){
 /* بوابة وحدة: أي طلب لازم يمر منها */
 function requireLoc(){
   if(hasLoc()) return true;
-  toast('لازم تحدد موقعك على الخريطة حتى تكدر تطلب');
+  toast(_locDef(me&&me.loc)?'موقعك المحفوظ مو دقيق — حرّك الدبوس لين يصير فوق بيتك':'لازم تحدد موقعك على الخريطة حتى تكدر تطلب');
   buzz([15,50,15]);
   openMap('delivery');
   return false;
@@ -14459,7 +14459,7 @@ async function submitSpecialOrder(){
   if(!market)return toast('اكتب اسم السوبر ماركت');
   if(!items)return toast('اكتب الأغراض اللي تريدها');
   if(!spBudgetOk(spBudgetRaw())){ spBudgetMark(true); return toast('اكتب المبلغ التقريبي رقم صحيح بدون كسور') }
-  if(!me.loc||!me.loc.lat)return toast('حدد موقعك على الخريطة أولاً');
+  if(!hasLoc()){ toast('حدد موقع بيتك على الخريطة أولاً'); return openMap('delivery') }   /* v617 */
   if(!me.addr||!me.addr.trim())return toast('اكتب عنوان التوصيل أولاً');
   if(!(await locGuard(document.querySelector('[onclick="submitSpecialOrder()"]')))) return;   /* v448 */
   const fee=fareNow();   /* نفس أجرة توصيل الطلبات: داخل الدائرة الأساسية، وخارجها حسب المسافة */
@@ -14831,8 +14831,8 @@ let __revTimer=null, __revLeft=10, __revBusy=false, __ordSending=false;   /* v44
 async function checkout(){
   if(!cart.length)return;
   if(!(await ordGate())) return;
-  if(!me.loc || !me.loc.lat){
-    toast('لازم تحدد موقعك على الخريطة حتى يوصلك الطلب');
+  if(!hasLoc()){   /* v617 */
+    toast(_locDef(me.loc)?'موقعك المحفوظ مو دقيق — حرّك الدبوس لين يصير فوق بيتك':'لازم تحدد موقعك على الخريطة حتى يوصلك الطلب');
     openMap('delivery'); return;
   }
   if((cartLead()>0||schedOn) && !schedTs()) return toast('اختار يوم وساعة الحجز');
@@ -16194,7 +16194,7 @@ function afLocState(){
 }
 
 async function saveAddr(){
-  if(!me.loc || !me.loc.lat) { toast('حدد الموقع على الخريطة أول'); return openMap('delivery') }
+  if(!hasLoc()) { toast('حدد الموقع على الخريطة أول'); return openMap('delivery') }   /* v617 */
   const label=(document.getElementById('af_label').value||'').trim()||'عنوان';
   const row={
     user_id: uid, label,
@@ -19408,6 +19408,9 @@ const GEO = {
   zoneMax:   [34.4800, 42.1800]
 };
 let pMap=null, pMode='delivery', pTarget=null, prevMaps={};
+/* v617: دبوس نص عانة الافتراضي — زباين انحفظ موقعهم هنا لأن موقع الـGPS ضاع أو ما لحق. نعامله كأنه ماكو موقع */
+function _locDef(l){ try{ return !!(l && l.lat && !l.set && Math.abs(l.lat-GEO.anah[0])<0.0003 && Math.abs(l.lng-GEO.anah[1])<0.00035) }catch(e){ return false } }
+function _pView(start,z){ const g=window.__gpsFix; if(g && g.t>=(window.__pOpenT||0)) pMap.setView([g.lat,g.lng],18,{animate:false}); else pMap.setView(start,z,{animate:false}) }
 
 function inZone(lat,lng){
   return lat>=GEO.zoneMin[0] && lat<=GEO.zoneMax[0] && lng>=GEO.zoneMin[1] && lng<=GEO.zoneMax[1];
@@ -19655,7 +19658,7 @@ async function openMap(mode, autoGps){
   pMode=mode;
   /* لو ما عنده موقع محفوظ — نطلب الـGPS تلقائياً */
   if(autoGps===undefined)
-    autoGps = (mode==='delivery') ? !(me && me.loc && me.loc.lat)
+    autoGps = (mode==='delivery') ? (!(me && me.loc && me.loc.lat) || _locDef(me.loc))
                                   : !(myShopDoc && myShopDoc.loc && myShopDoc.loc.lat);
   const T={delivery:'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> وين نوصّلك؟',shop:'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg> وين موقع محلك؟'};
   const P={delivery:'حرّك الخريطة لين يصير الدبوس فوق بيتك بالضبط. هذا الي راح يوصله المندوب.',
@@ -19674,7 +19677,8 @@ async function openMap(mode, autoGps){
 
   let start=GEO.anah, z=15;
   const cur = mode==='landmark' ? (window.__lmStart||null) : mode==='adminShop' ? (_amShop&&_amShop.loc) : mode==='ext' ? (_cdLoc || (myShopDoc&&myShopDoc.loc)) : (mode==='shop' ? (myShopDoc&&myShopDoc.loc) : (me&&me.loc));
-  if(cur && cur.lat){ start=[cur.lat,cur.lng]; z=17 }
+  if(cur && cur.lat && !(mode==='delivery' && _locDef(cur))){ start=[cur.lat,cur.lng]; z=17 }
+  window.__pOpenT=Date.now(); window.__pTouched=false; window.__pDef=(mode==='delivery' && start===GEO.anah);   /* v617 */
 
   if(autoGps) setTimeout(()=>{ try{ gpsLocate() }catch(e){} }, 900);
 
@@ -19710,13 +19714,14 @@ async function openMap(mode, autoGps){
           updateZone();
         });
         pMap.on('load',()=>pMap.invalidateSize());
+        pMap.on('dragstart',()=>{ window.__pTouched=true });   /* v617: الزبون حرّك الخريطة بإيده */
       }
       try{ (window.__pZones||[]).forEach(c=>{ if(mode==='delivery'){ if(pMap.hasLayer(c)) pMap.removeLayer(c) } else if(!pMap.hasLayer(c)) c.addTo(pMap) }) }catch(e){}
-      pMap.setView(start,z,{animate:false});
+      _pView(start,z);   /* v617: إذا الـGPS وصل قبل ما تجهز الخريطة، نروح لموقعه مو لنص عانة */
       pMap.invalidateSize(true);
       updateZone();
       // إعادة حساب ثانية للأمان
-      setTimeout(()=>{ try{ pMap.invalidateSize(true); pMap.setView(start,z,{animate:false}); updateZone();
+      setTimeout(()=>{ try{ pMap.invalidateSize(true); _pView(start,z); updateZone();
         if(ld)ld.classList.add('gone') }catch(e){} },180);
   }catch(e){ toast('الخريطة ما تحمّلت — تأكد من الإنترنت'); if(ld)ld.classList.add('gone') }
 }
@@ -19776,6 +19781,7 @@ async function mapQRun(q){
 }
 function mapQPick(i){
   const x=(window.__mqItems||[])[i]; if(!x||!pMap) return;
+  window.__pTouched=true;   /* v617 */
   pMap.setView([x.lat,x.lng],17);
   const box=document.getElementById('mapQRes'); if(box) box.innerHTML='';
   const inp=document.getElementById('mapQ'); if(inp){ inp.value=x.n; inp.blur() }
@@ -19797,15 +19803,19 @@ function updateZone(){
 function gpsLocate(){
   if(!navigator.geolocation) return toast('جهازك ما يدعم تحديد الموقع');
   toast('… جاري تحديد موقعك');
-  navigator.geolocation.getCurrentPosition(
-    p=>{
-      const la=p.coords.latitude, ln=p.coords.longitude;
-      if(!pMap) return;   /* v362: سدّ الخريطة قبل لا يوصل الموقع */
-      pMap.setView([la,ln],18); updateZone();
-      toast(inZone(la,ln)?'هذا موقعك الحالي':'موقعك خارج عانة والريحانة');
-    },
-    e=>toast(e.code===1?'ارفض الإذن — فعّل الموقع من إعدادات المتصفح'
-             :e.code===3?'أخذ وقت طويل — حدده يدوياً':'ما گدرنا نلگي موقعك'),
+  const ok=p=>{
+    const la=p.coords.latitude, ln=p.coords.longitude, acc=Number(p.coords.accuracy)||0;
+    window.__gpsFix={lat:la,lng:ln,t:Date.now()}; window.__pTouched=true;   /* v617: قبل كان يضيع إذا الخريطة بعدها تتحمّل */
+    if(!pMap) return;   /* الخريطة تروح لهذا الموقع لما تجهز (_pView) */
+    pMap.setView([la,ln],18); updateZone();
+    toast(!inZone(la,ln)?'موقعك خارج عانة والريحانة':acc>60?'هذا موقعك التقريبي — حرّك الدبوس لين يصير فوق بيتك بالضبط':'هذا موقعك الحالي');
+  };
+  const bad=e=>toast(e&&e.code===1?'ارفض الإذن — فعّل الموقع من إعدادات المتصفح'
+             :'ما گدرنا نلگي موقعك — حرّك الخريطة بإيدك لين يصير الدبوس فوق بيتك');
+  navigator.geolocation.getCurrentPosition(ok,
+    e=>{ if(e && e.code===1) return bad(e);
+      /* v617: الـGPS الدقيق أخذ وقت (داخل البيت) — نجرّب مرة وحدة بالدقة العادية */
+      try{ navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:10000,maximumAge:60000}) }catch(_){ bad(e) } },
     {enableHighAccuracy:true,timeout:11000,maximumAge:0}
   );
 }
@@ -19817,7 +19827,12 @@ async function confirmMap(){
   if(pMode==='landmark'){ const c0=pMap.getCenter(); closeMap(); lmAskName({lat:+c0.lat.toFixed(6), lng:+c0.lng.toFixed(6)}); return }   /* v449 */
   const c=pMap.getCenter();
   if(!inZone(c.lat,c.lng)) return toast('الموقع خارج عانة والريحانة — ما نوصّل هناك');
+  if(pMode==='delivery' && window.__pDef && !window.__pTouched && _locDef({lat:c.lat,lng:c.lng})){   /* v617: الدبوس بعده بنص عانة */
+    try{ buzz([15,50,15]) }catch(e){}
+    return toast('الدبوس بعده بنص عانة — حرّكه لين يصير فوق بيتك، أو اضغط زر موقعي 🎯');
+  }
   const loc={lat:+c.lat.toFixed(6), lng:+c.lng.toFixed(6), zone:zoneName(c.lat,c.lng)};
+  if(pMode==='delivery' && _locDef(loc)) loc.set=1;   /* v617: بيته فعلاً بنص عانة وحرّك الدبوس بإيده */
   if(pMode==='ext'){ _cdLoc=loc; closeMap(); cdLocPaint(); cdFareLoad(); return }
   if(pMode==='adminShop'){   /* v350: الإدارة تصحّح موقع المحل */
     const sh=_amShop; if(!sh) return closeMap();
