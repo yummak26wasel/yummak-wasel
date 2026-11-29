@@ -424,6 +424,7 @@ async function pwRange(url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/_via') return new Response(JSON.stringify({ k: !!(env.PROXY_KEY && req.headers.get('x-leemak-proxy') === env.PROXY_KEY) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });   /* v606: هل الطلب جاي من باب أمازون بالمفتاح الصحيح (صح/غلط بس) */
     if (url.pathname === '/_api/feed' && req.method === 'GET') return shopsFeed();   /* v531 */
     if (url.pathname === '/_api/menu' && req.method === 'GET') return shopMenu(url);   /* v531 */
     if (url.pathname.startsWith('/_api/pw/') && req.method === 'GET') return pwRange(url);   /* v533 */
