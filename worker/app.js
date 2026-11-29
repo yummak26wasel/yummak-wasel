@@ -65,6 +65,19 @@ async function driverWave(ids, env) {
 
 /* ═══ v479: رسائل السيرفر للسواق والمحلات (إيقاف، نقاط، مستوى، جدول الأسبوع انفتح...) ← تلفونه يرن.
    القاعدة (notif_dispatch_due كل 20 ثانية) تدز أرقام الرسائل. notif_push_check يرجّع المحتوى مرة وحدة بس. */
+/* 29/11: إشعارات الزباين الجماعية — قبل: كل إشعار = عملية list بالـ KV (الخطة المجانية 1,000 باليوم، و500 إشعار وصلت 50%).
+   هسه: قائمة وحدة لكل الأجهزة، محفوظة دقيقتين بالذاكرة، فـ 300 إشعار ≈ 3-5 عمليات list بدل 300 */
+let _pIdx = null, _pIdxAt = 0;
+async function pushIndex(env) {
+  if (_pIdx && Date.now() - _pIdxAt < 120000) return _pIdx;
+  const m = new Map(); let cursor;
+  do {
+    const r = await env.PUSH.list({ prefix: 'u:', cursor });
+    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); m.get(u).push(k.name); }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  _pIdx = m; _pIdxAt = Date.now(); return m;
+}
 async function notePush(ids, env) {
   const msgs = []; let checked = 0, sent = 0;
   for (const id of ids) {
@@ -79,9 +92,9 @@ async function notePush(ids, env) {
     } catch (e) {}
     if (!info || !UUID_RE.test(String(info.to || ''))) continue;
     checked++;
-    const L = await env.PUSH.list({ prefix: 'u:' + info.to + ':' });
-    for (const k of L.keys) {
-      const t = await env.PUSH.get(k.name);
+    const idx = await pushIndex(env);
+    for (const kn of (idx.get(String(info.to)) || [])) {
+      const t = await env.PUSH.get(kn);
       if (!t) continue;
       msgs.push({ to: t, title: String(info.title || 'واصل ليمَك').slice(0, 80), body: String(info.body || '').slice(0, 180),
                   priority: 'high', sound: 'default', data: { url: '/', tag: 'note', type: String(info.type || 'note'), nid: id } });
