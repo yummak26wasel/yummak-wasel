@@ -4,8 +4,9 @@ compatibility_date = "2024-09-01"
 # العنوان القديم يبقى شغّال (تطبيق الأندرويد والآيفون عليه)
 workers_dev = true
 # عنواننا الخاص — ما تحجبه شبكات الواي فاي
+# 29 تشرين2: leemak.app صار على أمازون CloudFront (CNAME رمادي ← d296no0ogb4qg7.cloudfront.net)، وأمازون يجيب من workers.dev.
+# لا ترجع custom_domain لـ leemak.app هنا — يخرب الـ CNAME. الرجوع: نشيل الـ CNAME ونرجّع هذا السطر.
 routes = [
-  { pattern = "leemak.app", custom_domain = true },
   # تجربة (17 تشرين2): نفس التطبيق على طريق Cloudflare العادي — بعض الأبراج تسد طريق leemak.app الحالي
   { pattern = "t.leemak.app/*", zone_name = "leemak.app" }
 ]
