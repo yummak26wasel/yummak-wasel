@@ -3242,6 +3242,8 @@ html[data-theme=dark] .pimgw:has(> img[data-lz]:not(.lzok))::after,html[data-the
 .odt-ii span{display:block;font-size:11px;color:#8A82A0;font-weight:700}
 .odt-ip{font-size:14px;font-weight:900;color:var(--o);white-space:nowrap}
 .odt-sum{background:#fff;border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 2px 10px rgba(91,43,201,.07)}
+.odt-dsc{margin:10px 0 2px;background:#F5F0FF;border:1px solid #E2D6FB;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.75;color:#3B2A66}
+.dsc-note{background:#F5F0FF;border-radius:10px;padding:7px 9px;color:#3B2A66!important;line-height:1.6}
 .odt-sr{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#5B5470;padding:6px 0}
 .odt-sr b{font-weight:800;color:#1B1533}
 .odt-st{display:flex;justify-content:space-between;align-items:center;background:var(--g3);border-radius:12px;
@@ -14058,10 +14060,16 @@ function drvMoneyBox(o){
       <div class="tb-m-sub">فاتورة السوق ترجعلك — إنت دفعتها من جيبك</div>
       <div class="tb-m-3">${col(app>svc?'للتطبيق':'رسوم الخدمة',N(app),app>svc?'رسوم الخدمة + عمولتك':'تبقى يمك للتطبيق')}${col('أجرة التوصيل',N(earn),'إلك','me')}</div></div>`;
   }
-  const m=drvSplit(o);
+  const m=drvSplit(o), dw=discWho(o);
+  const dnote=dw&&dw.app?`<div class="tb-m-sub dsc-note">🎁 خصم ${N(dw.app)} على حساب <b>التطبيق</b> — تنطي المحل ${N(m.toShop)} بس، والباقي يرجعله من التطبيق. أجرتك ما تنقص.</div>`
+    :(dw&&dw.shop?`<div class="tb-m-sub dsc-note">🏷️ خصم ${N(dw.shop)} على حساب <b>المحل</b> — تنطيه ${N(m.toShop)} بس. أجرتك ما تنقص.</div>`:'');
   return `<div class="tb-m"><div class="tb-m-top"><span>تحصّل من الزبون</span><b>${N(m.total)} <small>د.ع</small></b></div>
-    <div class="tb-m-3">${col('تسلّمه للمحل',N(m.toShop),m.disc>0?('بعد خصم '+N(m.disc)):'')}${m.app?col(m.com?'للتطبيق':'رسوم الخدمة',N(m.app),m.com?'رسوم الخدمة + عمولتك':'تبقى يمك للتطبيق'):''}${col('أجرتك',N(m.mine+m.comp),m.comp?'توصيل مجاني — التطبيق يعوّضك':'','me')}</div></div>`;
+    <div class="tb-m-3">${col('تسلّمه للمحل',N(m.toShop),m.disc>0?('بعد خصم '+N(m.disc)):'')}${m.app?col(m.com?'للتطبيق':'رسوم الخدمة',N(m.app),m.com?'رسوم الخدمة + عمولتك':'تبقى يمك للتطبيق'):''}${col('أجرتك',N(m.mine+m.comp),m.comp?'توصيل مجاني — التطبيق يعوّضك':'','me')}</div>${dnote}</div>`;
 }
+/* v611: عبد — يوضح منو يتحمل الخصم للسائق وللمحل (جوائز العجلة على التطبيق). قبل: المحل يشوف «المجموع 5,000» بدون سطر الخصم */
+function discWho(o){ const d=Number(o&&o.discount||0); if(!d) return null;
+  const app=Number(o.discount_platform||o.discountApp||0), shop=Number(o.discount_shop||o.discountShop||0);
+  return {d, app: app||(!shop&&o.offer_title&&/عجلة|العائلة/.test(o.offer_title)?d:0), shop} }
 function cashToShop(o){ return o&&o.marketName&&!o.shopName ? Number(o.purchaseBudget||0) : Math.max(0, Number(o.sub||0) - Number(o.discount||0)) }
 
 
@@ -16905,8 +16913,13 @@ function renderOrdDet(){
     <div class="odt-sum">
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg><span>مجموع الأصناف</span><b>${sub.toLocaleString()} د.ع</b></div>
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.6 7h11v9.5h-11z"/><path d="M13.6 10.5h4l2.8 3v3h-6.8z"/><circle cx="6.6" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg><span>رسوم خدمة التوصيل</span><b>${dlv.toLocaleString()} د.ع</b></div>
+      ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString();
+        return `<div class="odt-sr"><span>🎁 ${esc(o.offer_title||'خصم')}</span><b style="color:#16A34A">− ${N(dw.d)} د.ع</b></div>` })()}
       <div class="odt-dash"></div>
-      <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">المجموع الكلي</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
+      <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">الزبون يدفع</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
+      ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString(), cash=cashToShop(o);
+        return dw.app ? `<div class="odt-dsc">💜 <b>الخصم ${N(dw.app)} على حساب التطبيق، مو عليكم.</b><br>السائق ينطيكم <b>${N(cash)}</b> هسه، والـ <b>${N(dw.app)}</b> الباقية ترجعلكم من التطبيق (تطلع بـ «تعويض الخصومات»). يعني تاخذون ${N(sub)} كاملة.</div>`
+          : `<div class="odt-dsc">🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل). السائق ينطيكم ${N(cash)}.</div>` })()}
     </div>
 
     ${o.note?`<div class="odt-note">
@@ -31107,7 +31120,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v610', seen={}, n=0, q=[], t=null;
+  var VER='v611', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31360,7 +31373,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v610', t0=Date.now();
+  var VER='v611', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31415,7 +31428,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v610', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v611', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
