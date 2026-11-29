@@ -14136,6 +14136,8 @@ async function stmtOpen(i){
     r:{...p, who_name:window._stmName||(kind==='disc'?'مطعم':'سائق'), orders_count:lines.length, lines}});
   if(x){ x._ld=1; finShowRec(x) }
 }
+/* v613: عبد — «ضغطت وما طلع شي»: التفاصيل جانت تنرسم بآخر صفحة المالية تحت. هسه ننزل عليها وحدنا */
+function finShow(id){ try{ setTimeout(()=>{ const el=document.getElementById(id); if(el&&el.innerHTML.trim()) el.scrollIntoView({behavior:'smooth',block:'start'}) },60) }catch(e){} }
 async function openDiscOwed(force){
   const box=document.getElementById('aDiscOwed'); if(!box) return;
   if(_dscOwedOpen && !force){ _dscOwedOpen=false; box.innerHTML=''; return }
@@ -14156,6 +14158,7 @@ async function openDiscOwed(force){
       ${Number(x.pending)>0?'<span class="pend">⏳ بانتظار تأكيد المطعم</span>':(rem>0?`<button onclick="payDiscOwed('${x.shop_id}',${rem},'${esc(String(x.shop_name||'').replace(/'/g,''))}')">سدّدت</button>`:(x._cur>0?'<span class="pend">⏳ الفترة ماشية</span>':'<span class="ok">✓ خالص</span>'))}
     </div>`}).join(''):'<div class="dco-empty">ماكو خصومات على التطبيق لحد هسه</div>'}
   </div>`;
+  finShow('aDiscOwed');
 }
 async function payDiscOwed(shop,amt,name){
   const yes=await askConfirm('تسجّل إنك سلّمت <b>'+esc(name)+'</b> مبلغ <b>'+Number(amt).toLocaleString()+' د.ع</b> تعويض خصومات؟',{title:'تسديد تعويض الخصومات',ok:'إي سلّمت'});
@@ -14207,6 +14210,7 @@ async function openCompOwed(force){
       ${Number(x.pending)>0?'<span class="pend">⏳ بانتظار تأكيد السائق</span>':(rem>0?`<button onclick="payCompOwed('${x.driver_id}',${rem},'${esc(String(x.driver_name||'').replace(/'/g,''))}')">سدّدت</button>`:'<span class="ok">✓ خالص</span>')}
     </div>`}).join(''):'<div class="dco-empty">ماكو طلبات توصيل مجاني لحد هسه</div>'}
   </div>`;
+  finShow('aCompOwed');
 }
 async function payCompOwed(drv,amt,name){
   const yes=await askConfirm('تسجّل إنك سلّمت <b>'+esc(name)+'</b> مبلغ <b>'+Number(amt).toLocaleString()+' د.ع</b> تعويض توصيل مجاني؟',{title:'تعويض السائق',ok:'إي سلّمت'});
@@ -22199,7 +22203,7 @@ function finRenderAcc(bd){
     <button class="fl" onclick="openCompOwed()"><i style="background:#FFF1E2">🚚</i><div class="t"><b>تعويض توصيل السواق</b><small>كوبونات التوصيل المجاني</small></div><em class="r">${v(Math.max(0,d.comp_owe||0))}</em><s>‹</s></button>
   </div>
   <div class="fin-grp"><div class="h">بين السائق والمطعم</div>
-    <div class="fl"><i style="background:#F1EEF6">🤝</i><div class="t"><b>فلوس الطلبات للمطاعم</b><small>${(allSetls||[]).length?'تسديدات تنتظر حسم — تحت':'ماكو تسديدات معلّقة'}</small></div><em class="a">${(allSetls||[]).length}</em></div>
+    <div class="fl" role="button" onclick="finShow('aSetls')" style="cursor:pointer"><i style="background:#F1EEF6">🤝</i><div class="t"><b>فلوس الطلبات للمطاعم</b><small>${(allSetls||[]).length?'تسديدات تنتظر حسم — تحت':'ماكو تسديدات معلّقة'}</small></div><em class="a">${(allSetls||[]).length}</em></div>
   </div>
   `;
 }
@@ -31120,7 +31124,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v612', seen={}, n=0, q=[], t=null;
+  var VER='v613', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31373,7 +31377,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v612', t0=Date.now();
+  var VER='v613', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31428,7 +31432,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v612', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v613', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
