@@ -15918,17 +15918,19 @@ function _whSheet(){
   if(!sh){ sh=document.createElement('div'); sh.id='whSheet'; sh.onclick=e=>{ if(e.target===sh&&!WH.busy) whClose() }; document.body.appendChild(sh) }
   return sh;
 }
+/* v619: عبد 29/11 — الجائزة بدون شرط 7,000؛ يبقى بس أقل طلب للمحل. min_order=0 يعني ماكو شرط */
+function _whMin(st){ const v=st&&st.min_order; return (v===null||v===undefined||v==='') ? 7000 : (Number(v)||0) }
 function whClose(){ const sh=document.getElementById('whSheet'); if(sh) sh.classList.remove('on') }
 function whOpen(fromCk){
   const st=WH.st||{}, sh=_whSheet();
   if(!st.can){ if(_whPrizeLive(st)) return whShowPrize(); return }
   WH.fromCk=!!fromCk;
-  const mo=_whFmt(st.min_order||7000);
+  const _mn=_whMin(st), mo=_whFmt(_mn);
   sh.innerHTML='<div class="whbox"><button type="button" class="wh-x" onclick="whClose()" aria-label="سد">'+_whSv(WH_IC.x,'',2.4)+'</button>'
     +'<span class="wh-tag">عجلة الافتتاح · دورة وحدة</span><h2>دوّر واربح</h2><div class="wh-sub">'+(WH.fromCk?'دوّر قبل ما تأكد — الجائزة تنطبق على هذا الطلب':'خصم لحد 4,000 د.ع أو توصيل مجاني')+'</div>'
     +'<div class="wh-wrap">'+WH_PTR+whWheelSVG()+'</div>'
     +'<button type="button" class="wh-go" id="whGo" onclick="whSpin()">دوّر</button>'
-    +'<div class="wh-fine">الجائزة كود على طلب بـ'+mo+' د.ع أو أكثر · صالح 3 أيام</div></div>';   /* v599: wheel_cfg.valid_days = 3 */
+    +'<div class="wh-fine">'+(_mn>0?'الجائزة كود على طلب بـ'+mo+' د.ع أو أكثر':'الجائزة كود على طلبك')+' · صالح 3 أيام</div></div>';   /* v599: wheel_cfg.valid_days = 3 */
   requestAnimationFrame(()=>sh.classList.add('on'));
 }
 async function whSpin(){
@@ -15942,7 +15944,7 @@ async function whSpin(){
   WH.rot+=360*6+((tgt-cur+360)%360);
   const g=document.getElementById('whRot'); if(g) g.style.transform='rotate('+WH.rot+'deg)';
   if(b) b.textContent='تدوّر…';
-  WH.st=Object.assign({},WH.st||{},{can:false,spun:true,prize:pz,code:r.code||null,code_ends:r.ends_at||null,used:false,min_order:r.min_order||(WH.st&&WH.st.min_order)});
+  WH.st=Object.assign({},WH.st||{},{can:false,spun:true,prize:pz,code:r.code||null,code_ends:r.ends_at||null,used:false,min_order:(r.min_order!=null?r.min_order:(WH.st&&WH.st.min_order))});
   setTimeout(()=>{ WH.busy=false; if(pz&&WH.fromCk) whApplyNow(pz); whResult(pz); whTilePaint(); try{ loadOffersC() }catch(e){} try{ if(cart.length) promoRefresh(true).then(()=>{ try{ if(document.getElementById('p_checkout').classList.contains('on')) renderCheckout() }catch(e){} }) }catch(e){} },4800);
 }
 function whResult(pz){
@@ -15956,9 +15958,9 @@ function whResult(pz){
 function _whPrizeHTML(st){
   const ap=WH.fromCk?WH.apply:null, till=(st.code_ends?' · لحد '+_whDate(st.code_ends):'');
   const msg = ap&&ap.k==='ok' ? '<b>انطبق على طلبك هسه</b> — '+(Number(st.prize)<0?'التوصيل صار مجاني':'نقص '+_whFmt(st.prize)+' د.ع من الحساب')
-    : ap&&ap.k==='min' ? 'ينطبق من يصير طلبك '+_whFmt(st.min_order||7000)+' د.ع أو أكثر — زيد '+_whFmt(ap.need)+' د.ع بس<br>أو استخدمه بطلبك الجاي'+till
+    : ap&&ap.k==='min' ? 'ينطبق من يصير طلبك '+_whFmt(_whMin(st))+' د.ع أو أكثر — زيد '+_whFmt(ap.need)+' د.ع بس<br>أو استخدمه بطلبك الجاي'+till
     : ap&&ap.k==='bigger' ? 'طلبك هسه عليه كود خصم أكبر، فجائزتك تبقى لطلبك الجاي'+till
-    : 'ينطبق وحده على طلبك الجاي بـ'+_whFmt(st.min_order||7000)+' د.ع أو أكثر<br>ينستخدم مرة وحدة'+till;
+    : 'ينطبق وحده على طلبك الجاي'+(_whMin(st)>0?' بـ'+_whFmt(_whMin(st))+' د.ع أو أكثر':'')+'<br>ينستخدم مرة وحدة'+till;
   return '<div class="wh-res"><div class="wh-ric">'+_whSv(WH_IC.gift)+'</div><h2>مبروك! ربحت '+_whPzT(st.prize)+'</h2>'
     +'<p>'+msg+'</p>'
     +'<button type="button" class="wh-code" onclick="whCopy(this)"><span class="wc-t"><span>كود الجائزة</span><b>'+esc(st.code||'')+'</b></span>'
