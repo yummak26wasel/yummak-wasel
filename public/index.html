@@ -19351,6 +19351,7 @@ const TK_OFF_KEY='wl_tk_off_until';
 function tkOff(){ try{ if(SET&&SET.mapOffUntil&&Date.parse(SET.mapOffUntil)>Date.now()) return true; return +(localStorage.getItem(TK_OFF_KEY)||0)>Date.now() }catch(e){ return false } }
 function tkTrip(st,what){
   st=Number(st)||0; if(!(st===401||st===402||st===403||st===429)) return;
+  if(location.host!=='leemak.app') return;   /* v598: مفتاح طريق مسموح بس لـ leemak.app — العناوين الثانية ترجع 403 «origin_not_allowed» وهذا مو خلص رصيد */
   try{ if(+(localStorage.getItem(TK_OFF_KEY)||0)>Date.now()) return; localStorage.setItem(TK_OFF_KEY,String(Date.now()+3*3600e3)) }catch(e){}
   try{ __silent(new Error('quota '+st+' '+what),'tareky') }catch(e){}
   try{ fetch('https://obvxqyfmcmldruauhsgw.supabase.co/rest/v1/rpc/map_quota_report',{method:'POST',keepalive:true,
@@ -30985,7 +30986,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v597', seen={}, n=0, q=[], t=null;
+  var VER='v598', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31238,7 +31239,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v597', t0=Date.now();
+  var VER='v598', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31293,7 +31294,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v597', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v598', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
