@@ -15792,7 +15792,8 @@ function _whPrizeLive(st){ return !!(st&&st.code&&!st.used&&(!st.code_ends||Date
 function whTilePaint(){
   const el=document.getElementById('whTile'); if(!el) return;
   const st=WH.st;
-  if(st&&st.can){
+  /* v600: عبد — العجلة تطلع بس وقت تأكيد الطلب. مربع «دوّر واربح» بالرئيسية انشال (جان الزبون يدوّر قبل ما يطلب) */
+  if(false && st&&st.can){
     el.innerHTML='<div class="wh-tile" onclick="whOpen()"><svg class="wt-ic" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#4A25AE"/><path d="M24 24 24 4A20 20 0 0 1 38.1 9.9z" fill="#F97402"/><path d="M24 24 38.1 9.9A20 20 0 0 1 44 24z" fill="#fff"/><path d="M24 24 44 24A20 20 0 0 1 38.1 38.1z" fill="#7B5AE0"/><path d="M24 24 38.1 38.1A20 20 0 0 1 24 44z" fill="#fff"/><path d="M24 24 24 44A20 20 0 0 1 9.9 38.1z" fill="#7B5AE0"/><path d="M24 24 9.9 38.1A20 20 0 0 1 4 24z" fill="#fff"/><path d="M24 24 4 24A20 20 0 0 1 9.9 9.9z" fill="#7B5AE0"/><path d="M24 24 9.9 9.9A20 20 0 0 1 24 4z" fill="#fff"/><circle cx="24" cy="24" r="6" fill="#fff" stroke="#E9E3F7"/></svg>'
       +'<div class="wt-t"><b>دوّر واربح خصم أو توصيل مجاني</b><span>عجلة الافتتاح · دورة وحدة لكل رقم</span></div><i>‹</i></div>';
   }else if(_whPrizeLive(st)){
@@ -30986,7 +30987,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v599', seen={}, n=0, q=[], t=null;
+  var VER='v600', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31239,7 +31240,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v599', t0=Date.now();
+  var VER='v600', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31294,7 +31295,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v599', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v600', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
