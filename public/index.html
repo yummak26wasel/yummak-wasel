@@ -16918,7 +16918,7 @@ function renderOrdDet(){
       <div class="odt-dash"></div>
       <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">الزبون يدفع</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
       ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString(), cash=cashToShop(o);
-        return dw.app ? `<div class="odt-dsc">💜 <b>الخصم ${N(dw.app)} على حساب التطبيق، مو عليكم.</b><br>السائق ينطيكم <b>${N(cash)}</b> هسه، والـ <b>${N(dw.app)}</b> الباقية ترجعلكم من التطبيق (تطلع بـ «تعويض الخصومات»). يعني تاخذون ${N(sub)} كاملة.</div>`
+        return dw.app ? `<div class="odt-dsc">💜 <b>الخصم ${N(dw.app)} على حساب التطبيق، مو عليكم.</b><br>السائق ينطيكم <b>${N(cash)}</b> هسه، والـ <b>${N(dw.app)}</b> الباقية ترجعلكم من التطبيق (تطلع بـ «تعويض الخصومات»).</div>`
           : `<div class="odt-dsc">🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل). السائق ينطيكم ${N(cash)}.</div>` })()}
     </div>
 
@@ -31120,7 +31120,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v611', seen={}, n=0, q=[], t=null;
+  var VER='v612', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31373,7 +31373,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v611', t0=Date.now();
+  var VER='v612', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31428,7 +31428,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v611', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v612', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
