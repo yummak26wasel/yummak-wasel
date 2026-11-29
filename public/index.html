@@ -22908,6 +22908,12 @@ function aoSpCard(o){
     <div class="op">${(Number(o.deliveryFee||0)+Number(o.serviceFee||0)).toLocaleString()} د.ع <small style="font-weight:700;color:var(--mut)">توصيل</small></div></div>`;
 }
 const AO_ACTIVE=['pending','accepted','confirmed','ready','assigned','ontheway','arrived'];
+/* v608: عبد — طلبات اشتريلي تطلع ويّا الطلبات بـ «الكل» و«شغّالة» و«وصلت» و«ملغية» (وتبويب اشتريلي يبقى) */
+function aoSpIn(o,fil,q){ if(!aoSpMatch(o,q)) return false; const st=o.status||'ready';
+  if(fil==='active') return ['ready','assigned','purchased','arrived'].indexOf(st)>-1;
+  if(fil==='done') return st==='delivered';
+  if(fil==='cancel') return st==='cancelled'||st==='rejected';
+  return true }
 function aoMatch(o,fil,q){
   fil=fil||aoFil; q=(q===undefined?aoQ:q).trim().replace(/^#/,'');
   if(fil==='active' && AO_ACTIVE.indexOf(o.status)<0) return false;
@@ -22927,7 +22933,7 @@ function renderAOrders(){
     const C=[['all','الكل'],['active','شغّالة'],['done','وصلت'],['cancel','ملغية']];
     const ch=document.getElementById('aoChips');
     const spN=(allSpecial||[]).filter(o=>aoSpMatch(o,'')).length;
-    if(ch) ch.innerHTML=C.map(([k,l])=>`<div class="chip ${aoFil===k?'on':''}" onclick="aoFil='${k}';renderAOrders()">${l} <b>${L.filter(o=>aoMatch(o,k,'')).length}</b></div>`).join('')
+    if(ch) ch.innerHTML=C.map(([k,l])=>`<div class="chip ${aoFil===k?'on':''}" onclick="aoFil='${k}';renderAOrders()">${l} <b>${L.filter(o=>aoMatch(o,k,'')).length+(allSpecial||[]).filter(o=>aoSpIn(o,k,'')).length}</b></div>`).join('')
       + `<div class="chip ${aoFil==='sp'?'on':''}" onclick="aoFil='sp';renderAOrders()">اشتريلي <b>${spN}</b></div>`;
     try{ const on=ch&&ch.querySelector('.chip.on'); if(on){ const L0=on.offsetLeft, W=ch.clientWidth; if(L0<ch.scrollLeft||L0+on.offsetWidth>ch.scrollLeft+W) ch.scrollLeft=L0-12 } }catch(e){}
     let pb=document.getElementById('aoPerBar');
@@ -22942,9 +22948,11 @@ function renderAOrders(){
     box.innerHTML=SL.map(o=>aoSpCard(o)).join('') || '<div class="pg-empty">ما بيه طلبات اشتريلي</div>';
     return;
   }
-  const _all=L.filter(o=>aoMatch(o)), list=_all.slice(0,window._aoLim||60);
+  const _all=L.filter(o=>aoMatch(o)).map(o=>({o,t:_anyTs(o.created_at)||_anyTs(o.createdAt),sp:0}))
+    .concat((allSpecial||[]).filter(o=>aoSpIn(o,aoFil)).map(o=>({o,t:_anyTs(o.createdAt),sp:1})))
+    .sort((a,b)=>b.t-a.t), list=_all.slice(0,window._aoLim||60);
   const more=_all.length>list.length?`<button type="button" class="aomore" onclick="window._aoLim=(window._aoLim||60)+60;renderAOrders()">عرض ${Math.min(60,_all.length-list.length)} طلب بعد (${_all.length-list.length} باقي)</button>`:'';   /* v445: قبل يوكف عند 60 بدون ما يگول */
-  box.innerHTML=(list.map(o=>aoCard(o)).join('') || '<div class="pg-empty">ما بيه طلبات</div>')+more+note;
+  box.innerHTML=(list.map(x=>x.sp?aoSpCard(x.o):aoCard(x.o)).join('') || '<div class="pg-empty">ما بيه طلبات</div>')+more+note;
 }
 function aoClose(){ const sh=document.getElementById('aoSheet'); if(sh) sh.classList.remove('on') }
 function aoOpen(id){
@@ -31090,7 +31098,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v607', seen={}, n=0, q=[], t=null;
+  var VER='v608', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -31343,7 +31351,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v607', t0=Date.now();
+  var VER='v608', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
@@ -31398,7 +31406,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
     var q='?np='+Date.now();
     Promise.all([ hit('/_otp/np'+q), hit(DOOR+'/_otp/np'+q, {mode:'no-cors'}) ]).then(function(r){
       var cn=navigator.connection||{};
-      var p={ platform:'web-door', ver:'v607', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
+      var p={ platform:'web-door', ver:'v608', diag:(r[0].ok?'a1':'a0')+(r[1].ok?'b1':'b0'), picked:location.host,
         detail:{ a:r[0], b:r[1], on:navigator.onLine?1:0, ct:cn.type||'', et:cn.effectiveType||'',
           sw:(navigator.serviceWorker&&navigator.serviceWorker.controller)?1:0,
           nat:/WaselLeemak/.test(navigator.userAgent)?1:0, ua:String(navigator.userAgent).slice(0,120) } };
