@@ -16969,7 +16969,7 @@ function renderOrdDet(){
     ${its.map((i,ix)=>{
       const im=_prodImg(i.pid), q=Number(i.qty||0), pr=Number(i.price||0);
       return `<div class="odt-it">
-        ${im?`<img src="${im}" alt="">`:`<div class="ix">${_IXSVG}</div>`}
+        ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}
         <div class="odt-ii"><b>${i.gone?`<s class="itg-n">${esc(i.name||'')}</s>`:esc(i.name||'')}</b>
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
@@ -17146,6 +17146,15 @@ function chatHTML(o,me2){
   return `<div class="och">
     <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}"><p>${esc(m.t||'')}</p><span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
     ${open?`<div class="och-in"><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')chatSend('${o.id}','${me2}')"><button type="button" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
+}
+/* v634: عبد 30/11 — «ما يكدر يضغط على الصورة وتكبر» (لوحة المحل): تضغط صورة المادة تطلع كبيرة ويّا اسمها الكامل. ضغطتين = تكبير أكثر */
+function imgView(src,name){
+  if(!src) return;
+  let el=document.getElementById('imgView');
+  if(!el){ el=document.createElement('div'); el.id='imgView'; el.innerHTML='<button type="button" class="iv-x" aria-label="سكّر">×</button><div class="iv-w"><img alt=""></div><b class="iv-n"></b>';
+    el.addEventListener('click',e=>{ if(e.target.tagName==='IMG'){ const now=Date.now(); if(now-(el._t||0)<320){ el.classList.toggle('z') } el._t=now; return } el.classList.remove('on','z') });
+    document.body.appendChild(el) }
+  el.querySelector('img').src=src; el.querySelector('.iv-n').textContent=name||''; el.classList.remove('z'); el.classList.add('on');
 }
 function chatRowHTML(o,me2){
   const L=_chatOf(o), open=_chatOpen(o); if(!L.length && !open) return '';
@@ -27467,6 +27476,12 @@ async function initPush(silent){
 .odt-it{display:flex;align-items:center;gap:11px;background:#fff;border-radius:20px;
   padding:12px;margin-bottom:11px;box-shadow:0 4px 14px rgba(91,43,201,.06)}
 .odt-it img,.odt-it .ix{width:64px;height:64px;border-radius:15px;object-fit:cover;flex:none}
+.odt-it img{cursor:zoom-in}
+#imgView{position:fixed;inset:0;z-index:10080;background:rgba(12,6,30,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
+#imgView.on{display:flex}#imgView .iv-w{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#imgView img{max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;background:#fff;transition:transform .2s}#imgView.z img{transform:scale(1.9)}
+#imgView .iv-n{color:#fff;font-size:16px;font-weight:800;text-align:center;line-height:1.6;margin-top:14px;max-width:520px}
+#imgView .iv-x{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .odt-it .ix{background:var(--g3);color:#B9AECB;display:flex;align-items:center;justify-content:center}
 .odt-ii{flex:1;min-width:0}
 .odt-ii b{display:block;font-size:15px;font-weight:800;color:#1B1533;margin-bottom:5px;
