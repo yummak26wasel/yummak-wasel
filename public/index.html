@@ -3911,6 +3911,13 @@ a.io-s{background:#ECFDF3;border-color:#BBF7D0;color:#15803D}
 .pc2-ok{width:100%;height:50px;margin-top:14px;border:0;border-radius:15px;background:linear-gradient(135deg,#5B35D5,#4B2BB0);color:#fff;font:900 15.5px Cairo,Tahoma,sans-serif;box-shadow:0 6px 16px rgba(75,43,176,.28)}
 .pc2-no{width:100%;height:44px;margin-top:6px;border:0;border-radius:13px;background:none;color:#B91C1C;font:900 14px Cairo,Tahoma,sans-serif}
 .pc2-n{font-size:11.5px;color:#a39cb8;font-weight:700;text-align:center;margin-top:2px}
+.chg2-pk{border:0;background:#F1EBFC;color:#5B35D5;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;margin-top:1px}
+.chg2-cx{display:block;width:100%;margin-top:10px;padding:8px 0 2px;border:0;border-top:1px solid #F4F2F8;background:none;color:#B42318;font:inherit;font-size:12.8px;font-weight:800;cursor:pointer}.chg2-cx:disabled{opacity:.6}
+.spk h3{font-size:16px;font-weight:900;color:#1F1640;margin:0 30px 10px 0}.spk-q{width:100%;height:42px;border-radius:12px;border:1.5px solid #E7E2F0;padding:0 12px;font:inherit;font-size:14px;margin-bottom:8px;background:#FBFAFD}
+.spk-r{border-bottom:1px solid #F4F2F8}.spk-b{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;background:none;border:0;font:inherit;text-align:right;cursor:pointer}.spk-im{width:46px;height:46px;border-radius:12px;background:#F6F4FA;display:grid;place-items:center;flex:none;overflow:hidden;font-size:20px}.spk-im img{width:88%;height:88%;object-fit:contain}
+.spk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.spk-t b{font-size:13.5px;font-weight:900;color:#1F1640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spk-t em{font-style:normal;font-size:12.5px;font-weight:800;color:#5B35D5}.spk-b>i{font-style:normal;color:#b9b2cc;font-size:18px}.spk-r.op .spk-b>i{transform:rotate(-90deg)}
+.spk-z{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 56px}.spk-z button{border:1.5px solid #D9CCF7;background:#fff;color:#5B35D5;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.spk-e{text-align:center;color:#9a93b0;font-weight:700;padding:20px 0}
+html[data-theme=dark] .chg2-pk{background:#2a2145;color:#c4b2ff}html[data-theme=dark] .chg2-cx{color:#ff9a95;border-color:#2e2840}html[data-theme=dark] .spk h3,html[data-theme=dark] .spk-t b{color:#eee}html[data-theme=dark] .spk-q{background:#1d1830;border-color:#3a3156;color:#eee}
 .chg2{background:#fff;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 4px 18px rgba(31,22,64,.07),0 0 0 1px #F1EEF6}
 .chg2-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.chg2-h>div:nth-child(2){display:flex;flex-direction:column}.chg2-h b{font-size:15px;font-weight:900;color:#1F1640}.chg2-h span{font-size:12px;color:#7a7392;font-weight:700}
 .chg2-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F4F2F8}
@@ -13784,7 +13791,7 @@ function pPriceLbl(p){ return Number((p&&p.price)||0).toLocaleString()+' د.ع'+
 function itLine(i){ if(i&&i.gone) return 0; return (i&&i.lt!=null&&i.lt!=='') ? Number(i.lt) : Number((i&&i.price)||0)*Number((i&&i.qty)||0) }
 /* v491: المادة اللي خلصت وانشالت، أو انبدلت ببديل */
 function itGoneAmt(i){ return Number((i&&i.price)||0)*Number((i&&i.qty)||1) }
-function itNmHTML(i){ const n=esc((i&&i.name)||'—'); if(i&&i.gone) return `<s class="itg-n">${n}</s> <em class="itg">خلص — انشال</em>`; if(i&&i.sub_from) return `${n} <em class="its">بدل «${esc(i.sub_from.name||'')}»</em>`; return n }
+function itNmHTML(i){ const n=esc((i&&i.name)||'—'); if(i&&i.gone) return `<s class="itg-n">${n}</s> <em class="itg">خلص — انشال</em>`; if(i&&i.sub_from) return `${n} <em class="its">بدل «${esc(i.sub_from.name||'')}»${i.sub_by==='customer'?' — اختيار الزبون':''}</em>`; return n }
 function itWeighed(i){ return !!(i&&i.kg&&i.aw!=null&&i.aw!=='') }
 function _wImgOk(u){ return typeof u==='string' && u.indexOf(SB_URL+'/storage/v1/object/public/images/weights/')===0 }
 function itKgHTML(i){
@@ -15198,7 +15205,6 @@ function renderTrack(){
       ? `<div class="trk-eta"><span>📅 حجز — يوصلك</span><b>${fmtSched(o.scheduled_for)}</b></div>${o.status==='pending'?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelSched('${o.id}',this)">إلغاء الحجز</button>`:''}`
       : `<div class="trk-eta"><span>سيصلك الطلب في</span><b>${etaRange(o)}</b></div>`):''}
   ${(o.status==='pending'&&!o.scheduled_for)?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelOrd('${o.id}',this)">إلغاء الطلب — ببلاش قبل ما يقبله المحل</button>`:''}
-  ${_oosBoxHTML(o)}
   ${!done?`<div class="trk-steps">
     <div class="nd${on(0)}${nx(0)}">${TRK_ICONS[0]}</div><div class="ln${on(1)}${lx(1)}"></div>
     <div class="nd${on(1)}${nx(1)}">${TRK_ICONS[1]}</div><div class="ln${on(2)}${lx(2)}"></div>
@@ -17090,7 +17096,7 @@ function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat); return Array.isArray(
 function _chatOpen(o){ return o && ['pending','accepted','ready'].includes(o.status) && !o.picked_at && !o.pickedAt }
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
-const PROP_DONE={ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',cancel:''};
+const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',cancel:''};
 function chatHTML(o,me2){
   const L=_chatOf(o), open=_chatOpen(o); if(!L.length && !open) return '';
   return `<div class="och">
@@ -17138,12 +17144,12 @@ function changesHTML(o){
   const its=(o.items||[]).filter(i=>i&&(i.gone||i.sub_from)); if(!its.length) return '';
   let net=0;
   const rows=its.map(i=>{ const im=_itImg(o,i);
-    if(i.gone){ const a=itGoneAmt(i); net-=a; return `<div class="chg2-r"><div class="chg2-im off">${im?`<img src="${esc(im)}" alt="">`:`<i>${_PCI.bag}</i>`}</div><div class="chg2-tx"><b>${esc(i.name||'')}</b><span class="chg2-c rm">نفذت · انشالت</span></div><u class="dn">−${a.toLocaleString()}</u></div>` }
+    if(i.gone){ const a=itGoneAmt(i); net-=a; const ix=(o.items||[]).indexOf(i); return `<div class="chg2-r"><div class="chg2-im off">${im?`<img src="${esc(im)}" alt="">`:`<i>${_PCI.bag}</i>`}</div><div class="chg2-tx"><b>${esc(i.name||'')}</b><span class="chg2-c rm">نفذت · انشالت</span>${_pickCan(o)&&!i.kg?`<button type="button" class="chg2-pk" onclick="subPickOpen('${o.id}',${ix})">🔁 اختار بديل</button>`:''}</div><u class="dn">−${a.toLocaleString()}</u></div>` }
     const q=Math.max(1,Number(i.qty||1)), d=Number(i.price||0)*q-Number(i.sub_from.price||0)*q; net+=d;
-    return `<div class="chg2-r"><div class="chg2-im">${im?`<img src="${esc(im)}" alt="">`:`<i>${_PCI.bag}</i>`}</div><div class="chg2-tx"><b>${esc(i.name||'')}</b><span class="chg2-c sb">بدل ${esc(i.sub_from.name||'')}</span></div><u class="${d>0?'up':d<0?'dn':''}">${d===0?'نفس السعر':(d>0?'+':'−')+Math.abs(d).toLocaleString()}</u></div>` }).join('');
+    return `<div class="chg2-r"><div class="chg2-im">${im?`<img src="${esc(im)}" alt="">`:`<i>${_PCI.bag}</i>`}</div><div class="chg2-tx"><b>${esc(i.name||'')}</b><span class="chg2-c sb">بدل ${esc(i.sub_from.name||'')}${i.sub_by==='customer'?' · اختيارك':''}</span></div><u class="${d>0?'up':d<0?'dn':''}">${d===0?'نفس السعر':(d>0?'+':'−')+Math.abs(d).toLocaleString()}</u></div>` }).join('');
   const was=Number(o.total||0)-net;
   return `<div class="chg2"><div class="chg2-h"><div class="pc2-hi">${_PCI.note}</div><div><b>تعديلات على طلبك</b><span>${its.length} ${its.length===1?'مادة':'مواد'} تغيّرت بالمحل</span></div></div>${rows}
-    <div class="chg2-t"><span>المبلغ الجديد</span><div>${net!==0?`<s>${was.toLocaleString()}</s>`:''}<b>${Number(o.total||0).toLocaleString()} د.ع</b></div></div></div>`;
+    <div class="chg2-t"><span>المبلغ الجديد</span><div>${net!==0?`<s>${was.toLocaleString()}</s>`:''}<b>${Number(o.total||0).toLocaleString()} د.ع</b></div></div>${_oosInfo(o)?`<button type="button" class="chg2-cx" onclick="custCancelOos('${o.id}',this)">ما تريد الطلب بعد؟ ألغيه كله ببلاش</button>`:''}</div>`;
 }
 /* الزبون: كارت الموافقة */
 const _PCI2={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3.5v-15a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'};
@@ -17163,6 +17169,56 @@ function propCardsHTML(o){
       ${pr.msg?`<div class="pc3-msg"><b>المحل:</b> ${esc(pr.msg)}</div>`:''}
       <div class="pc3-b"><button type="button" class="pc2-ok" onclick="propAnswer('${o.id}',${ix},true)">وافق</button><button type="button" class="pc2-no" onclick="propAnswer('${o.id}',${ix},false)">لا، شيلها</button></div>
       <div class="pc2-n">إذا ما جاوبت: ${pref==='similar'?'يتبدّل وحده':'تنشال من طلبك'}</div></div>` }).join('');
+}
+/* v623: عبد 30/11 — الزبون يختار بديل بنفسه من منيو المحل (للمادة اللي خلصت، أو بدل اقتراح المحل). السيرفر: cust_item_pick */
+function _pickCan(o){ return !!o && ['pending','accepted','ready'].includes(o.status) && !(o.driver_id||o.driverUid||o.picked_at||o.pickedAt) }
+let _spk=null;
+async function subPickOpen(oid,ix){
+  const o=(myOrders||[]).find(x=>String(x.id)===String(oid)); const it=o&&(o.items||[])[ix]; if(!it) return;
+  const sh=(shops||[]).find(s=>s.id===(o.shopId||o.shop_id)); if(!sh){ toast('ما لگينا المحل — حدّث الصفحة'); return }
+  _spk={oid:String(oid),ix,q:'',open:null,sh};
+  let el=document.getElementById('spkSheet'); if(!el){ el=document.createElement('div'); el.id='spkSheet'; el.className='wgsh'; el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('on') }); document.body.appendChild(el) }
+  el.innerHTML=`<div class="wgcard spk"><button class="wgx" onclick="document.getElementById('spkSheet').classList.remove('on')" aria-label="سكّر">×</button><h3>🔁 اختار بديل لـ «${esc(it.name||'')}»</h3><div class="spk-l"><div class="spk-e">… لحظة</div></div></div>`;
+  el.classList.add('on');
+  try{ if(sh.menu_n>0 && !_lmHave(sh)) await _lmLoad(sh); _lmHave(sh) }catch(e){}
+  _spkPaint();
+}
+function _spkList(){
+  const o=(myOrders||[]).find(x=>String(x.id)===_spk.oid), it=(o.items||[])[_spk.ix]||{};
+  const P=(_spk.sh.products||[]).filter(p=>p && p.avail!==false && !pKgW(p) && Number(p.price||0)>0);
+  const me0=P.find(p=>String(p.id)===String(it.pid)), cat=me0&&me0.cat;
+  const q=_spk.q.trim();
+  let L=P.filter(p=>!(String(p.id)===String(it.pid) && !pSizes(p).length));
+  if(q) L=L.filter(p=>String(p.name||'').includes(q)||String(p.cat||'').includes(q));
+  else if(cat) L=L.slice().sort((a,b)=>(b.cat===cat)-(a.cat===cat));
+  return L.slice(0,60);
+}
+function _spkPaint(){
+  const el=document.getElementById('spkSheet'); if(!el||!_spk) return;
+  const box=el.querySelector('.wgcard'); const L=_spkList();
+  const rows=L.map(p=>{ const sz=pSizes(p).filter(z=>!z.out), op=String(_spk.open)===String(p.id);
+    const pr=sz.length?('من '+Math.min(...sz.map(z=>Number(z.p))).toLocaleString()):Number(p.price).toLocaleString();
+    return `<div class="spk-r${op?' op':''}"><button type="button" class="spk-b" onclick="_spkTap('${esc(String(p.id))}')"><span class="spk-im">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'🛍️'}</span><span class="spk-t"><b>${esc(p.name||'')}</b><em>${pr} د.ع</em></span><i>‹</i></button>${op&&sz.length?`<div class="spk-z">${sz.map(z=>`<button type="button" onclick="_spkGo('${esc(String(p.id))}','${esc(z.n)}')">${esc(z.n)} · ${Number(z.p).toLocaleString()}</button>`).join('')}</div>`:''}</div>` }).join('');
+  const keep=(document.getElementById('spkQ')||{}).value;
+  box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="spkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_spk.q)}" oninput="_spk.q=this.value;_spkPaint();const i=document.getElementById('spkQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)">${rows||'<div class="spk-e">ما لگينا مادة بهذا الاسم</div>'}</div>`;
+}
+function _spkTap(pid){ const p=(_spk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return; if(pSizes(p).filter(z=>!z.out).length){ _spk.open=String(_spk.open)===pid?null:pid; _spkPaint(); return } _spkGo(pid,null) }
+async function _spkGo(pid,size){
+  const o=(myOrders||[]).find(x=>String(x.id)===_spk.oid), it=(o.items||[])[_spk.ix]||{}, p=(_spk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return;
+  const z=size?pSizes(p).find(z=>z.n===size):null, unit=Number(z?z.p:p.price), q=Math.max(1,Number(it.qty||1)), nm=(p.name||'')+(z?' ('+z.n+')':'');
+  const _sh=document.getElementById('spkSheet'); if(_sh) _sh.classList.remove('on');   /* نافذة التأكيد تطلع فوك */
+  const ok=await askConfirm(`تبدّل <b>«${esc(it.name||'')}»</b> بـ <b>«${esc(nm)}»</b>${q>1?' ×'+q:''}؟<div style="margin-top:8px;font-size:13px">سعره ${(unit*q).toLocaleString()} د.ع — والمحل يوصله اختيارك.</div>`,{title:'🔁 البديل',ok:'إي، بدّلها',no:'لا، رجوع'});
+  if(!ok){ if(_sh) _sh.classList.add('on'); return }
+  try{
+    const r=await rpc('cust_item_pick',{p_order:_spk.oid,p_idx:_spk.ix,p_pid:pid,p_size:size||null})||{};
+    const t='🔁 الزبون اختار بديل بنفسه', b='«'+(r.new_name||nm)+'» بدل «'+(r.name||it.name||'')+'»'+(r.order_no?' · طلب #'+r.order_no:'')+' — جهّزوه ويا الطلب', d={type:'status', order_id:_spk.oid};
+    try{ if(r.owner) __sendPush({user_id:r.owner},t,b,d); if(r.shop) __sendPush({shop_staff:r.shop},t,b,d) }catch(e){}
+    const old={name:it.name,price:it.price,size:it.size||null};
+    Object.assign(it,{pid,name:r.new_name||nm,price:unit,size:size||null,opts:null,sub_from:old,sub_by:'customer'}); delete it.gone; delete it.lt;
+    if(it.prop&&it.prop.status==='pending') it.prop={...it.prop,status:'customer_pick'};
+    if(r.total!=null) o.total=Number(r.total); if(r.items_total!=null){ o.sub=Number(r.items_total); o.items_total=Number(r.items_total) }
+    toast('تمام — انبدلت ✓ المحل وصله اختيارك'); try{ renderTrack() }catch(_){}
+  }catch(e){ toast(errMsg(e)); if(_sh) _sh.classList.add('on') }
 }
 async function propAnswer(oid,ix,ok){
   try{
@@ -25791,7 +25847,7 @@ async function custCancelOos(id,btn){
     try{ if(o&&o.shopOwnerUid) pushTo(o.shopOwnerUid,'❌ الزبون لغى طلب #'+ONO(o),'لغاه لأن مادة خلصت — رجّعوا المواد للرف، ومحد يدفع شي',{type:'order_cancel',orderId:String(id)}) }catch(e){}
     toast('انلغى الطلب'); try{ renderOrders() }catch(e){} try{ if(typeof openTrack==='function') openTrack(id) }catch(e){}
   }catch(e){
-    if(btn){ btn.disabled=false; btn.textContent='ألغي الطلب كله' }
+    if(btn){ btn.disabled=false; btn.textContent='ما تريد الطلب بعد؟ ألغيه كله ببلاش' }
     toast(_isMissing(e)?'الإلغاء يشتغل بعد التحديث — تواصل ويّا الدعم':errMsg(e));
   }
 }
