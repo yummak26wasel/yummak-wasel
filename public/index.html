@@ -14171,10 +14171,16 @@ async function openDiscOwed(force){
   const due=rows.reduce((a,x)=>a+x._due,0);
   box.innerHTML=`<div class="dco-list">
     <div class="dco-sum"><span>مجموع اللي تطلبه المطاعم هسه</span><b>${due.toLocaleString()} د.ع</b></div>
-    ${rows.length?rows.map(x=>{const rem=x._due;return `<div class="dco-row">
-      <div class="t"><b>${esc(x.shop_name||'محل')}</b><span>${Number(x.orders_count||0)} طلب بخصم · المجموع ${Number(x.total||0).toLocaleString()} · مسدّد ${Number(x.paid||0).toLocaleString()}</span>${(Number(x.paid)>0||Number(x.pending)>0)?`<a class="dco-sl" onclick="stmtList('disc','${x.shop_id}','${esc(String(x.shop_name||'').replace(/'/g,''))}')">📄 الكشوفات</a>`:''}</div>
-      <div class="a"><b class="${rem>0?'':'z'}">${rem.toLocaleString()}</b><small>د.ع</small>${x._cur>0?`<i class="cur">+ ${x._cur.toLocaleString()} تنسدد بعد ${_dd(x._curEnd)}</i>`:''}</div>
-      ${Number(x.pending)>0?'<span class="pend">⏳ بانتظار تأكيد المطعم</span>':(rem>0?`<button onclick="payDiscOwed('${x.shop_id}',${rem},'${esc(String(x.shop_name||'').replace(/'/g,''))}')">سدّدت</button>`:(x._cur>0?'<span class="pend">⏳ الفترة ماشية</span>':'<span class="ok">✓ خالص</span>'))}
+    ${rows.length?rows.map(x=>{const rem=x._due, nm=esc(String(x.shop_name||'').replace(/'/g,''));   /* v629: عبد 30/11 — «ممرتبة» — كل محل بطاقة: الاسم وحالته، وتحته الأرقام */
+      const act=Number(x.pending)>0?'<span class="dc2-st w">⏳ بانتظار تأكيد المطعم</span>':(rem>0?`<button class="dc2-pay" onclick="payDiscOwed('${x.shop_id}',${rem},'${nm}')">سدّدت</button>`:(x._cur>0?'<span class="dc2-st w">⏳ الفترة ماشية</span>':'<span class="dc2-st ok">✓ خالص</span>'));
+      return `<div class="dc2">
+      <div class="dc2-h"><b>${esc(x.shop_name||'محل')}</b>${act}</div>
+      <div class="dc2-m">${Number(x.orders_count||0)} طلب بخصم · المجموع ${Number(x.total||0).toLocaleString()} · مسدّد ${Number(x.paid||0).toLocaleString()}</div>
+      <div class="dc2-k">
+        <div class="dc2-c${rem>0?' on':''}"><span>يطلب هسه</span><b>${rem.toLocaleString()} د.ع</b></div>
+        ${x._cur>0?`<div class="dc2-c cur"><span>الفترة الماشية</span><b>${x._cur.toLocaleString()} د.ع</b><em>تنسدد بعد ${_dd(x._curEnd)}</em></div>`:''}
+      </div>
+      ${(Number(x.paid)>0||Number(x.pending)>0)?`<a class="dco-sl" onclick="stmtList('disc','${x.shop_id}','${nm}')">📄 الكشوفات</a>`:''}
     </div>`}).join(''):'<div class="dco-empty">ماكو خصومات على التطبيق لحد هسه</div>'}
   </div>`;
   finShow('aDiscOwed');
@@ -28868,6 +28874,14 @@ html[data-theme=dark] .pr-tk-bd,html[data-theme=dark] .pr-tk.auto .pr-tk-bd{back
 .dco-row button{border:0;border-radius:11px;padding:9px 13px;background:#15803D;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .dco-row .ok{font-size:12px;font-weight:800;color:#15803D}
 .dco-empty{text-align:center;color:#8A82A0;font-size:13px;padding:16px 0}
+.dc2{padding:12px 0;border-bottom:1px solid #F2F0F7}.dc2:last-child{border-bottom:0}
+.dc2-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.dc2-h b{flex:1;min-width:0;font-size:15px;font-weight:900;color:#1B1533;line-height:1.4}
+.dc2-st{flex:none;font-size:12px;font-weight:800;border-radius:9px;padding:4px 9px;white-space:nowrap}.dc2-st.w{background:#FFF4E5;color:#B45309}.dc2-st.ok{background:#E8F7EE;color:#15803D}
+.dc2-pay{flex:none;border:0;border-radius:10px;padding:7px 14px;background:#15803D;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.dc2-m{font-size:12px;color:#8A82A0;font-weight:600;margin-top:3px;line-height:1.6}
+.dc2-k{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.dc2-c{flex:1 1 130px;background:#F7F6FB;border-radius:12px;padding:8px 10px}
+.dc2-c span{display:block;font-size:11.5px;color:#8A82A0;font-weight:700}.dc2-c b{display:block;font-size:16px;font-weight:900;color:#A49CB6;margin-top:1px}.dc2-c.on b{color:#15803D}
+.dc2-c.cur{background:#FFF7EC}.dc2-c.cur b{color:#C26A0A}.dc2-c em{display:block;font-style:normal;font-size:11px;color:#B45309;font-weight:700;margin-top:1px}
 .dco-pend{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;background:#FFF6EC;border:1px solid #FBD9B5;border-radius:12px;padding:9px 10px}
 .dco-pend b{font-size:12.5px;color:#9A4A00}
 .dco-pend button{flex:none;border:0;border-radius:10px;padding:8px 12px;background:#15803D;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
