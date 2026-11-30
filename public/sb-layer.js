@@ -108,6 +108,9 @@ const _rtCh = new Map();        /* جدول → القناة (حتى نسكّر�
 
 /* يشترك بجدول ويرجّع دالة إلغاء */
 function _rtWatch(tbl, fn){
+  /* v630: orders_available «عرض» (view) — الـ Realtime ما يدز تغييرات للعروض أبد، بس الاشتراك يطلع «SUBSCRIBED»
+     فجان التطبيق يحسبه شغّال ويبطّئ القائمة لكل 10 ثواني. فالسائق جان يشوف الإشعار قبل القائمة. هسه: استطلاع سريع بس */
+  if(tbl === 'orders_available') return null;
   _rtInit();
   if(!_rt) return null;
 
@@ -142,7 +145,7 @@ function _rtWatch(tbl, fn){
 /* ═══ فواصل الاستطلاع حسب أهمية البيانات ═══ */
 const _POLL = {
   orders:         3000,   /* الطلبات — حرجة، كل 3 ثواني */
-  orders_available: 3000, /* الطلبات المتاحة للسائق — عرض بلا بيانات الزبون */
+  orders_available: 2000, /* الطلبات المتاحة للسائق — عرض بلا بيانات الزبون (v630: كل ثانيتين، وبدون Realtime) */
   special_orders: 4000,   /* طلبات السوق */
   notifications:  8000,   /* الإشعارات */
   tickets:       10000,   /* الدعم */
@@ -156,7 +159,7 @@ const _POLL = {
   service_fee_tiers: 120000,
   _default:      10000
 };
-const _RT_TABLES = ['orders','orders_available','special_orders','shops','notifications'];
+const _RT_TABLES = ['orders','special_orders','shops','notifications'];   /* v630: شلنا orders_available — عرض، ما عليه Realtime */
 function _every(tbl){
   const p=_pol();
   if(p && typeof p.poll==='function'){ try{ const v=Number(p.poll(tbl)); if(v>0) return v }catch(e){} }
