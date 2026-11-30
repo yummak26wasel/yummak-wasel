@@ -23045,6 +23045,27 @@ function aoMatch(o,fil,q){
   return String(ONO(o))===q || String(o.order_no||'')===q ||
     [o.customer,o.shopName,o.driverName,o.phone,o.addr].some(v=>String(v||'').toLowerCase().includes(q.toLowerCase())) || _phMatch(o.phone,q) || _phMatch(o.driverPhone,q);
 }
+/* v625: عبد — «ترتبهن كل يوم وكل شهر، يوم بيومه»: عنوان لكل شهر وكل يوم بعدد طلباته (من نفس الفلتر والبحث) — الطلبات نفسها ما تنمسح */
+function _aoDk(t){ const d=new Date(t); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
+function _aoMk(t){ const d=new Date(t); return d.getFullYear()+'-'+(d.getMonth()+1) }
+function _aoNo(n){ return n===1?'طلب واحد':(n===2?'طلبين':(n<=10?n+' طلبات':n+' طلب')) }
+function _aoFmt(o,d){ try{ return new Intl.DateTimeFormat('ar-IQ-u-nu-latn',o).format(d) }catch(e){ return d.toLocaleDateString() } }
+function _aoGroup(all,list,card){
+  const dc={}, mc={};
+  all.forEach(x=>{ if(!x.t) return; const d=_aoDk(x.t), m=_aoMk(x.t); dc[d]=(dc[d]||0)+1; mc[m]=(mc[m]||0)+1 });
+  const now=Date.now(), tk=_aoDk(now), yk=_aoDk(now-864e5);
+  let lm='', ld='', h='';
+  list.forEach(x=>{
+    if(x.t){
+      const m=_aoMk(x.t), d=_aoDk(x.t), dt=new Date(x.t);
+      if(m!==lm){ lm=m; ld=''; h+=`<div class="aomh"><span>📅 ${_aoFmt({month:'long',year:'numeric'},dt)}</span><b>${_aoNo(mc[m])}</b></div>` }
+      if(d!==ld){ ld=d; const nm=d===tk?'اليوم':(d===yk?'البارحة':_aoFmt({weekday:'long'},dt));
+        h+=`<div class="aodh"><span>${nm} · ${_aoFmt({day:'numeric',month:'long'},dt)}</span><b>${_aoNo(dc[d])}</b></div>` }
+    }
+    h+=card(x);
+  });
+  return h;
+}
 function renderAOrders(){
   const ctl=document.getElementById('aoCtl'), box=document.getElementById('aOrders'); if(!box) return;
   const L=(allOrders||[]).filter(o=>!o.deleted_at);
@@ -23065,15 +23086,15 @@ function renderAOrders(){
   const capped=aoPer && aoPer!=='day' && L.length>=300 && (()=>{ const r=_ahRange(aoPer), last=L[L.length-1]; const t=_anyTs(last&&(last.created_at||last.createdAt)); return t && t>Date.parse(r[0]) })();
   const note=capped?'<div class="aonote">يطلع آخر 300 طلب بس</div>':'';
   if(aoFil==='sp'){
-    const SL=(allSpecial||[]).filter(o=>aoSpMatch(o)).sort((a,b)=>_anyTs(b.createdAt)-_anyTs(a.createdAt)).slice(0,60);
-    box.innerHTML=SL.map(o=>aoSpCard(o)).join('') || '<div class="pg-empty">ما بيه طلبات اشتريلي</div>';
+    const SA=(allSpecial||[]).filter(o=>aoSpMatch(o)).map(o=>({o,t:_anyTs(o.createdAt),sp:1})).sort((a,b)=>b.t-a.t), SL=SA.slice(0,60);
+    box.innerHTML=_aoGroup(SA,SL,x=>aoSpCard(x.o)) || '<div class="pg-empty">ما بيه طلبات اشتريلي</div>';
     return;
   }
   const _all=L.filter(o=>aoMatch(o)).map(o=>({o,t:_anyTs(o.created_at)||_anyTs(o.createdAt),sp:0}))
     .concat((allSpecial||[]).filter(o=>aoSpIn(o,aoFil)).map(o=>({o,t:_anyTs(o.createdAt),sp:1})))
     .sort((a,b)=>b.t-a.t), list=_all.slice(0,window._aoLim||60);
   const more=_all.length>list.length?`<button type="button" class="aomore" onclick="window._aoLim=(window._aoLim||60)+60;renderAOrders()">عرض ${Math.min(60,_all.length-list.length)} طلب بعد (${_all.length-list.length} باقي)</button>`:'';   /* v445: قبل يوكف عند 60 بدون ما يگول */
-  box.innerHTML=(list.map(x=>x.sp?aoSpCard(x.o):aoCard(x.o)).join('') || '<div class="pg-empty">ما بيه طلبات</div>')+more+note;
+  box.innerHTML=(_aoGroup(_all,list,x=>x.sp?aoSpCard(x.o):aoCard(x.o)) || '<div class="pg-empty">ما بيه طلبات</div>')+more+note;
 }
 function aoClose(){ const sh=document.getElementById('aoSheet'); if(sh) sh.classList.remove('on') }
 function aoOpen(id){
@@ -30982,7 +31003,7 @@ html[data-theme=dark] .pfm-jump{background:#2a2246;border-color:#3a3160;color:#c
 .h2-st u[onclick]{cursor:pointer}
 .aoper{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F4F0FF;border:1px solid #E4DCFB;color:#4b2fa8;border-radius:14px;padding:9px 12px;margin:0 0 10px;font-size:12.5px;font-weight:800}
 .aoper button{border:0;background:#fff;color:#4b2fa8;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
-.aonote{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 12px}
+.aonote{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 12px} .aomh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#4b2fa8;color:#fff;border-radius:14px;padding:10px 14px;margin:14px 0 8px;font-size:14px;font-weight:900} .aomh b{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800} .aodh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#4b2fa8;padding:8px 4px 6px;margin:6px 0 4px;border-bottom:1.5px solid #E9E3FA;font-size:13px;font-weight:800} .aodh b{background:#F4F0FF;color:#4b2fa8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800} html[data-theme=dark] .aomh{background:#3a2a7a} html[data-theme=dark] .aodh{color:#cfc2ff;border-color:#3a3160} html[data-theme=dark] .aodh b{background:#2a2246;color:#cfc2ff}
 .aomore{display:block;width:100%;margin:6px 0 12px;border:1px dashed #D9D2F0;background:#FAF8FE;color:#4b2fa8;border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 html[data-theme=dark] .aoper{background:#2a2246;border-color:#3a3160;color:#cfc2ff}
 html[data-theme=dark] .aoper button{background:#1c1730;color:#cfc2ff}
