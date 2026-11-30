@@ -3880,6 +3880,10 @@ html[data-theme=dark] #dvbSheet .dvb-susp button{background:#3a2216;color:#fdba7
 .chr em{font-style:normal;font-size:12px;font-weight:700;color:#7a7392;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chr>s{text-decoration:none;color:#b3abc9;font-size:18px}.chr>u{width:9px;height:9px;border-radius:50%;background:#EF4444;flex:none}
 .chr.new{border-color:#C4B5FD;background:#FAF7FF}.chr.sub>i{background:#FFF4D6}
+.odt-it:has(>.io-out){flex-wrap:wrap}
+.io-out{flex:1 0 100%;display:flex;justify-content:flex-end;margin-top:2px}
+.io-out button{height:34px;padding:0 16px;border-radius:10px;border:1.5px solid #FECACA;background:#FEF2F2;color:#B91C1C;font:900 13px Cairo,Tahoma,sans-serif;cursor:pointer}
+html[data-theme=dark] .io-out button{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4);color:#FCA5A5}
 .io-row .io-lnk{border:0;background:none;padding:2px 0;height:auto;border-radius:0;font:800 12px Cairo,Tahoma,sans-serif;color:#9a93ad;text-decoration:underline;text-underline-offset:3px}
 .io-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .io-s{height:44px;border-radius:12px;border:1.5px solid #ECE8F4;background:#fff;display:flex;align-items:center;justify-content:center;font:900 13.5px Cairo,Tahoma,sans-serif;color:#3d3554;text-decoration:none}
@@ -17062,7 +17066,7 @@ function renderOrdDet(){
         <div class="odt-ii"><b>${i.gone?`<s class="itg-n">${esc(i.name||'')}</s>`:esc(i.name||'')}</b>
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
-        <div class="odt-qty"><b>\u00d7${q}</b><span>الكمية</span></div>${ioWaitHTML(ix,i)}
+        <div class="odt-qty"><b>\u00d7${q}</b><span>الكمية</span></div>${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
       </div>`;
     }).join('')}
 
@@ -17383,8 +17387,14 @@ function ioRowHTML(o,ix,i){
   if(i.sub_from){ const why=pst==='ok'?' · وافق الزبون':pst==='auto_ok'?' · حسب اختيار الزبون':''; return `<div class="io-row"><span class="chg2-c sb">بدل ${esc(i.sub_from.name||'')}${why}</span></div>` }
   if(pst==='pending') return '';
   const ex=pst==='expired'?'<div class="io-row pd expired">الزبون ما جاوب — اتصل بيه</div>':'';
-  if(!_ioCan(o)) return ex;
-  return ex+`<div class="io-row"><button type="button" class="io-lnk" onclick="ioOpen(${ix})">خلصت؟</button></div>`;
+  return ex;   /* v643: زر «خلصت؟» انتقل يسار البطاقة (ioBtnHTML) — بعيد عن الصورة */
+}
+/* v643: عبد 30/11 — «خلصت ما مبينة وجوة الصورة، خاف تنضغط بالغلط»: زر واضح يسار البطاقة تحت الكمية */
+function ioBtnHTML(o,ix,i){
+  const pst=i.prop&&i.prop.status;
+  if(i.gone || i.sub_from || pst==='pending') return '';
+  if(!_ioCan(o)) return '';
+  return `<div class="io-out"><button type="button" onclick="ioOpen(${ix})">خلصت؟</button></div>`;
 }
 async function ioCancel(ix){ try{ await rpc('shop_item_prop_cancel',{p_order:_odId,p_idx:ix}); const o=(myOrders||[]).find(x=>x.id===_odId); if(o&&o.items[ix]&&o.items[ix].prop) o.items[ix].prop.status='cancel'; toast('انلغى الاقتراح'); try{ renderOrdDet() }catch(_){} }catch(e){ toast(errMsg(e)) } }
 let _io=null;
