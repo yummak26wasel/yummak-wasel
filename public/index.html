@@ -18986,6 +18986,7 @@ async function claim(id){
     return toast(drvStackMode()?'ما تگدر تاخذ هذا الطلب ويه طلبك — لازم يكون من نفس المحل أو محل قريب، وبيت الزبون داخل دائرة التوصيل':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
   try{
     await rpc('claim_order',{p_order:id});
+    try{ (window._clAt=window._clAt||{})[id]=Date.now() }catch(e){}   /* v648 */
     const c=availOrders.find(x=>x.id===id);
     /* ننقل الطلب محلياً ونفتح شاشة الرحلة فوراً — حفظ بيانات
        المندوب والإشعار يكملون بالخلفية حتى ما يأخّرون الشاشة */
@@ -19499,6 +19500,16 @@ async function tripAct(k){
   if(k==='sp_arr'){ if(!(await specialArrived(id))) return; if(o) o.status='arrived'; _tripPaint(); return }
   if(k==='sp_done'){ if(!(await specialDelivered(id))){ try{ _tripPaint() }catch(e){} return } if(o) o.status='delivered'; closeTrip(); try{renderDriver()}catch(e){} return }
   if(k==='go'){
+    /* v648: نبهان 30/11 — بريك #32 صار «بالطريق» بعد 17 ثانية من القبول وهو بعده ما استلم (ضغطة ثانية وقعت على هالزر).
+       إذا الضغطة خلال دقيقة من القبول نسأله أول. بعد الدقيقة يبقى مثل قبل بدون سؤال */
+    const _ca=(window._clAt||{})[id];
+    if(_ca && Date.now()-_ca<60000){
+      const pr=askConfirm('اضغط «إي» بس إذا المحل سلّمك الطلب بإيدك.',{title:'استلمت الطلب من المحل؟',ok:'إي، استلمته',no:'لا، بعدني'});
+      /* زر «إي» بنفس مكان الزر القديم — يتفعّل بعد ثانية ونص حتى الضغطة الزايدة ما توافق بالغلط */
+      const _ob=document.getElementById('askOkBt'); if(_ob){ _ob.disabled=true; _ob.style.opacity='.45'; setTimeout(()=>{ _ob.disabled=false; _ob.style.opacity='' },1500) }
+      const y=await pr;
+      if(!y) return;
+    }
     if(!(await goOnTheWay(id))) return;
     if(o) o.status='ontheway';
     _tpEtaAt=0; _tripPaint(); _tpTick();
