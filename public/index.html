@@ -2837,7 +2837,8 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
 .stf-note svg{width:17px;height:17px;flex:0 0 17px;margin-top:1px;stroke-width:2}
 .stf-found{display:flex;align-items:center;gap:11px;background:#F7F5FB;border-radius:16px;padding:12px;margin-bottom:16px}
 .stf-cb{margin-top:12px;background:#fff;border:1px solid #EFEAF7;border-radius:16px;padding:12px}.stf-cb>b{display:block;font-size:14px;font-weight:900;color:#1F1640}.stf-cb>span{display:block;font-size:12px;color:#8A82A0;font-weight:600;margin:3px 0 9px;line-height:1.6}
-.stf-cc{display:flex;flex-wrap:wrap;gap:7px}.stf-ch{border:1.5px solid #E2D8F7;background:#fff;color:#4A3B78;border-radius:11px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.stf-ch.on{background:#5B2BC9;border-color:#5B2BC9;color:#fff}.stf-cn{font-size:12.5px;color:#9a93b0}
+.stf-cc{display:flex;flex-wrap:wrap;gap:7px}.stf-ch{border:1.5px solid #E2D8F7;background:#fff;color:#4A3B78;border-radius:11px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.stf-ch.on{background:#5B2BC9;border-color:#5B2BC9;color:#fff}.stf-ch.half{background:#F1EAFE;border-color:#5B2BC9;color:#5B2BC9}.stf-ch.op{box-shadow:0 0 0 3px #E4D9FB}.stf-ch i{font-style:normal;background:#5B2BC9;color:#fff;border-radius:8px;padding:0 6px;font-size:11.5px;margin-inline-start:3px}.stf-ch.on i{background:#fff;color:#5B2BC9}.stf-ch u{text-decoration:none;opacity:.6;font-size:11px;margin-inline-start:2px}
+.stf-sub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;background:#F7F3FF;border:1px dashed #CDBDF2;border-radius:13px;padding:9px}.stf-sub>span{flex-basis:100%;font-size:12px;font-weight:800;color:#6B5A9A}.stf-cn{font-size:12.5px;color:#9a93b0}
 .stf-secs{margin-top:8px;font-size:12.5px;font-weight:700;color:#5B2BC9;background:#F5F0FF;border-radius:10px;padding:6px 10px;line-height:1.6}
 .stf-sw{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #EFEAF7;
   border-radius:12px;padding:12px;margin-bottom:9px;cursor:pointer}
@@ -8620,26 +8621,48 @@ function renderShopStaff(){
     </div>`).join('');
 }
 /* v636: عبد 30/11 — بغداد ماركت: صاحب المحل يحدد لكل موظف أقسامه (المنتجات بس). فاضي = كل الأقسام. السيرفر يمنع غيرها (staff_cat_ok) */
-let _stfMains=[];
-function _stfCatNm(ids){ const m={}; (_stfMains||[]).forEach(c=>{ m[String(c.id)]=c.name }); return ids.map(i=>m[String(i)]||'').filter(Boolean).join('، ')||(ids.length+' قسم') }
+let _stfMains=[], _stfAll=[], _stfSel=new Set(), _stfOpen=null, _stfLd=0;
+/* v647: عبد — «العناية بالطفل: حفاظات لموظف وحليب لموظف ثاني» → يكدر يختار قسم فرعي مو بس الرئيسي */
+function _stfCatNm(ids){
+  if(!_stfAll.length && !_stfLd){ _stfLd=1; _stfMainsLoad().then(()=>{ try{ renderShopStaff() }catch(e){} }) }
+  const m={}; _stfAll.forEach(c=>{ m[String(c.id)]=c.name });
+  return ids.map(i=>m[String(i)]||'').filter(Boolean).join('، ')||(ids.length+' قسم') }
 async function _stfMainsLoad(){
   const sid=me.shopId||(me.staff&&me.staff.shop_id); if(!sid) return [];
-  try{ _stfMains=await sbGet('shop_categories?select=id,name&shop_id=eq.'+sid+'&parent_id=is.null&order=sort.asc')||[] }catch(e){ _stfMains=_stfMains||[] }
+  try{ _stfAll=await sbGet('shop_categories?select=id,name,parent_id&shop_id=eq.'+sid+'&order=sort.asc')||[] }catch(e){ _stfAll=_stfAll||[] }
+  _stfMains=_stfAll.filter(c=>!c.parent_id);
   return _stfMains;
 }
+function _stfSubsOf(id){ return _stfAll.filter(c=>c.parent_id&&String(c.parent_id)===String(id)) }
 async function stfCatsPaint(sel){
+  if(sel!==undefined){ _stfSel=new Set((sel||[]).map(String)); _stfOpen=null }
   const box=document.getElementById('stfCC'); if(!box) return;
-  const S=new Set((sel||[]).map(String));
   const L=_stfMains.length?_stfMains:await _stfMainsLoad();
   if(!L.length){ box.innerHTML='<span class="stf-cn">ماكو أقسام بعد بمحلك</span>'; return }
-  box.innerHTML=`<button type="button" class="stf-ch all${S.size?'':' on'}" onclick="stfCatAll()">كل الأقسام</button>`+L.map(c=>`<button type="button" class="stf-ch${S.has(String(c.id))?' on':''}" data-id="${esc(String(c.id))}" onclick="stfCatTg(this)">${esc(c.name||'')}</button>`).join('');
+  const S=_stfSel;
+  let h=`<button type="button" class="stf-ch${S.size?'':' on'}" onclick="stfCatAll()">كل الأقسام</button>`;
+  L.forEach(c=>{
+    const id=String(c.id), subs=_stfSubsOf(id), whole=S.has(id), part=subs.filter(x=>S.has(String(x.id))).length;
+    const cls=whole?' on':(part?' half':''), op=_stfOpen===id;
+    h+=`<button type="button" class="stf-ch${cls}${op?' op':''}" onclick="stfCatMain('${esc(id)}')">${esc(c.name||'')}${subs.length?(part&&!whole?` <i>${part}</i>`:'')+' <u>'+(op?'▴':'▾')+'</u>':''}</button>`;
+    if(op && subs.length){
+      h+=`<div class="stf-sub"><span>من «${esc(c.name||'')}» يشوف:</span><button type="button" class="stf-ch${whole?' on':''}" onclick="stfCatWhole('${esc(id)}')">القسم كله</button>`
+        +subs.map(x=>`<button type="button" class="stf-ch${S.has(String(x.id))?' on':''}" onclick="stfCatSub('${esc(id)}','${esc(String(x.id))}')">${esc(x.name||'')}</button>`).join('')+'</div>';
+    }
+  });
+  box.innerHTML=h;
 }
-function stfCatTg(b){ b.classList.toggle('on'); const any=document.querySelector('#stfCC .stf-ch[data-id].on'); const a=document.querySelector('#stfCC .stf-ch.all'); if(a) a.classList.toggle('on',!any) }
-function stfCatAll(){ document.querySelectorAll('#stfCC .stf-ch[data-id]').forEach(x=>x.classList.remove('on')); const a=document.querySelector('#stfCC .stf-ch.all'); if(a) a.classList.add('on') }
-/* الموظف: يشوف أقسامه بس */
+function stfCatMain(id){ if(_stfSubsOf(id).length){ _stfOpen=(_stfOpen===id)?null:id } else { _stfSel.has(id)?_stfSel.delete(id):_stfSel.add(id) } stfCatsPaint() }
+function stfCatWhole(id){ const on=_stfSel.has(id); _stfSubsOf(id).forEach(x=>_stfSel.delete(String(x.id))); on?_stfSel.delete(id):_stfSel.add(id); stfCatsPaint() }
+function stfCatSub(mid,id){ _stfSel.delete(mid); _stfSel.has(id)?_stfSel.delete(id):_stfSel.add(id); stfCatsPaint() }
+function stfCatAll(){ _stfSel.clear(); _stfOpen=null; stfCatsPaint() }
+/* الموظف: يشوف أقسامه بس (القسم الرئيسي يطلع كـ«مجلد» إذا عنده قسم فرعي منه) */
 function _stfCats(){ return (me&&me.staff&&Array.isArray(me.staff.cats)&&me.staff.cats.length)?me.staff.cats.map(String):null }
-function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return; myCats=myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))) }
-function _stfCatNames(){ const S=_stfCats(); if(!S) return null; return new Set((myCats||[]).map(c=>String(c.name||'').trim()).filter(Boolean)) }
+function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return;
+  const ok=new Set(myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))).map(c=>String(c.id)));
+  const fold=new Set(myCats.filter(c=>ok.has(String(c.id))&&c.parent_id&&!ok.has(String(c.parent_id))).map(c=>String(c.parent_id)));
+  myCats=myCats.filter(c=>ok.has(String(c.id))||fold.has(String(c.id))).map(c=>fold.has(String(c.id))?Object.assign({},c,{_ro:1}):c) }
+function _stfCatNames(){ const S=_stfCats(); if(!S) return null; return new Set((myCats||[]).filter(c=>!c._ro).map(c=>String(c.name||'').trim()).filter(Boolean)) }
 
 /* يحوّل 9647XXXXXXXXX لصيغة مقروءة */
 function fmtPhone(p){
@@ -8768,7 +8791,7 @@ function stfReadPerms(){
   document.querySelectorAll('#stfPerms .stf-sw').forEach(el=>{
     o[el.dataset.k]=el.classList.contains('on');
   });
-  if(document.getElementById('stfCC')){ const ids=[...document.querySelectorAll('#stfCC .stf-ch[data-id].on')].map(b=>b.dataset.id); o.cats=ids.length?ids:null }   /* v636 */
+  if(document.getElementById('stfCC')){ const ids=[..._stfSel]; o.cats=ids.length?ids:null }   /* v636 · v647 فرعي */
   return o;
 }
 
@@ -17708,6 +17731,7 @@ async function setShopType(t){
 }
 /* ══ نافذة اختيار القسم من قائمة الأقسام الموجودة فعلياً بالمتجر ══ */
 function getCatNames(){
+  { const nm=_stfCatNames(); if(nm) return [...nm] }   /* v647 */
   const fromCats=(typeof myCats!=='undefined' && Array.isArray(myCats))?myCats.map(c=>c.name):[];
   const fromProds=((myShopDoc&&myShopDoc.products)||[]).map(x=>x.cat);
   return [...new Set([...fromCats, ...fromProds].filter(Boolean))];
