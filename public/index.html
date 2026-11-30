@@ -11749,7 +11749,7 @@ function dofRender(){
     </div>
     <div class="nof-in dof">
     <div class="dof-ring"><em class="ln l"></em><em class="ln r"></em><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" class="fg" id="dofArc"/></svg><i><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10h4M.8 13h3.6"/><circle cx="9" cy="17" r="2.8"/><circle cx="19.5" cy="17" r="2.8"/><path d="M11.8 17h5M6.5 13.5h6l3-6h-3M15.5 7.5h3.5l1.2 6.7"/></svg></i><b id="dofSec">${DOF_SEC}</b></div>
-    <h2>${sp?'طلب اشتريلي جديد':(drvBusy()?'طلب ثاني على نفس طريقك':'طلب جديد للتوصيل')}</h2>
+    <h2>${sp?'طلب اشتريلي جديد':(drvBusy()?'طلب ثاني تگدر تاخذه ويه طلبك':'طلب جديد للتوصيل')}</h2>
     ${others?`<div class="nof-more">+${others} ${others===1?'طلب ثاني متاح':'طلبات متاحة'}</div>`:''}
     <div class="nof-card">
       <div class="nc-h">
@@ -18531,7 +18531,7 @@ function _renderDriverBody(){
   if(nb) nb.innerHTML = _nbL.length ? `
     <div class="newbar" onclick="document.getElementById('availList').scrollIntoView({behavior:'smooth',block:'center'})">
       <div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg></div>
-      <div class="tx"><b>${drvBusy()?'طلب ثاني على نفس طريقك':'طلبات جديدة'}</b><span>لديك ${_nbL.length} طلب جديد · اضغط لعرضها</span></div>
+      <div class="tx"><b>${drvBusy()?'طلب ثاني تگدر تاخذه ويه طلبك':'طلبات جديدة'}</b><span>لديك ${_nbL.length} طلب جديد · اضغط لعرضها</span></div>
       <span class="ar"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 6l-6 6 6 6"/></svg></span>
     </div>` : '';
 
@@ -18596,7 +18596,7 @@ function _renderDriverBody(){
       <div class="dvtip"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.3 18h5.4"/><path d="M10 21h4"/><path d="M12 3a5.6 5.6 0 0 1 3.4 10.1c-.6.5-.9 1.1-.9 1.9h-5c0-.8-.3-1.4-.9-1.9A5.6 5.6 0 0 1 12 3z"/></svg>
         تأكد من أن المفتاح في وضع متاح لاستقبال الطلبات.</div>`;
   }else{
-    av.innerHTML=(_stkL?'<div class="dvtip">🛵 تگدر تاخذ هذا الطلب ويه طلبك — نفس الطريق، استلمهن سوا من المحل</div>':'')+(_stkL||availOrders).map(o=>{
+    av.innerHTML=(_stkL?'<div class="dvtip">🛵 تگدر تاخذ هذا الطلب ويه طلبك — استلمهن سوا من المحل</div>':'')+(_stkL||availOrders).map(o=>{
       const df=Number(o.deliveryFee||SET.deliveryFee||1250);
       const earn=(SET.commissionEnabled===true)?Math.max(0,df-(SET.commissionPerOrder||0)):df;
       const km=o.distanceKm!=null?Number(o.distanceKm).toFixed(1)+' كم تقريباً':'';
@@ -18849,7 +18849,7 @@ async function claim(id){
   /* v631: إذا عنده طلب — يگدر ياخذ بس الطلب الثاني اللي على نفس الطريق */
   const _2nd=drvBusy();
   if(_2nd && !drvCanStack(id)){ try{ dofClose&&dofClose() }catch(e){}
-    return toast(drvStackMode()?'هذا الطلب مو على طريق طلبك — الطلب الثاني لازم يكون من نفس المحل أو محل قريب، وبيت الزبون قريب':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
+    return toast(drvStackMode()?'ما تگدر تاخذ هذا الطلب ويه طلبك — لازم يكون من نفس المحل أو محل قريب، وبيت الزبون داخل دائرة التوصيل':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
   try{
     await rpc('claim_order',{p_order:id});
     const c=availOrders.find(x=>x.id===id);
