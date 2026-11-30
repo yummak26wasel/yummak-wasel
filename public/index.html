@@ -23004,6 +23004,7 @@ function renderStMenu(sh){
 let aoFil='all', aoQ='', aoPer='day';   /* v435: aoPer = فترة جاية من الرئيسية (day/week/month/year) · v626: عبد — الافتراضي «اليوم»: الأرقام تبدي من 0 كل يوم، و«كل الأيام» يطلّع كل اللي قبل (محفوظ) */
 function _aoInPer(o){
   if(!aoPer) return true;
+  if(String(aoPer).indexOf('d:')===0){ const t=_anyTs(o.created_at)||_anyTs(o.createdAt); return !!t && _aoDk(t)===aoPer.slice(2) }   /* v627: يوم معيّن */
   const r=_ahRange(aoPer), t=_anyTs(o.created_at)||_anyTs(o.createdAt);
   return !!t && t>=Date.parse(r[0]) && t<Date.parse(r[1]);
 }
@@ -23066,6 +23067,23 @@ function _aoGroup(all,list,card){
   });
   return h;
 }
+/* v627: عبد — «عتلة بكل يوم»: صف أيام (اليوم · البارحة · كل يوم بيه طلبات · كل الأيام) — تختار اليوم وتطلع أرقامه وطلباته */
+function _aoKt(k){ const a=k.split('-').map(Number); return new Date(a[0],a[1]-1,a[2]).getTime() }
+function _aoDaysBar(L){
+  const cnt={}, add=t=>{ if(t){ const k=_aoDk(t); cnt[k]=(cnt[k]||0)+1 } };
+  L.forEach(o=>add(_anyTs(o.created_at)||_anyTs(o.createdAt)));
+  (allSpecial||[]).forEach(o=>{ if(!o.deleted_at) add(_anyTs(o.createdAt)) });
+  const now=Date.now(), tk=_aoDk(now), yk=_aoDk(now-864e5), tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const ks=Object.keys(cnt).filter(k=>k!==tk&&k!==yk).sort((a,b)=>_aoKt(b)-_aoKt(a)).slice(0,30);
+  const cur=aoPer==='day'?tk:(String(aoPer).indexOf('d:')===0?aoPer.slice(2):'');
+  const chip=(on,val,lbl,n)=>`<div class="chip aody${on?' on':''}" onclick="aoPer='${val}';window._aoLim=60;renderAOrders()">${lbl} <b>${n}</b></div>`;
+  return '<div class="chips" id="aoDays">'
+    + chip(cur===tk,'day','اليوم',cnt[tk]||0)
+    + chip(cur===yk,'d:'+yk,'البارحة',cnt[yk]||0)
+    + ks.map(k=>{ const d=new Date(_aoKt(k)); return chip(cur===k,'d:'+k,_aoFmt({weekday:'long'},d)+' '+d.getDate()+'/'+(d.getMonth()+1),cnt[k]) }).join('')
+    + chip(!aoPer,'','كل الأيام',tot)
+    + '</div>';
+}
 function renderAOrders(){
   const ctl=document.getElementById('aoCtl'), box=document.getElementById('aOrders'); if(!box) return;
   const L=(allOrders||[]).filter(o=>!o.deleted_at);
@@ -23080,10 +23098,12 @@ function renderAOrders(){
     try{ const on=ch&&ch.querySelector('.chip.on'); if(on){ const L0=on.offsetLeft, W=ch.clientWidth; if(L0<ch.scrollLeft||L0+on.offsetWidth>ch.scrollLeft+W) ch.scrollLeft=L0-12 } }catch(e){}
     let pb=document.getElementById('aoPerBar');
     if(!pb){ pb=document.createElement('div'); pb.id='aoPerBar'; ctl.insertBefore(pb,ctl.firstChild) }
-    pb.innerHTML=aoPer?`<div class="aoper"><span>📅 طلبات ${AO_PERL[aoPer]||''} بس</span><button type="button" onclick="aoPerClear()">كل الأيام ✕</button></div>`:'';
+    const _dayMode=!aoPer || aoPer==='day' || String(aoPer).indexOf('d:')===0;   /* v627 */
+    pb.innerHTML=_dayMode ? _aoDaysBar(L) : `<div class="aoper"><span>📅 طلبات ${AO_PERL[aoPer]||''} بس</span><button type="button" onclick="aoPer='day';renderAOrders()">رجوع لليوم ✕</button></div>`;
+    try{ const dd=document.getElementById('aoDays'), on=dd&&dd.querySelector('.chip.on'); if(on){ const L0=on.offsetLeft, W=dd.clientWidth; if(L0<dd.scrollLeft||L0+on.offsetWidth>dd.scrollLeft+W) dd.scrollLeft=L0-12 } }catch(e){}
   }
   /* آخر 300 طلب بس محمّلة — إذا الفترة أطول ننبّه */
-  const capped=aoPer && aoPer!=='day' && L.length>=300 && (()=>{ const r=_ahRange(aoPer), last=L[L.length-1]; const t=_anyTs(last&&(last.created_at||last.createdAt)); return t && t>Date.parse(r[0]) })();
+  const capped=aoPer && aoPer!=='day' && String(aoPer).indexOf('d:')!==0 && L.length>=300 && (()=>{ const r=_ahRange(aoPer), last=L[L.length-1]; const t=_anyTs(last&&(last.created_at||last.createdAt)); return t && t>Date.parse(r[0]) })();
   const note=capped?'<div class="aonote">يطلع آخر 300 طلب بس</div>':'';
   if(aoFil==='sp'){
     const SA=(allSpecial||[]).filter(o=>aoSpMatch(o)).map(o=>({o,t:_anyTs(o.createdAt),sp:1})).sort((a,b)=>b.t-a.t), SL=SA.slice(0,60);
@@ -31003,7 +31023,7 @@ html[data-theme=dark] .pfm-jump{background:#2a2246;border-color:#3a3160;color:#c
 .h2-st u[onclick]{cursor:pointer}
 .aoper{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F4F0FF;border:1px solid #E4DCFB;color:#4b2fa8;border-radius:14px;padding:9px 12px;margin:0 0 10px;font-size:12.5px;font-weight:800}
 .aoper button{border:0;background:#fff;color:#4b2fa8;border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
-.aonote{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 12px} .aomh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#4b2fa8;color:#fff;border-radius:14px;padding:10px 14px;margin:14px 0 8px;font-size:14px;font-weight:900} .aomh b{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800} .aodh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#4b2fa8;padding:8px 4px 6px;margin:6px 0 4px;border-bottom:1.5px solid #E9E3FA;font-size:13px;font-weight:800} .aodh b{background:#F4F0FF;color:#4b2fa8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800} html[data-theme=dark] .aomh{background:#3a2a7a} html[data-theme=dark] .aodh{color:#cfc2ff;border-color:#3a3160} html[data-theme=dark] .aodh b{background:#2a2246;color:#cfc2ff}
+.aonote{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 12px} #aoDays{padding-bottom:8px} #aoDays .chip.aody{border-color:#F5C9A0;color:#B45309} #aoDays .chip.aody b{opacity:.8;margin-inline-start:3px} #aoDays .chip.aody.on{background:var(--o);border-color:var(--o);color:#fff} html[data-theme=dark] #aoDays .chip.aody{border-color:#5a3a1a;color:#f5b77a} html[data-theme=dark] #aoDays .chip.aody.on{color:#fff} .aomh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#4b2fa8;color:#fff;border-radius:14px;padding:10px 14px;margin:14px 0 8px;font-size:14px;font-weight:900} .aomh b{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800} .aodh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#4b2fa8;padding:8px 4px 6px;margin:6px 0 4px;border-bottom:1.5px solid #E9E3FA;font-size:13px;font-weight:800} .aodh b{background:#F4F0FF;color:#4b2fa8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800} html[data-theme=dark] .aomh{background:#3a2a7a} html[data-theme=dark] .aodh{color:#cfc2ff;border-color:#3a3160} html[data-theme=dark] .aodh b{background:#2a2246;color:#cfc2ff}
 .aomore{display:block;width:100%;margin:6px 0 12px;border:1px dashed #D9D2F0;background:#FAF8FE;color:#4b2fa8;border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 html[data-theme=dark] .aoper{background:#2a2246;border-color:#3a3160;color:#cfc2ff}
 html[data-theme=dark] .aoper button{background:#1c1730;color:#cfc2ff}
