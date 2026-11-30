@@ -14582,7 +14582,7 @@ async function submitSpecialOrder(){
     customerUid:uid,customer:me.name,phone:me.phone,
     marketName:market,itemsText:items,note:note.slice(0,500),
     itemDesc:desc.slice(0,300),itemPhoto:specialPhoto||'',itemPhotos:specialPhotos.slice(),
-    purchaseBudget:budget,addr:me.addr,loc:me.loc,
+    purchaseBudget:budget,addr:me.addr,loc:lgLoc(),
     deliveryFee:fee,serviceFee:svc,commission:_com,
     driverEarning:Math.max(0,fee-_com),
     total:budget+fee+svc,driverUid:'',status:'ready',createdAt:Date.now(),
@@ -14983,6 +14983,14 @@ async function ckEtaPaint(){
 const LG_FAR=150;   /* v637: عبد 30/11 — كان 400، وزبون بعيد ~300 م عن عنوانه ما انسأل فالطلب راح لمكان غلط */
 let __lgSkip='', __lgBusy=false;
 function _lgKey(){ return (me&&me.loc&&me.loc.lat) ? Number(me.loc.lat).toFixed(4)+','+Number(me.loc.lng).toFixed(4) : '' }
+/* v638: عبد 30/11 — «الزبون مفعّل موقعه، لازم يطلع سنتر». إذا الـGPS دقيق (50 م أو أحسن) والزبون قريب من عنوانه،
+   الطلب يروح لنقطته بالضبط هسه بدل دبوس العنوان المحفوظ. GPS ضعيف أو مسدود = العنوان المحفوظ مثل قبل */
+let __lgHere=null;
+function lgLoc(){
+  const h=__lgHere;
+  if(h && h.k===_lgKey() && Date.now()-h.at<10*60*1000 && me && me.loc) return Object.assign({}, me.loc, {lat:Number(h.lat.toFixed(6)), lng:Number(h.lng.toFixed(6))});
+  return (me&&me.loc)||null;
+}
 function _lgPos(){ return new Promise(res=>{
   let done=false; const fin=v=>{ if(!done){ done=true; res(v) } };
   setTimeout(()=>fin(null),5000);
@@ -14991,6 +14999,7 @@ function _lgPos(){ return new Promise(res=>{
 }) }
 async function locGuard(btn){
   if(__lgBusy) return false;                       /* ضغط مرتين — ننتظر الأول */
+  __lgHere=null;                                   /* v638 */
   if(!me || !me.loc || !me.loc.lat || !navigator.geolocation) return true;
   if(__lgSkip && __lgSkip===_lgKey()) return true;  /* گال «لعنواني» قبل شوية */
   __lgBusy=true; let old=null;
@@ -15005,7 +15014,12 @@ async function locGuard(btn){
     if(!c || c.acc>500) return true;                 /* الـGPS مو دقيق — ما نزعجه */
     if(!inZone(c.lat,c.lng)) return true;            /* برّا عانة والريحانة — أكيد يطلب لعنوانه */
     const _lgD=_dist(me.loc,c);
-    if(_lgD < Math.max(LG_FAR, c.acc)) return true;
+    if(_lgD < Math.max(LG_FAR, c.acc)){
+      /* v638: قريب ودقيق = نقطته بالضبط — بس إذا أجرة التوصيل نفسها (السيرفر يحسب الأجرة من موقع الطلب) */
+      if(c.acc>0 && c.acc<=50){ try{ const _f=Number(await Promise.race([rpc('calc_fare',{p_lat:c.lat,p_lng:c.lng}), new Promise(r=>setTimeout(()=>r(0),3000))]));
+        if(_f && _f===fareNow()) __lgHere={lat:c.lat, lng:c.lng, at:Date.now(), k:_lgKey()} }catch(_){} }
+      return true;
+    }
     const _lgTx=_lgD<1000?('حوالي '+(Math.round(_lgD/50)*50)+' متر'):('حوالي '+(_lgD/1000).toFixed(1)+' كم');   /* v637 */
     const here=await askConfirm('التلفون يگول إنك هسه بعيد عن عنوانك المحفوظ ('+_lgTx+').<div style="margin-top:8px;font-size:13px">عنوانك: <b>'+esc(me.addr||'—')+'</b></div>',
       {title:'إنت بمكان ثاني؟ وين نوصّل الطلب؟', ok:'📍 لمكاني هسه', no:'🏠 لعنواني',
@@ -15117,7 +15131,7 @@ async function submitOrder(){
     return toast('هذا المحل ناقصة بياناته — تواصل مع الإدارة');
   }
   const o={shopId:cart[0].shopId,shopName:cart[0].shopName,shopOwnerUid:ownerUid,
-    customerUid:uid,customer:me.name,phone:me.phone,addr:me.addr,loc:me.loc||null,driverUid:'',
+    customerUid:uid,customer:me.name,phone:me.phone,addr:me.addr,loc:lgLoc(),driverUid:'',
     shopLoc:window.__shopLoc||null,shopPhone:window.__shopPhone||'',note:(orderNote||'').slice(0,300), offer_code:(promoNow()&&!promoNow().auto)?(orderCode||'').trim().toUpperCase():null,items:cart.map(c=>Object.assign({pid:c.pid,name:c.name,price:c.price,qty:c.qty,img:c.img||''}, c.size?{size:c.size}:{}, (Array.isArray(c.opts)&&c.opts.length)?{opts:c.opts}:{}, _cartMk()?{sub:c.sub||_subDef()}:{})),sub,
     serviceFee:svcFee(sub),deliveryFee:billCalc(sub).dlvPay,discount:billCalc(sub).disc,total:billCalc(sub).tot,
     status:'pending',createdAt:Date.now(),date:new Date().toLocaleString('ar-IQ'),
