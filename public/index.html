@@ -10723,6 +10723,13 @@ function paintOrdSoon(){
   const show = !!me && (me.role==='customer' || (typeof shopMode!=='undefined' && shopMode)) && !ordersOpen();
   b.style.display = show ? '' : 'none';
   if(show && !b.innerHTML) b.innerHTML='<span>🚀</span><div><b>الطلبات تبدي قريباً</b><small>حسابك جاهز ✓ — تصفّح هسه، وأول ما نفتح نبلغك.</small></div>';
+  /* v624: إذا الإعدادات بعدها ما نزلت (حساب جديد / نت ضعيف) — ننزلها مرة وحدة ونعيد الرسم بدل ما تبقى اللافتة غلط */
+  if(show && !window.__setLoaded && !window.__setFetching){
+    window.__setFetching=1;
+    db.collection('settings').doc('app').get()
+      .then(c=>{ if(c && c.exists){ SET={...SET,...c.data()}; window.__setLoaded=1; paintOrdSoon() } })
+      .catch(()=>{}).finally(()=>{ window.__setFetching=0 });
+  }
 }
 function showSoon(){
   let v=document.getElementById('soonView');
@@ -10954,6 +10961,9 @@ async function doAuth(){
         try{ await rpc('notify_insert',{p_to:null,p_to_role:'admin',p_title:_nt,p_body:_nb,p_data:{type:'signup',role}}) }catch(e){ __silent(e,'notifyInsert') }
         try{ pushAdmins(_nt,_nb,{type:'signup'}) }catch(e){}
       }
+      /* v624: الحساب الجديد جان يدخل بدون ما تنزل الإعدادات — فيطلع «الطلبات تبدي قريباً» حتى لو الطلبات مفتوحة */
+      try{ const c=await db.collection('settings').doc('app').get();
+        if(c && c.exists){ SET={...SET,...c.data()}; window.__setLoaded=1 } }catch(e){}
       signingUp=false; busy(false);
       document.getElementById('auth').classList.remove('on');
       toast('تم إنشاء الحساب');
