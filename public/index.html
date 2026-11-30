@@ -14980,7 +14980,7 @@ async function ckEtaPaint(){
 }
 /* ═══ v448: قبل ما ينرسل الطلب — إذا التلفون بعيد عن العنوان المحفوظ نسأله وين نوصّل (مثل طلبات وكريم).
    قريب = ينرسل عادي بدون أي سؤال. ما نطلب إذن موقع جديد بالمتصفح (بس إذا سامح من قبل)، وأي خلل بالـGPS = نكمّل عادي ═══ */
-const LG_FAR=400;
+const LG_FAR=150;   /* v637: عبد 30/11 — كان 400، وزبون بعيد ~300 م عن عنوانه ما انسأل فالطلب راح لمكان غلط */
 let __lgSkip='', __lgBusy=false;
 function _lgKey(){ return (me&&me.loc&&me.loc.lat) ? Number(me.loc.lat).toFixed(4)+','+Number(me.loc.lng).toFixed(4) : '' }
 function _lgPos(){ return new Promise(res=>{
@@ -15004,8 +15004,10 @@ async function locGuard(btn){
     if(btn && old!=null){ btn.disabled=false; btn.innerHTML=old; old=null }
     if(!c || c.acc>500) return true;                 /* الـGPS مو دقيق — ما نزعجه */
     if(!inZone(c.lat,c.lng)) return true;            /* برّا عانة والريحانة — أكيد يطلب لعنوانه */
-    if(_dist(me.loc,c) < Math.max(LG_FAR, c.acc)) return true;
-    const here=await askConfirm('التلفون يگول إنك هسه بعيد عن عنوانك المحفوظ.<div style="margin-top:8px;font-size:13px">عنوانك: <b>'+esc(me.addr||'—')+'</b></div>',
+    const _lgD=_dist(me.loc,c);
+    if(_lgD < Math.max(LG_FAR, c.acc)) return true;
+    const _lgTx=_lgD<1000?('حوالي '+(Math.round(_lgD/50)*50)+' متر'):('حوالي '+(_lgD/1000).toFixed(1)+' كم');   /* v637 */
+    const here=await askConfirm('التلفون يگول إنك هسه بعيد عن عنوانك المحفوظ ('+_lgTx+').<div style="margin-top:8px;font-size:13px">عنوانك: <b>'+esc(me.addr||'—')+'</b></div>',
       {title:'إنت بمكان ثاني؟ وين نوصّل الطلب؟', ok:'📍 لمكاني هسه', no:'🏠 لعنواني',
        icon:'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg>'});
     if(!here){ __lgSkip=_lgKey(); return true }
