@@ -2836,6 +2836,9 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
   padding:11px 12px;font-size:12px;color:#4A3A6B;line-height:1.65;margin-bottom:14px}
 .stf-note svg{width:17px;height:17px;flex:0 0 17px;margin-top:1px;stroke-width:2}
 .stf-found{display:flex;align-items:center;gap:11px;background:#F7F5FB;border-radius:16px;padding:12px;margin-bottom:16px}
+.stf-cb{margin-top:12px;background:#fff;border:1px solid #EFEAF7;border-radius:16px;padding:12px}.stf-cb>b{display:block;font-size:14px;font-weight:900;color:#1F1640}.stf-cb>span{display:block;font-size:12px;color:#8A82A0;font-weight:600;margin:3px 0 9px;line-height:1.6}
+.stf-cc{display:flex;flex-wrap:wrap;gap:7px}.stf-ch{border:1.5px solid #E2D8F7;background:#fff;color:#4A3B78;border-radius:11px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.stf-ch.on{background:#5B2BC9;border-color:#5B2BC9;color:#fff}.stf-ch.all.on{background:#15803D;border-color:#15803D}.stf-cn{font-size:12.5px;color:#9a93b0}
+.stf-secs{margin-top:8px;font-size:12.5px;font-weight:700;color:#5B2BC9;background:#F5F0FF;border-radius:10px;padding:6px 10px;line-height:1.6}
 .stf-sw{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #EFEAF7;
   border-radius:12px;padding:12px;margin-bottom:9px;cursor:pointer}
 .stf-sw .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#F2ECFC;
@@ -8556,7 +8559,7 @@ async function loadShopStaff(){
   const sid = me.shopId || (me.staff && me.staff.shop_id);
   if(!sid) return;
   try{
-    let rows; try{ rows = await rpc('shop_staff_list2',{p_shop:sid}) }catch(e){ rows = await rpc('shop_staff_list',{p_shop:sid}) }   /* v590 */
+    let rows; try{ rows = await rpc('shop_staff_list3',{p_shop:sid}) }catch(e){ try{ rows = await rpc('shop_staff_list2',{p_shop:sid}) }catch(e2){ rows = await rpc('shop_staff_list',{p_shop:sid}) } }   /* v590 · v636: list3 = ويّا الأقسام */
     shopStaff = (rows||[]).map(r=>({
       ...r,
       name : r.name || 'موظف',
@@ -8604,8 +8607,30 @@ function renderShopStaff(){
       <div class="stf-perms">
         ${P.map(([k,l])=>`<span class="stf-p ${s[k]?'':'no'}">${s[k]?tick:cross} ${l}</span>`).join('')}
       </div>
+      ${s.can_products?`<div class="stf-secs">📂 ${Array.isArray(s.cats)&&s.cats.length?('أقسامه: '+esc(_stfCatNm(s.cats))):'يشوف كل الأقسام'}</div>`:''}
     </div>`).join('');
 }
+/* v636: عبد 30/11 — بغداد ماركت: صاحب المحل يحدد لكل موظف أقسامه (المنتجات بس). فاضي = كل الأقسام. السيرفر يمنع غيرها (staff_cat_ok) */
+let _stfMains=[];
+function _stfCatNm(ids){ const m={}; (_stfMains||[]).forEach(c=>{ m[String(c.id)]=c.name }); return ids.map(i=>m[String(i)]||'').filter(Boolean).join('، ')||(ids.length+' قسم') }
+async function _stfMainsLoad(){
+  const sid=me.shopId||(me.staff&&me.staff.shop_id); if(!sid) return [];
+  try{ _stfMains=await sbGet('shop_categories?select=id,name&shop_id=eq.'+sid+'&parent_id=is.null&order=sort.asc')||[] }catch(e){ _stfMains=_stfMains||[] }
+  return _stfMains;
+}
+async function stfCatsPaint(sel){
+  const box=document.getElementById('stfCC'); if(!box) return;
+  const S=new Set((sel||[]).map(String));
+  const L=_stfMains.length?_stfMains:await _stfMainsLoad();
+  if(!L.length){ box.innerHTML='<span class="stf-cn">ماكو أقسام بعد بمحلك</span>'; return }
+  box.innerHTML=`<button type="button" class="stf-ch all${S.size?'':' on'}" onclick="stfCatAll()">كل الأقسام</button>`+L.map(c=>`<button type="button" class="stf-ch${S.has(String(c.id))?' on':''}" data-id="${esc(String(c.id))}" onclick="stfCatTg(this)">${esc(c.name||'')}</button>`).join('');
+}
+function stfCatTg(b){ b.classList.toggle('on'); const any=document.querySelector('#stfCC .stf-ch[data-id].on'); const a=document.querySelector('#stfCC .stf-ch.all'); if(a) a.classList.toggle('on',!any) }
+function stfCatAll(){ document.querySelectorAll('#stfCC .stf-ch[data-id]').forEach(x=>x.classList.remove('on')); const a=document.querySelector('#stfCC .stf-ch.all'); if(a) a.classList.add('on') }
+/* الموظف: يشوف أقسامه بس */
+function _stfCats(){ return (me&&me.staff&&Array.isArray(me.staff.cats)&&me.staff.cats.length)?me.staff.cats.map(String):null }
+function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return; myCats=myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))) }
+function _stfCatNames(){ const S=_stfCats(); if(!S) return null; return new Set((myCats||[]).map(c=>String(c.name||'').trim()).filter(Boolean)) }
 
 /* يحوّل 9647XXXXXXXXX لصيغة مقروءة */
 function fmtPhone(p){
@@ -8724,7 +8749,9 @@ function stfRenderPerms(v){
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ic}</svg></span>
       <span class="tx"><b>${t}</b><span>${d}</span></span>
       <span class="stf-tg"><i></i></span>
-    </div>`).join('');
+    </div>`).join('')
+    + `<div class="stf-cb"><b>📂 أقسام المنتجات</b><span>الموظف يضيف ويعدّل ويحذف منتجات هالأقسام بس. «كل الأقسام» = يشوف الكل.</span><div class="stf-cc" id="stfCC"><span class="stf-cn">… لحظة</span></div></div>`;
+  stfCatsPaint(Array.isArray(v.cats)?v.cats:[]);
 }
 
 function stfReadPerms(){
@@ -8732,6 +8759,7 @@ function stfReadPerms(){
   document.querySelectorAll('#stfPerms .stf-sw').forEach(el=>{
     o[el.dataset.k]=el.classList.contains('on');
   });
+  if(document.getElementById('stfCC')){ const ids=[...document.querySelectorAll('#stfCC .stf-ch[data-id].on')].map(b=>b.dataset.id); o.cats=ids.length?ids:null }   /* v636 */
   return o;
 }
 
@@ -8910,6 +8938,7 @@ async function loadShopCats(){
   if(!me||!me.shopId){ myCats=[]; _catCnt={}; renderCatsPage(); return }
   try{
     myCats = await _catsGet('shop_categories?select=id,name,sort,visible&shop_id=eq.'+me.shopId+'&order=sort.asc');
+    try{ _stfCatFilter() }catch(e){}   /* v636: الموظف يشوف أقسامه بس */
   }catch(e){
     myCats=[];
     toast('ما گدرنا نجيب التصنيفات: '+String(e.message||e).slice(0,70));
@@ -23049,7 +23078,10 @@ function smJump(){ const el=document.getElementById('smHead'); if(!el) return; t
 function renderStMenu(sh){
   sh=sh||myShopDoc; const box=document.getElementById('stMenu'); if(!box||!sh) return;
   try{ prqMinePaint(box) }catch(e){}
-  const ps=sh.products||[];
+  let ps=sh.products||[];
+  /* v636: الموظف اللي إله أقسام يشوف منتجاتها بس */
+  if(_stfCats()){ if(!(myCats||[]).length && !window._stfCatLd){ window._stfCatLd=1; loadShopCats().then(()=>{ window._stfCatLd=0; renderStMenu() }).catch(()=>{ window._stfCatLd=0 }) }
+    const nm=_stfCatNames()||new Set(); ps=ps.filter(p=>nm.has(String(p.cat||'').trim())) }
   let ctl=document.getElementById('stMenuCtl');
   if(!ctl){ ctl=document.createElement('div'); ctl.id='stMenuCtl';
     ctl.innerHTML='<div class="osrch smsrch"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="smSrch" placeholder="ابحث عن منتج…" oninput="smQ=this.value;renderStMenu()"></div><div class="chips smchips" id="smChips"></div>';
