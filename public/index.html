@@ -3245,6 +3245,13 @@ html[data-theme=dark] .pimgw:has(> img[data-lz]:not(.lzok))::after,html[data-the
 .odt-ip{font-size:14px;font-weight:900;color:var(--o);white-space:nowrap}
 .odt-sum{background:#fff;border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 2px 10px rgba(91,43,201,.07)}
 .odt-dsc{margin:10px 0 2px;background:#F5F0FF;border:1px solid #E2D6FB;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.75;color:#3B2A66}
+.msplit{margin:12px 0 4px;background:#F7F4FF;border:1px solid #E4DAFB;border-radius:16px;padding:11px 13px}
+.msplit-h{font-size:14px;font-weight:900;color:#3B2A66;margin-bottom:6px}
+.msplit-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #ECE6FA;font-size:13.5px;color:#3d3554;font-weight:700}
+.msplit-r b{font-size:15px;font-weight:900;color:#1F1640;white-space:nowrap}
+.msplit-r.tt{border-top:1.5px dashed #D9CCF7;margin-top:3px;padding-top:8px}.msplit-r.tt b{color:#15803D;font-size:16px}
+.msplit-n{font-size:12px;color:#7a6aa8;font-weight:700;margin-top:6px}
+html[data-theme=dark] .msplit{background:#1f1a30;border-color:#3a3156}html[data-theme=dark] .msplit-h,html[data-theme=dark] .msplit-r b{color:#eee}html[data-theme=dark] .msplit-r{color:#cfc8e6;border-color:#2e2840}
 .dsc-note{background:#F5F0FF;border-radius:10px;padding:7px 9px;color:#3B2A66!important;line-height:1.6}
 .odt-sr{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#5B5470;padding:6px 0}
 .odt-sr b{font-weight:800;color:#1B1533}
@@ -14118,6 +14125,26 @@ function discWho(o){ const d=Number(o&&o.discount||0); if(!d) return null;
   const app=Number(o.discount_platform||o.discountApp||0), shop=Number(o.discount_shop||o.discountShop||0);
   return {d, app: app||(!shop&&o.offer_title&&/عجلة|العائلة/.test(o.offer_title)?d:0), shop} }
 function cashToShop(o){ return o&&o.marketName&&!o.shopName ? Number(o.purchaseBudget||0) : Math.max(0, Number(o.sub||0) - Number(o.discount||0)) }
+/* v635: عبد 30/11 — «بيّن شكد للسائق وشكد للمحل» (كانوا يدوخون): جدول واضح لتوزيع فلوس الطلب. who: 'admin' كلشي، 'shop' اللي يخص المحل */
+function moneySplitHTML(o,who){
+  if(!o || o.isSpecial || (o.marketName && !o.shopName)) return '';
+  const N=x=>Number(x||0).toLocaleString(), m=drvSplit(o), dw=discWho(o)||{}, appD=Number(dw.app||0);
+  const R=[];
+  if(who==='shop'){
+    if(!appD) return '';
+    R.push(['🛵','السائق ينطيكم هسه',m.toShop]);
+    R.push(['💜','التطبيق يرجعلكم نهاية الشهر',appD]);
+    R.push(['✅','المجموع إلكم',m.toShop+appD,'tt']);
+  }else{
+    R.push(['👤','الزبون يدفع للسائق',m.total]);
+    R.push(['🏪','السائق ينطي المحل',m.toShop]);
+    R.push(['🛵','أجرة السائق',m.mine]);
+    if(m.app) R.push(['📱','يبقى للتطبيق (رسوم الخدمة)',m.app]);
+    if(appD) R.push(['💜','التطبيق يرجّع للمحل نهاية الشهر',appD]);
+    if(m.comp) R.push(['🎁','التطبيق يعوّض السائق (توصيل مجاني)',m.comp]);
+  }
+  return `<div class="msplit"><div class="msplit-h">💵 ${who==='shop'?'فلوسكم من هذا الطلب':'توزيع الفلوس'}</div>${R.map(r=>`<div class="msplit-r${r[3]?' '+r[3]:''}"><span>${r[0]} ${r[1]}</span><b>${N(r[2])} د.ع</b></div>`).join('')}${who==='shop'?'<div class="msplit-n">الخصم على حساب التطبيق، مو عليكم.</div>':''}</div>`;
+}
 
 
 /* ═══ تعويض الخصومات (الخصم اللي يتحمله التطبيق) ═══ */
@@ -16986,7 +17013,7 @@ function renderOrdDet(){
       <div class="odt-dash"></div>
       <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">الزبون يدفع</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
       ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString(), cash=cashToShop(o);
-        return dw.app ? `<div class="odt-dsc">💜 <b>الخصم ${N(dw.app)} على حساب التطبيق، مو عليكم.</b><br>السائق ينطيكم <b>${N(cash)}</b> هسه، والـ <b>${N(dw.app)}</b> الباقية ترجعلكم من التطبيق (تطلع بـ «تعويض الخصومات»).</div>`
+        return dw.app ? moneySplitHTML(o,'shop')
           : `<div class="odt-dsc">🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل). السائق ينطيكم ${N(cash)}.</div>` })()}
     </div>
 
@@ -23192,6 +23219,7 @@ function aoOpen(id){
       ${Number(o.discount||0)?`<div><span>الخصم</span><b>−${n(o.discount)}</b></div>`:''}
       <div class="tt"><span>المجموع</span><b>${n(o.total)} د.ع</b></div>
     </div>
+    ${moneySplitHTML(o,'admin')}
     ${o.cancel_reason?`<div class="aoreason">سبب الإلغاء: ${esc(o.cancel_reason==='timeout'?'المحل ما رد خلال نص ساعة':o.cancel_reason)}</div>`:''}
     ${o.status==='ready' && !o.driverUid?`<button class="aobtn asg" onclick="aoAssign('${o.id}')">🎯 أعطيه لسائق معيّن</button>`:''}
     ${canRel?`<button class="aobtn asg" onclick="aoAssign('${o.id}')">🔁 نقله لسائق ثاني</button><button class="aobtn rel" onclick="aoRelease('${o.id}')">↩️ سحب الطلب من السائق ورجّعه لكل السواق</button>`:''}
