@@ -21254,7 +21254,7 @@ async function adminSetl(id){
 
 function atab(p,el){
   if(p!=='fin') window._finFrom=false;
-  if(p==='orders'){ if(!window._aoKeep) aoPer=''; window._aoKeep=false }   /* v435: فترة الرئيسية تبقى بس إذا جاي من كارت الطلبات */
+  if(p==='orders'){ if(!window._aoKeep) aoPer='day'; window._aoKeep=false }   /* v626 */   /* v435: فترة الرئيسية تبقى بس إذا جاي من كارت الطلبات */
   document.querySelectorAll('#aApp .page').forEach(x=>x.classList.remove('on'));
   document.getElementById('a_'+p).classList.add('on');
   document.querySelectorAll('#aNav button').forEach(b=>b.classList.remove('on'));
@@ -23001,7 +23001,7 @@ function renderStMenu(sh){
       : L.map(smRow).join(''));
 }
 /* ═══ v347: تحكم الطلبات بلوحة الإدارة — فلترة · بحث · تفاصيل · إلغاء · سحب من السائق ═══ */
-let aoFil='all', aoQ='', aoPer='';   /* v435: aoPer = فترة جاية من الرئيسية (day/week/month/year) */
+let aoFil='all', aoQ='', aoPer='day';   /* v435: aoPer = فترة جاية من الرئيسية (day/week/month/year) · v626: عبد — الافتراضي «اليوم»: الأرقام تبدي من 0 كل يوم، و«كل الأيام» يطلّع كل اللي قبل (محفوظ) */
 function _aoInPer(o){
   if(!aoPer) return true;
   const r=_ahRange(aoPer), t=_anyTs(o.created_at)||_anyTs(o.createdAt);
