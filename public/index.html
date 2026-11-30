@@ -15198,6 +15198,7 @@ function renderTrack(){
       ? `<div class="trk-eta"><span>📅 حجز — يوصلك</span><b>${fmtSched(o.scheduled_for)}</b></div>${o.status==='pending'?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelSched('${o.id}',this)">إلغاء الحجز</button>`:''}`
       : `<div class="trk-eta"><span>سيصلك الطلب في</span><b>${etaRange(o)}</b></div>`):''}
   ${(o.status==='pending'&&!o.scheduled_for)?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelOrd('${o.id}',this)">إلغاء الطلب — ببلاش قبل ما يقبله المحل</button>`:''}
+  ${_oosBoxHTML(o)}
   ${!done?`<div class="trk-steps">
     <div class="nd${on(0)}${nx(0)}">${TRK_ICONS[0]}</div><div class="ln${on(1)}${lx(1)}"></div>
     <div class="nd${on(1)}${nx(1)}">${TRK_ICONS[1]}</div><div class="ln${on(2)}${lx(2)}"></div>
@@ -17246,7 +17247,7 @@ async function ioDo(act,pid,size){
   try{
     const r=await rpc('shop_item_out',{p_order:o.id,p_idx:_io.ix,p_action:act,p_pid:pid||null,p_size:size||null,p_mark_out:mk})||{};
     const cu=r.customer||o.customerUid, tot=Number(r.total||0).toLocaleString();
-    if(cu) pushTo(cu, act==='remove'?'مادة خلصت بطلبك':'بدّلنا مادة بطلبك', act==='remove'?('«'+(i.name||'')+'» خلص بالمحل — انشال من طلبك، والمبلغ صار '+tot+' د.ع'):('«'+(i.name||'')+'» خلص — بدّلناه بـ «'+(r.new_name||'')+'». المبلغ صار '+tot+' د.ع'), {type:'status', order_id:String(o.id)});
+    if(cu) pushTo(cu, act==='remove'?'مادة خلصت بطلبك':'بدّلنا مادة بطلبك', (act==='remove'?('«'+(i.name||'')+'» خلص بالمحل — انشال من طلبك، والمبلغ صار '+tot+' د.ع'):('«'+(i.name||'')+'» خلص — بدّلناه بـ «'+(r.new_name||'')+'». المبلغ صار '+tot+' د.ع'))+'\nما تريد الطلب؟ تكدر تلغيه ببلاش من صفحة طلبك', {type:'status', order_id:String(o.id)});
     if(act==='remove'){ i.gone=true } else { i.sub_from={name:i.name,price:i.price,size:i.size||null}; i.name=r.new_name||i.name; i.pid=pid; i.size=size||null; i.price=Math.round(((Number(r.items_total)||0)-(o.items||[]).reduce((a,x,ix)=>a+(ix===_io.ix?0:itLine(x)),0))/Math.max(1,Number(i.qty||1))); delete i.lt }
     if(r.items_total!=null){ o.sub=Number(r.items_total); o.items_total=Number(r.items_total) } if(r.total!=null) o.total=Number(r.total);
     toast(act==='remove'?'انشالت ✓ — الزبون وصله إشعار':'انبدلت ✓ — الزبون وصله إشعار'); ioClose(); try{ renderOrdDet() }catch(_){}
@@ -25764,6 +25765,36 @@ async function podCodeLoad(id){
 }
 
 /* الزبون: يلغي طلبه ببلاش قبل ما يقبله المحل */
+/* v622: عبد 30/11 — بالأسواق والكوزمتك، إذا المحل كال «خلصت» على مادة، الزبون يكدر يلغي الطلب كله ببلاش (قبل ما السائق ياخذه).
+   السيرفر (customer_cancel_oos) يتأكد من نفس الشروط */
+function _oosInfo(o){
+  if(!o || !['pending','accepted','ready'].includes(o.status)) return null;
+  if(o.driver_id||o.driverUid||o.picked_at||o.pickedAt) return null;
+  const it=Array.isArray(o.items)?o.items:[]; let g=0,sb=0,pr=0;
+  it.forEach(i=>{ if(!i) return; if(i.gone) g++; else if(i.sub_from) sb++; else if(i.prop&&typeof i.prop==='object') pr++ });
+  return (g||sb||pr)?{g,sb,pr}:null;
+}
+function _oosBoxHTML(o){
+  const x=_oosInfo(o); if(!x) return '';
+  const t=x.g?(x.g===1?'مادة وحدة خلصت بالمحل وانشالت':x.g+' مواد خلصت بالمحل وانشالت'):x.sb?'المحل بدّل مادة لأنها خلصت':'المحل يقترح بديل لمادة خلصت';
+  return `<div class="oos-can"><div class="oos-tx"><b>⚠️ ${t}</b><span>تكدر تكمّل بالباقي عادي، أو إذا ما تريد الطلب تلغيه كله — ببلاش، ومحد يدفع شي.</span></div><button type="button" class="mk-cancel sp-tc" onclick="custCancelOos('${o.id}',this)">ألغي الطلب كله</button></div>`;
+}
+async function custCancelOos(id,btn){
+  const o=(myOrders||[]).find(x=>x.id===id);
+  if(btn&&btn.disabled) return;
+  const ok=await askConfirm('تلغي الطلب كله؟<div style="margin-top:8px;font-size:13px">ببلاش — محد يدفع شي، والمحل يوصله إنك لغيت.</div>',{title:'إلغاء الطلب',ok:'إي، ألغيه',no:'لا، أكمّل الطلب',danger:true});
+  if(!ok) return;
+  if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
+  try{
+    await rpc('customer_cancel_oos',{p_order:String(id)});
+    if(o){ o.status='cancelled'; o.cancel_reason='الزبون: لغى الطلب لأن مادة خلصت بالمحل' }
+    try{ if(o&&o.shopOwnerUid) pushTo(o.shopOwnerUid,'❌ الزبون لغى طلب #'+ONO(o),'لغاه لأن مادة خلصت — رجّعوا المواد للرف، ومحد يدفع شي',{type:'order_cancel',orderId:String(id)}) }catch(e){}
+    toast('انلغى الطلب'); try{ renderOrders() }catch(e){} try{ if(typeof openTrack==='function') openTrack(id) }catch(e){}
+  }catch(e){
+    if(btn){ btn.disabled=false; btn.textContent='ألغي الطلب كله' }
+    toast(_isMissing(e)?'الإلغاء يشتغل بعد التحديث — تواصل ويّا الدعم':errMsg(e));
+  }
+}
 async function custCancelOrd(id,btn){
   const o=(myOrders||[]).find(x=>x.id===id);
   /* v553: عبد — قبل ما يقبله المحل، ينلغي فوراً بدون نافذة تأكيد */
@@ -28433,6 +28464,7 @@ html[data-theme=dark] #cApp .mkc .mk-hint.done{background:#16301f;color:#7ee0a4}
 .spx2 .spx-go{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border:0;border-radius:14px;background:#5B2BC9;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 #cApp .mkc .mk-cancel,#cApp .mk-cancel.sp-mc,#cApp .mk-cancel.sp-tc{display:block;width:100%;margin-top:10px;height:42px;border-radius:12px;border:1.5px solid #F3C6C3;background:#fff;color:#B42318;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 #cApp .mkc .mk-cancel:disabled,#cApp .mk-cancel.sp-mc:disabled,#cApp .mk-cancel.sp-tc:disabled{opacity:.6}
+#cApp .oos-can{margin:12px 0 16px;padding:12px 13px 2px;border-radius:14px;background:#FFF7EB;border:1.5px solid #FCD9A8;text-align:right}#cApp .oos-tx b{display:block;font-size:14px;font-weight:800;color:#9A4A00}#cApp .oos-tx span{display:block;font-size:12.8px;color:#7A5A36;line-height:1.6;margin-top:3px}html[data-theme=dark] #cApp .oos-can{background:#2a1e10;border-color:#6b4a1f}html[data-theme=dark] #cApp .oos-tx b{color:#ffb45e}html[data-theme=dark] #cApp .oos-tx span{color:#d8bf9c}
 html[data-theme=dark] #cApp .mkc .mk-cancel,html[data-theme=dark] #cApp .mk-cancel.sp-mc,html[data-theme=dark] #cApp .mk-cancel.sp-tc{background:transparent;border-color:#6b2a2e;color:#ff9a95}
 
 /* صفحة الخصومات — شكل مرتب */
