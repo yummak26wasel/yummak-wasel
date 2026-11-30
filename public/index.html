@@ -4912,6 +4912,9 @@ html[data-theme=dark] .cketa.busy em,html[data-theme=dark] .cketa .t small{color
 .rvt-city b{flex:1;min-width:0;text-align:left;font-size:15px;font-weight:900;color:#1B1533;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rvt-addr{cursor:pointer}
 .rvt-addr i{font-style:normal;flex:none;font-size:12.5px;font-weight:800;color:#5B2BC9;background:#F1EBFC;border-radius:20px;padding:3px 10px}
+.rvt-lg{display:flex;gap:8px;margin:0 0 8px}
+.rvt-lg button{flex:1;border:1.5px solid #E4DAF7;background:#fff;color:#5E5873;border-radius:12px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.rvt-lg button.on{border-color:#5B2BC9;background:#F1EBFC;color:#3F0A92}
 .rvt-bill{padding:2px 0}
 .rvt-bill div{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px}
 .rvt-bill span{color:#8A83A0;font-weight:700}
@@ -14570,6 +14573,7 @@ async function submitSpecialOrder(){
   if(!hasLoc()){ toast('حدد موقع بيتك على الخريطة أولاً'); return openMap('delivery') }   /* v617 */
   if(!me.addr||!me.addr.trim())return toast('اكتب عنوان التوصيل أولاً');
   if(!(await locGuard(document.querySelector('[onclick="submitSpecialOrder()"]')))) return;   /* v448 */
+  if(lgHereOk()){ const _h=await askConfirm('موقعك مفعّل. نوصّل الطلب لمكانك هسه بالضبط، لو لعنوانك المحفوظ؟<div style="margin-top:8px;font-size:13px">عنوانك: <b>'+esc(me.addr||'—')+'</b></div>', {title:'وين نوصّل الطلب؟', ok:'📍 لمكاني هسه', no:'🏠 لعنواني'}); __lgUse=_h?'here':'saved' }   /* v640 */
   const fee=fareNow();   /* نفس أجرة توصيل الطلبات: داخل الدائرة الأساسية، وخارجها حسب المسافة */
   const budget=spBudget();
   const svc=spSvcFee();
@@ -14985,11 +14989,17 @@ let __lgSkip='', __lgBusy=false;
 function _lgKey(){ return (me&&me.loc&&me.loc.lat) ? Number(me.loc.lat).toFixed(4)+','+Number(me.loc.lng).toFixed(4) : '' }
 /* v638: عبد 30/11 — «الزبون مفعّل موقعه، لازم يطلع سنتر». إذا الـGPS دقيق (50 م أو أحسن) والزبون قريب من عنوانه،
    الطلب يروح لنقطته بالضبط هسه بدل دبوس العنوان المحفوظ. GPS ضعيف أو مسدود = العنوان المحفوظ مثل قبل */
-let __lgHere=null;
+let __lgHere=null, __lgUse='saved';   /* v640: الزبون يختار — «مكاني هسه» لو «عنواني» */
+function lgHereOk(){ const h=__lgHere; return !!(h && h.k===_lgKey() && Date.now()-h.at<10*60*1000 && me && me.loc) }
 function lgLoc(){
   const h=__lgHere;
-  if(h && h.k===_lgKey() && Date.now()-h.at<10*60*1000 && me && me.loc) return Object.assign({}, me.loc, {lat:Number(h.lat.toFixed(6)), lng:Number(h.lng.toFixed(6))});
+  if(__lgUse==='here' && lgHereOk()) return Object.assign({}, me.loc, {lat:Number(h.lat.toFixed(6)), lng:Number(h.lng.toFixed(6))});
   return (me&&me.loc)||null;
+}
+function lgPick(v){
+  __lgUse=(v==='here')?'here':'saved';
+  try{ document.querySelectorAll('#lgPick button').forEach(b=>b.classList.toggle('on', b.dataset.v===__lgUse)) }catch(e){}
+  try{ if(typeof __revLeft!=='undefined' && __revLeft>0 && __revLeft<10){ __revLeft=10; paintRev() } }catch(e){}   /* ما نستعجله وهو يختار */
 }
 function _lgPos(){ return new Promise(res=>{
   let done=false; const fin=v=>{ if(!done){ done=true; res(v) } };
@@ -14999,7 +15009,7 @@ function _lgPos(){ return new Promise(res=>{
 }) }
 async function locGuard(btn){
   if(__lgBusy) return false;                       /* ضغط مرتين — ننتظر الأول */
-  __lgHere=null;                                   /* v638 */
+  __lgHere=null; __lgUse='saved';                  /* v638 */
   if(!me || !me.loc || !me.loc.lat || !navigator.geolocation) return true;
   if(__lgSkip && __lgSkip===_lgKey()) return true;  /* گال «لعنواني» قبل شوية */
   __lgBusy=true; let old=null;
@@ -15017,7 +15027,7 @@ async function locGuard(btn){
     if(_lgD < Math.max(LG_FAR, c.acc)){
       /* v638: قريب ودقيق = نقطته بالضبط — بس إذا أجرة التوصيل نفسها (السيرفر يحسب الأجرة من موقع الطلب) */
       if(c.acc>0 && c.acc<=50){ try{ const _f=Number(await Promise.race([rpc('calc_fare',{p_lat:c.lat,p_lng:c.lng}), new Promise(r=>setTimeout(()=>r(0),3000))]));
-        if(_f && _f===fareNow()) __lgHere={lat:c.lat, lng:c.lng, at:Date.now(), k:_lgKey()} }catch(_){} }
+        if(_f && _f===fareNow()){ __lgHere={lat:c.lat, lng:c.lng, at:Date.now(), k:_lgKey()}; __lgUse='here' } }catch(_){} }
       return true;
     }
     const _lgTx=_lgD<1000?('حوالي '+(Math.round(_lgD/50)*50)+' متر'):('حوالي '+(_lgD/1000).toFixed(1)+' كم');   /* v637 */
@@ -15054,6 +15064,7 @@ function openReview(){
       <div class="rvt-info">
         <div class="rvt-city">${I('<path d="M3 21h18"/><path d="M5 21V8l5-3v16"/><path d="M10 21V4l9 4v13"/><path d="M13 10h2M13 14h2M7 12h1M7 16h1"/>')}<span>المدينة</span><b>${esc((me.loc&&(me.loc.zone||(me.loc.lat&&zoneName(me.loc.lat,me.loc.lng))))||'عانة')}</b></div>
         <div class="rvt-city rvt-addr" onclick="cancelReview();openMap('delivery')">${I('<path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/>')}<span>يوصل إلى</span><b>${esc(me.addr||'حدد عنوانك')}</b><i>تغيير</i></div>
+        ${lgHereOk()?`<div class="rvt-lg" id="lgPick"><button type="button" data-v="here" class="${__lgUse==='here'?'on':''}" onclick="lgPick('here')">📍 مكاني هسه بالضبط</button><button type="button" data-v="saved" class="${__lgUse==='saved'?'on':''}" onclick="lgPick('saved')">🏠 عنواني المحفوظ</button></div>`:''}
         <div class="rvt-city">${I('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>')}<span>الدفع</span><b>نقداً عند الاستلام</b></div>
       </div>
       <div class="rvt-tot"><span>المجموع</span><b>${N(B.tot)}<small>د.ع</small></b></div>
