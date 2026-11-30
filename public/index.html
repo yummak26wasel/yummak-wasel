@@ -4915,6 +4915,7 @@ html[data-theme=dark] .cketa.busy em,html[data-theme=dark] .cketa .t small{color
 .rvt-lg{display:flex;gap:8px;margin:0 0 8px}
 .rvt-lg button{flex:1;border:1.5px solid #E4DAF7;background:#fff;color:#5E5873;border-radius:12px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .rvt-lg button.on{border-color:#5B2BC9;background:#F1EBFC;color:#3F0A92}
+#mapSheet.ordpick .mshead .x{display:none}   /* v642: خريطة الطلب — بدون ✕ (عبد) */
 .rvt-bill{padding:2px 0}
 .rvt-bill div{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px}
 .rvt-bill span{color:#8A83A0;font-weight:700}
@@ -14572,7 +14573,7 @@ async function submitSpecialOrder(){
   if(!spBudgetOk(spBudgetRaw())){ spBudgetMark(true); return toast('اكتب المبلغ التقريبي رقم صحيح بدون كسور') }
   if(!hasLoc()){ toast('حدد موقع بيتك على الخريطة أولاً'); return openMap('delivery') }   /* v617 */
   if(!me.addr||!me.addr.trim())return toast('اكتب عنوان التوصيل أولاً');
-  if(!(await locGuard(document.querySelector('[onclick="submitSpecialOrder()"]')))){ if(window.__lgAddr) window.__ordPick=submitSpecialOrder; return }   /* v448 */
+  if(!(await locGuard(document.querySelector('[onclick="submitSpecialOrder()"]')))){ if(window.__lgAddr){ window.__ordPick=submitSpecialOrder; ordPickMark() } return }   /* v448 */
   if(!ordMapGate(submitSpecialOrder)) return;   /* v641 */
   const fee=fareNow();   /* نفس أجرة توصيل الطلبات: داخل الدائرة الأساسية، وخارجها حسب المسافة */
   const budget=spBudget();
@@ -14950,7 +14951,7 @@ async function checkout(){
   if((cartLead()>0||schedOn) && !schedTs()) return toast('اختار يوم وساعة الحجز');
   const shNow=shops.find(x=>x.id===cart[0].shopId);
   if(shNow && !isOpenNow(shNow) && !schedTs()) return toast('المحل سكّر —'+nextOpenTxt(shNow)+(typeof SCHED_ON!=='undefined'&&SCHED_ON?' — تكدر تحجز لوقت ثاني':''));
-  if(!(await locGuard(document.getElementById('ck_btn')))){ if(window.__lgAddr) window.__ordPick=checkout; return }   /* v448 */
+  if(!(await locGuard(document.getElementById('ck_btn')))){ if(window.__lgAddr){ window.__ordPick=checkout; ordPickMark() } return }   /* v448 */
   if(!ordMapGate(checkout)) return;   /* v641: بكل طلب — الزبون يأكد الدبوس بإيده */
   openReview();
 }
@@ -15002,10 +15003,11 @@ function lgLoc(){
 function ordMapGate(cont){
   if(window.__ordPickedAt && Date.now()-window.__ordPickedAt<3*60*1000){ window.__ordPickedAt=0; return true }
   window.__ordPick=cont;
-  openMap('delivery', false);
+  openMap('delivery', false); ordPickMark();
   try{ document.getElementById('mapTip').textContent='تأكد إن الدبوس فوق مكانك بالضبط. حرّكه بإصبعك إذا لازم، أو اضغط زر موقعي 🎯، وبعدين اضغط «ثبّت هذا الموقع».' }catch(e){}
   return false;
 }
+function ordPickMark(){ try{ document.getElementById('mapSheet').classList.add('ordpick') }catch(e){} }   /* v642 */
 function lgPick(v){
   __lgUse=(v==='here')?'here':'saved';
   try{ document.querySelectorAll('#lgPick button').forEach(b=>b.classList.toggle('on', b.dataset.v===__lgUse)) }catch(e){}
@@ -19999,7 +20001,7 @@ function mapQPick(i){
   const inp=document.getElementById('mapQ'); if(inp){ inp.value=x.n; inp.blur() }
   try{ updateZone() }catch(e){}
 }
-function closeMap(){ window.__lgAddr=0; window.__ordPick=null; document.getElementById('mapSheet').classList.remove('on'); if(pMode==='ext'){ try{ document.getElementById('cdSheet').classList.add('on') }catch(e){} } try{ const b=document.getElementById('mapQRes'); if(b) b.innerHTML=''; const q=document.getElementById('mapQ'); if(q) q.value='' }catch(e){} }
+function closeMap(){ window.__lgAddr=0; window.__ordPick=null; document.getElementById('mapSheet').classList.remove('on','ordpick'); if(pMode==='ext'){ try{ document.getElementById('cdSheet').classList.add('on') }catch(e){} } try{ const b=document.getElementById('mapQRes'); if(b) b.innerHTML=''; const q=document.getElementById('mapQ'); if(q) q.value='' }catch(e){} }
 function refreshLocUI(){ try{ renderHomeLoc(); renderCart() }catch(e){} }
 
 function updateZone(){
