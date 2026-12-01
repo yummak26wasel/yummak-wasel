@@ -10647,6 +10647,20 @@ async function pushDrivers(title,body,data){
   try{
     await rpc('notify_insert',{p_to:null,p_to_role:'driver',p_title:title,p_body:body,p_data:data||{}});
   }catch(e){ __silent(e,'notifyInsert') }
+  /* v664: نبهان — «يطلعلي إشعار وما يطلعلي الطلب». اللي ينتظر 30 ثانية (العدل/الأولوية) ما نرنله هسه —
+     السيرفر يرنله بعد 30 ثانية إذا الطلب بعده ما انأخذ (driver_fair_wave_due). إذا ماكو أحد ينتظر = نفس الإشعار العام */
+  const ty=data&&data.type;
+  if(ty==='ready'||ty==='special'){
+    let pn=null;   /* نت ضعيف: ما ننتظر أكثر من 4 ثواني — نرجع للإشعار العام حتى ما يتأخر الطلب */
+    try{ pn=await Promise.race([rpc('drv_push_now',{}), new Promise(r=>setTimeout(()=>r(null),4000))]) }catch(e){ pn=null }
+    if(Array.isArray(pn)) pn=pn[0];
+    if(pn && typeof pn==='object' && pn.drv_push_now) pn=pn.drv_push_now;
+    if(pn && pn.all===false && Array.isArray(pn.ids)){
+      const ids=pn.ids.map(String).filter(x=>/^[0-9a-f-]{36}$/i.test(x)).slice(0,40);
+      await Promise.all(ids.map(id=>__sendPush({user_id:id},title,body,data)));
+      return;
+    }
+  }
   __sendPush({role:'driver'},title,body,data);
 }
 
@@ -31865,7 +31879,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v663', seen={}, n=0, q=[], t=null;
+  var VER='v664', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32118,7 +32132,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v663', t0=Date.now();
+  var VER='v664', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
