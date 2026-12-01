@@ -27,7 +27,7 @@
 .sb5-hi{flex:none;width:38px;height:38px;border-radius:12px;background:#F3EEFF;color:#5B1FC8;display:flex;align-items:center;justify-content:center}.sb5-hi svg{width:20px;height:20px}
 .sb5-hd b{display:block;font-size:15px;font-weight:900;color:#1B1533}.sb5-hd small{display:block;font-size:12px;color:#7A7390;font-weight:700}
 .sb5-th{flex:none;width:46px;height:46px;border-radius:12px;background:#F5F3FA;color:#B9AECB;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.sb5-th img{width:100%;height:100%;object-fit:cover}.sb5-th svg{width:22px;height:22px}
+.sb5-th img{width:100%;height:100%;object-fit:contain;background:#fff}.sb5-th svg{width:22px;height:22px}
 .sb5-cr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F2EFF8}
 .sb5-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 .sb5-ct b{font-size:14px;font-weight:800;color:#1B1533;line-height:1.5}
@@ -48,7 +48,7 @@
 .sb5-p{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;border-radius:16px;padding:10px 8px;min-width:0}
 .sb5-p.old{background:#F7F5FB}.sb5-p.new{background:#F2FBF5;border:1.5px solid #9BE1B5}
 .sb5-pim{width:64px;height:64px;border-radius:14px;background:#fff;color:#B9AECB;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:4px}
-.sb5-pim img{width:100%;height:100%;object-fit:cover}.sb5-pim svg{width:28px;height:28px}
+.sb5-pim img{width:100%;height:100%;object-fit:contain}.sb5-pim svg{width:28px;height:28px}
 .sb5-p.old .sb5-pim{opacity:.55}
 .sb5-p b{font-size:13px;font-weight:800;color:#1B1533;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sb5-p em{font-style:normal;font-size:11.5px;font-weight:800}.sb5-p.old em{color:#B42318}.sb5-p.new em{color:#0E7A53}
@@ -17430,10 +17430,13 @@ async function chatSend(oid,me2){
 }
 function _itImg(o,i){ try{ const sh=(shops||[]).find(s=>s.id===o.shopId); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; const z=pSizes(p).find(z=>z.n===i.size); return (z&&z.img)||p.img||i.img||'' }catch(e){ return i.img||'' } }
 /* الزبون: ملخص «شنو تغيّر بطلبك» — v657: صف واحد لكل مادة، سطر حالة واحد، والفرق بالسعر يسار */
+/* v659: منيو المحل الكبير (مثل بغداد ماركت) ينحمّل بس لمن يحتاجه — نحمّله مرة وحدة حتى تطلع صور المواد */
+function _subImgLoad(o){ try{ const sh=(shops||[]).find(s=>s.id===(o.shopId||o.shop_id)); if(sh && sh.menu_n>0 && !_lmHave(sh) && !sh.__subLm){ sh.__subLm=1; Promise.resolve(_lmLoad(sh)).then(()=>{ try{ renderTrack() }catch(e){} }) } }catch(e){} }
 function changesHTML(o){
   const its=(o.items||[]).filter(i=>i&&(i.gone||i.sub_from)); if(!its.length) return '';
+  _subImgLoad(o);
   let net=0;
-  const th=im=>`<span class="sb5-th">${im?`<img src="${esc(im)}" alt="">`:_PCI.bag}</span>`;
+  const th=im=>`<span class="sb5-th">${im?`<img src="${esc(im)}" alt="" onerror="this.remove()">`:_PCI.bag}</span>`;
   const rows=its.map(i=>{ const im=_itImg(o,i), ix=(o.items||[]).indexOf(i);
     if(i.gone){ const a=itGoneAmt(i); net-=a;
       return `<div class="sb5-cr">${th(im)}<span class="sb5-ct"><b>${esc(i.name||'')}</b><em class="rm">خلص بالمحل — انشال من طلبك</em>${_pickCan(o)&&!i.kg?`<button type="button" class="sb5-lk" onclick="subPickOpen('${o.id}',${ix})">اختار بديل بنفسك ‹</button>`:''}</span><u class="dn">−${a.toLocaleString()}</u></div>` }
@@ -17450,7 +17453,8 @@ function _pcTile(img,cls,badge,name,price,extra){ return `<div class="pc2-p ${cl
 function propCardsHTML(o){
   const its=(o.items||[]); const P=its.map((i,ix)=>({i,ix})).filter(x=>x.i&&x.i.prop&&x.i.prop.status==='pending');
   if(!P.length) return '';
-  const th=x=>`<span class="sb5-pim">${x?`<img src="${esc(x)}" alt="">`:_PCI.bag}</span>`;
+  _subImgLoad(o);
+  const th=x=>`<span class="sb5-pim">${x?`<img src="${esc(x)}" alt="" onerror="this.remove()">`:_PCI.bag}</span>`;
   return P.map(({i,ix})=>{ const pr=i.prop, q=Math.max(1,Number(i.qty||1)), nw=Number(pr.price||0)*q, d=nw-itLine(i), pref=SUBL[i.sub]?i.sub:'call';
     const pct=Math.max(0,Math.min(100,(new Date(pr.exp).getTime()-Date.now())/3000));
     return `<div class="sb5-card sb5-prop"><div class="sb5-bar"><i data-expbar="${esc(pr.exp)}" style="width:${pct}%"></i></div>
@@ -17458,7 +17462,7 @@ function propCardsHTML(o){
       <div class="sb5-vs">
         <div class="sb5-p old">${th(_itImg(o,i))}<b>${esc(i.name||'')}</b><em>خلص بالمحل</em><s>${itLine(i).toLocaleString()} د.ع</s></div>
         <span class="sb5-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-        <div class="sb5-p new">${th(pr.img)}<b>${esc(pr.name||'')}</b><em>البديل${q>1?' ×'+q:''}</em><strong>${nw.toLocaleString()} د.ع</strong>${d===0?'<i class="eq">نفس السعر</i>':`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toLocaleString()}</i>`}</div>
+        <div class="sb5-p new">${th(pr.img||_itImg(o,{pid:pr.pid,size:pr.size,img:''}))}<b>${esc(pr.name||'')}</b><em>البديل${q>1?' ×'+q:''}</em><strong>${nw.toLocaleString()} د.ع</strong>${d===0?'<i class="eq">نفس السعر</i>':`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toLocaleString()}</i>`}</div>
       </div>
       ${pr.msg?`<div class="sb5-msg"><b>المحل:</b> ${esc(pr.msg)}</div>`:''}
       <button type="button" class="sb5-ok" onclick="propAnswer('${o.id}',${ix},true)">وافق على البديل</button>
