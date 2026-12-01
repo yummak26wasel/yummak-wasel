@@ -57,7 +57,7 @@
 .sb5-msg{margin-top:10px;background:#F7F5FB;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;color:#4A4360}
 .sb5-ok{display:block;width:100%;margin-top:12px;height:48px;border:0;border-radius:14px;background:#5B1FC8;color:#fff;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(91,31,200,.25)}
 .sb5-b2{display:flex;gap:8px;margin-top:8px}.sb5-b2 button{flex:1;height:42px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#4A4360;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}
-.sb5-b2 button:first-child{color:#B42318;border-color:#F6CFCB}
+.sb5-b2 button.cx{color:#B42318;border-color:#F6CFCB;background:#FFF8F7}
 .sb5-ft{text-align:center;margin-top:9px;font-size:11.5px;font-weight:700;color:#8B84A0}
 /* لوحة المحل */
 .sb5-st{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;font-weight:800;line-height:1.5}.sb5-st svg{width:14px;height:14px;flex:none}
@@ -17441,7 +17441,7 @@ function changesHTML(o){
     return `<div class="sb5-cr">${th(im)}<span class="sb5-ct"><b>${esc(i.name||'')}</b><em class="sb">بدل «${esc(i.sub_from.name||'')}»${i.sub_by==='customer'?' · اختيارك':''}</em></span><u class="${d>0?'up':d<0?'dn':''}">${d===0?'نفس السعر':(d>0?'+':'−')+Math.abs(d).toLocaleString()}</u></div>` }).join('');
   const was=Number(o.total||0)-net;
   return `<div class="sb5-card"><div class="sb5-hd"><span class="sb5-hi">${_PCI.note}</span><span><b>تعديلات على طلبك</b><small>${its.length===1?'مادة وحدة تغيّرت بالمحل':its.length+' مواد تغيّرت بالمحل'}</small></span></div>${rows}
-    <div class="sb5-tot"><span>المبلغ الجديد</span><span>${net!==0?`<s>${was.toLocaleString()}</s>`:''}<b>${Number(o.total||0).toLocaleString()} د.ع</b></span></div>${_oosInfo(o)?`<button type="button" class="sb5-cx" onclick="custCancelOos('${o.id}',this)">ما تريد الطلب بعد؟ ألغيه كله ببلاش</button>`:''}</div>`;
+    <div class="sb5-tot"><span>المبلغ الجديد</span><span>${net!==0?`<s>${was.toLocaleString()}</s>`:''}<b>${Number(o.total||0).toLocaleString()} د.ع</b></span></div>${_oosInfo(o)&&!(o.items||[]).some(x=>x&&x.prop&&x.prop.status==='pending')?`<button type="button" class="sb5-cx" onclick="custCancelOos('${o.id}',this)">ما تريد الطلب بعد؟ ألغيه كله ببلاش</button>`:''}</div>`;
 }
 /* الزبون: كارت الموافقة */
 const _PCI2={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3.5v-15a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'};
@@ -17462,7 +17462,7 @@ function propCardsHTML(o){
       </div>
       ${pr.msg?`<div class="sb5-msg"><b>المحل:</b> ${esc(pr.msg)}</div>`:''}
       <button type="button" class="sb5-ok" onclick="propAnswer('${o.id}',${ix},true)">وافق على البديل</button>
-      <div class="sb5-b2"><button type="button" onclick="propAnswer('${o.id}',${ix},false)">لا، شيلها</button>${_pickCan(o)&&!i.kg?`<button type="button" onclick="subPickOpen('${o.id}',${ix})">أختار غيره</button>`:''}</div>
+      <div class="sb5-b2"><button type="button" onclick="propAnswer('${o.id}',${ix},false)">لا، شيلها</button>${_pickCan(o)&&!i.kg?`<button type="button" onclick="subPickOpen('${o.id}',${ix})">أختار غيره</button>`:''}${_oosInfo(o)?`<button type="button" class="cx" onclick="custCancelOos('${o.id}',this)">ألغي الطلب</button>`:''}</div>
       <div class="sb5-ft">إذا ما جاوبت: ${pref==='similar'?'يتبدّل وحده':'تنشال من طلبك'}</div></div>` }).join('');
 }
 /* v623: عبد 30/11 — الزبون يختار بديل بنفسه من منيو المحل (للمادة اللي خلصت، أو بدل اقتراح المحل). السيرفر: cust_item_pick */
