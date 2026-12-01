@@ -10122,7 +10122,7 @@ async function _trkPush(loc){
 let _locWarned=false;
 function getPosSmart(ok, fail){
   if(!navigator.geolocation){ fail&&fail({code:2}); return }
-  navigator.geolocation.getCurrentPosition(ok, e=>{
+  navigator.geolocation.getCurrentPosition(p=>{ window.__locDenied=false; ok(p) }, e=>{
     if(e && e.code===1){ window.__locDenied=true; locDeniedWarn(); fail&&fail(e); return }
     navigator.geolocation.getCurrentPosition(p=>{ window.__locDenied=false; ok(p) }, e2=>{
       if(e2 && e2.code===1){ window.__locDenied=true; locDeniedWarn() }
@@ -10130,9 +10130,56 @@ function getPosSmart(ok, fail){
     }, {enableHighAccuracy:false, maximumAge:60000, timeout:15000});
   }, {enableHighAccuracy:true, maximumAge:8000, timeout:9000});
 }
-function locDeniedWarn(){
-  if(_locWarned) return; _locWarned=true;
-  try{ askConfirm('الموقع مسدود عن التطبيق، فالزبون ما يكدر يتابعك والمسار ما يطلع.<br><br><b>شلون تفتحه:</b><br>١. اضغط على علامة القفل 🔒 يم رابط الموقع فوك<br>٢. الأذونات ← الموقع ← <b>سماح</b><br>٣. تأكد إن GPS بالتلفون شغّال', {title:'فعّل الموقع', ok:'تمام', noCancel:true}) }catch(e){ toast('فعّل الموقع حتى الزبون يتابعك') }
+/* v663: سائق — «كلساع تطلعلي». كانت تطلع بكل فتحة للتطبيق، وخطواتها (القفل 🔒 يم الرابط) ما موجودة بالتطبيق المنزّل
+   فما يكدر يصلّحها. هسه: مرة كل 12 ساعة بالأكثر (إلا إذا ضغط بنفسه)، والخطوات حسب تلفونه، وإذا رجع الموقع نبلّغه */
+const LOC_WARN_GAP=12*3600e3;
+let _geoSt=null;
+function _geoPerm(){
+  if(_geoSt) return Promise.resolve(_geoSt.state);
+  try{
+    if(!(navigator.permissions && navigator.permissions.query)) return Promise.resolve('');
+    return navigator.permissions.query({name:'geolocation'}).then(s=>{
+      _geoSt=s;
+      try{ s.onchange=()=>{ if(s.state==='granted' && window.__locDenied){ window.__locDenied=false; toast('📍 تمام — الموقع اشتغل ✓') } } }catch(e){}
+      return s.state;
+    }).catch(()=>'');
+  }catch(e){ return Promise.resolve('') }
+}
+function _locFixSteps(st){
+  const ua=navigator.userAgent||'';
+  let sa=false; try{ sa=matchMedia('(display-mode: standalone)').matches || navigator.standalone===true }catch(e){}
+  const br=/SamsungBrowser/i.test(ua) ? 'المتصفح اللي نزّلت منه التطبيق' : 'كروم (Chrome)';
+  if(/iphone|ipad|ipod/i.test(ua)) return ['إعدادات الآيفون ← الخصوصية والأمان ← خدمات الموقع','شغّلها، وبعدين Safari ← «أثناء الاستخدام»'];
+  if(window.ReactNativeWebView || /; wv\)/.test(ua)) return ['إعدادات التلفون ← التطبيقات ← واصل ليمَك','الأذونات ← الموقع ← <b>سماح</b>'];
+  if(st==='granted') return ['إعدادات التلفون ← التطبيقات ← '+br,'الأذونات ← الموقع ← <b>السماح أثناء الاستخدام</b>','وتأكد إن الموقع (GPS) شغّال من الشريط الفوگاني'];
+  if(sa) return ['اطلع من التطبيق وافتح '+br,'⋮ فوك ← الإعدادات ← إعدادات المواقع ← الموقع الجغرافي','اضغط على <bdi dir="ltr">leemak.app</bdi> ← <b>سماح</b>','ارجع للتطبيق'];
+  return ['اضغط على القفل 🔒 يم عنوان الموقع فوك','الأذونات ← الموقع ← <b>سماح</b>'];
+}
+function locDeniedWarn(force){
+  if(_locWarned && !force) return; _locWarned=true;
+  _geoPerm().then(st=>{
+    if(!force){
+      let last=0; try{ last=+localStorage.getItem('locWarnAt')||0 }catch(e){}
+      if(Date.now()-last<LOC_WARN_GAP) return;           /* طلعتله قبل شوية — ما نزعجه */
+      try{ localStorage.setItem('locWarnAt',String(Date.now())) }catch(e){}
+    }
+    let sa=false; try{ sa=matchMedia('(display-mode: standalone)').matches }catch(e){}
+    try{ window.__errPush&&window.__errPush('LOCDENY st='+(st||'?')+' sa='+(sa?1:0)+(force?' tap':''),'','loc') }catch(e){}
+    const ol=s=>'<ol style="margin:8px 0 0;padding-inline-start:20px;line-height:1.9;text-align:right">'+s.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+    const ic='<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg>';
+    if(st==='prompt'){
+      /* المتصفح بعده ما قرّر — السؤال انسد بدون جواب. نعيد السؤال وهو يختار «سماح» */
+      askConfirm('حتى الزبون يشوفك على الخريطة، التطبيق يحتاج إذن الموقع.<br>اضغط «فعّله هسه» وبعدين اختار <b>«سماح»</b>.',
+        {title:'فعّل الموقع', ok:'فعّله هسه', no:'بعدين', icon:ic}).then(ok=>{
+        if(!ok || !navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(()=>{ window.__locDenied=false; toast('📍 تمام — الموقع اشتغل ✓') },
+          e=>{ if(e && e.code!==1){ window.__locDenied=false } }, {enableHighAccuracy:false, maximumAge:60000, timeout:15000});
+      });
+      return;
+    }
+    askConfirm('الموقع مسدود عن التطبيق، فالزبون ما يشوفك على الخريطة.<br><b>شلون تفتحه:</b>'+ol(_locFixSteps(st)),
+      {title:'الموقع مسدود', ok:'تمام', noCancel:true, icon:ic});
+  }).catch(()=>{});
 }
 /* v348: آخر موقع للسائق (للإدارة بس) — كل 30 ثانية أو إذا تحرك 40 متر */
 const LIVE_EVERY=30000; let _pingLast=0, _pingPrev=null;
@@ -19540,7 +19587,7 @@ function _tpTick(){
     const et=document.getElementById('tripEta');
     if(et){ et.textContent = window.__locDenied ? '📍 الموقع مسدود — اضغط هنا' : (c&&c.lat ? '🏠 هذا موقع الزبون — اضغط حتى نحدد موقعك' : '📍 ما لكينا موقعك — اضغط حتى نحاول');
       et.style.cursor='pointer';
-      et.onclick=()=>{ if(window.__locDenied){ _locWarned=false; locDeniedWarn() } else { et.textContent='… ندوّر على موقعك'; getPosSmart(p=>use({lat:p.coords.latitude,lng:p.coords.longitude}),fallback) } } }
+      et.onclick=()=>{ if(window.__locDenied){ locDeniedWarn(true) } else { et.textContent='… ندوّر على موقعك'; getPosSmart(p=>use({lat:p.coords.latitude,lng:p.coords.longitude}),fallback) } } }
   };
 
   _tpEtaAt=0;
@@ -31818,7 +31865,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v662', seen={}, n=0, q=[], t=null;
+  var VER='v663', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32071,7 +32118,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v662', t0=Date.now();
+  var VER='v663', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
