@@ -43,10 +43,11 @@ async function driverWave(ids, env) {
     const users = info.users.map(String).filter(x => UUID_RE.test(x)).slice(0, 50);
     const idx = await pushIndex(env);
     for (const u of users) {
-      for (const [kn, kp] of (idx.get(u) || [])) { const k = { name: kn, metadata: { p: kp } };
+      for (const e of (idx.get(u) || [])) { const [kn, kp] = e; const k = { name: kn, metadata: { p: kp } };
+        const tag = await acctTag(env, idx, e, u, typ, '');
         const t = await env.PUSH.get(k.name);
         if (!t) continue;
-        const m = { to: t, title: '🛵 طلب ينتظر سايق', body, priority: 'high', sound: 'default', interruptionLevel: 'time-sensitive',
+        const m = { to: t, title: (tag || '') + '🛵 طلب ينتظر سايق', body, priority: 'high', sound: 'default', interruptionLevel: 'time-sensitive',
                     data: { url: '/?dof=' + encodeURIComponent(id), tag: 'ready', type: typ, order_id: id, shop: String(info.shop || ''), addr: String(info.addr || '') } };
         msgs.push(m);
       }
@@ -71,7 +72,7 @@ let _pIdx = null, _pIdxAt = 0;
 const PIDX_TTL = 180;   /* ثواني — 29/11: الطلبات (رنة المحل كل 15 ثانية) وموجات السواق هم صارت تستعمل نفس القائمة */
 async function pushIndex(env) {
   if (_pIdx && Date.now() - _pIdxAt < PIDX_TTL * 1000) return _pIdx;
-  const ck = new Request('https://leemak.app/_cache/push-index');
+  const ck = new Request('https://leemak.app/_cache/push-index2');   /* 1/12: + الدور والمحل لكل جهاز */
   try {
     const hit = await caches.default.match(ck);
     if (hit) { const o = await hit.json(); const m = new Map(Object.entries(o)); _pIdx = m; _pIdxAt = Date.now(); return m; }
@@ -79,13 +80,48 @@ async function pushIndex(env) {
   const m = new Map(); let cursor;
   do {
     const r = await env.PUSH.list({ prefix: 'u:', cursor });
-    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); m.get(u).push([k.name, (k.metadata && k.metadata.p) || '']); }
+    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); const md = k.metadata || {}; m.get(u).push([k.name, md.p || '', md.r || '', md.s || '']); }
     cursor = r.list_complete ? undefined : r.cursor;
   } while (cursor);
   _pIdx = m; _pIdxAt = Date.now();
   try { await caches.default.put(ck, new Response(JSON.stringify(Object.fromEntries(m)), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + PIDX_TTL } })); } catch (e) {}
   return m;
 }
+/* ═══ 1/12 (عبد): تلفون بيه أكثر من حساب (محل + شخصي) — الإشعارات جانت توصل كلها سوا وتدوّخ.
+   هسه: إشعار الحساب اللي مو مفتوح هسه ينكتب بأوله لأي حساب («🏪 بريك كافيه · …» / «👤 حسابك الشخصي · …»)،
+   والعروض والإعلانات ما توصله (توصل بس للحساب المفتوح). طلبات المحل تبقى ترن حتى لو فاتح حسابه الشخصي.
+   الحساب المفتوح = t:<hash> (يتحدّث كل ما التطبيق يسجّل الإشعارات). تلفون بحساب واحد: ماكو أي تغيير. */
+const PROMO_T = new Set(['promo', 'announce']);
+let _hU = null, _hUof = null;
+function devUsers(idx) {
+  if (_hUof === idx && _hU) return _hU;
+  const m = new Map();
+  for (const [u, L] of idx) for (const e of L) { const h = String(e[0]).split(':')[2]; if (!h) continue; if (!m.has(h)) m.set(h, new Set()); m.get(h).add(u); }
+  _hU = m; _hUof = idx; return m;
+}
+const _shopNm = new Map();
+async function shopName(id) {
+  if (!id || !UUID_RE.test(String(id))) return '';
+  if (_shopNm.has(id)) return _shopNm.get(id);
+  let n = '';
+  try { const r = await fetch(SB_URL + '/rest/v1/shops?id=eq.' + id + '&select=name', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB } });
+        if (r.ok) { const j = await r.json(); n = String((j && j[0] && j[0].name) || '').slice(0, 30); } } catch (e) {}
+  _shopNm.set(id, n); return n;
+}
+/* يرجّع: null = لا تدزه (عرض لحساب مو مفتوح) · '' = عادي · أو بادئة للعنوان */
+async function acctTag(env, idx, e, u, typ, shop) {
+  const h = String(e[0]).split(':')[2]; const us = h && devUsers(idx).get(h);
+  if (!us || us.size < 2) return '';
+  let cur = null; try { cur = await env.PUSH.get('t:' + h); } catch (x) {}
+  if (!cur || cur === String(u)) return '';
+  if (PROMO_T.has(String(typ || ''))) return null;
+  const sid = shop || (e[2] === 'store' ? e[3] : '');
+  if (sid) { const n = await shopName(sid); return '🏪 ' + (n || 'حساب المحل') + ' · '; }
+  if (e[2] === 'driver') return '🛵 حساب السائق · ';
+  if (e[2] === 'admin') return '🛡️ حساب الإدارة · ';
+  return '👤 حسابك الشخصي · ';
+}
+
 async function notePush(ids, env) {
   const msgs = []; let checked = 0, sent = 0;
   for (const id of ids) {
@@ -101,10 +137,12 @@ async function notePush(ids, env) {
     if (!info || !UUID_RE.test(String(info.to || ''))) continue;
     checked++;
     const idx = await pushIndex(env);
-    for (const [kn] of (idx.get(String(info.to)) || [])) {
+    for (const e of (idx.get(String(info.to)) || [])) { const kn = e[0];
+      const tag = await acctTag(env, idx, e, info.to, info.type, '');
+      if (tag === null) continue;
       const t = await env.PUSH.get(kn);
       if (!t) continue;
-      msgs.push({ to: t, title: String(info.title || 'واصل ليمَك').slice(0, 80), body: String(info.body || '').slice(0, 180),
+      msgs.push({ to: t, title: (tag + String(info.title || 'واصل ليمَك')).slice(0, 80), body: String(info.body || '').slice(0, 180),
                   priority: 'high', sound: 'default', data: { url: '/', tag: 'note', type: String(info.type || 'note'), nid: id } });
     }
   }
@@ -144,11 +182,12 @@ async function nudge(req, env) {
     const users = info.users.map(String).filter(x => UUID_RE.test(x)).slice(0, 10);
     const idx = await pushIndex(env);
     for (const u of users) {
-      for (const [kn, kp] of (idx.get(u) || [])) { const k = { name: kn, metadata: { p: kp } };
+      for (const e of (idx.get(u) || [])) { const [kn, kp] = e; const k = { name: kn, metadata: { p: kp } };
         const t = await env.PUSH.get(k.name);
         if (!t) continue;
-        const g = byTok.get(t) || { orders: [], total: 0, shop: String(info.shop_id || ''), p: (k.metadata || {}).p };
-        g.orders.push(id); g.total += Number(info.total || 0);
+        const g = byTok.get(t) || { orders: [], total: 0, shop: String(info.shop_id || ''), p: (k.metadata || {}).p, tags: [] };
+        if (!g.orders.includes(id)) { g.orders.push(id); g.total += Number(info.total || 0); }
+        g.tags.push(await acctTag(env, idx, e, u, 'new_order', String(info.shop_id || '')));
         byTok.set(t, g);
       }
     }
@@ -156,9 +195,10 @@ async function nudge(req, env) {
   const msgs = [];
   for (const [t, g] of byTok) {
     const n = g.orders.length, first = g.orders[0];
+    const tg = (g.tags || []).includes('') ? '' : ((g.tags || []).find(x => x) || '');   /* إذا واحد من حسابات التلفون هو المفتوح: بدون بادئة */
     const m = {
       to: t,
-      title: n > 1 ? '⏰ عندك ' + n + ' طلبات تنتظر قبولك' : '⏰ طلب ينتظر قبولك',
+      title: tg + (n > 1 ? '⏰ عندك ' + n + ' طلبات تنتظر قبولك' : '⏰ طلب ينتظر قبولك'),
       body: n > 1 ? 'الزبائن ينتظرون — اقبلها هسه' : 'طلب بقيمة ' + g.total.toLocaleString('en-US') + ' د.ع — الزبون ينتظر، اقبله هسه',
       priority: 'high', channelId: 'orders', sound: 'new_order.wav', interruptionLevel: 'time-sensitive',
       data: { url: '/?nof=' + encodeURIComponent(first), tag: 'new_order', type: 'new_order', order_id: first,
