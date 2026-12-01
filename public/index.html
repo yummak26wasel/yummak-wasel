@@ -802,9 +802,18 @@ html[data-theme=dark] .fld .of-mi{border-color:#2c2542}
 .sch{background:#fff;border:1.5px solid #EEE9F6;border-radius:18px;padding:12px;margin-bottom:6px}
 .sch,.sch *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sch-tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sch-tg button{border:1.5px solid #E6E1F0;background:#fff;border-radius:14px;padding:11px 4px;font:inherit;font-size:13.5px;font-weight:800;color:#4A4360;cursor:pointer}
-.sch-tg button.on{border-color:#5B1FC8;background:#F5F0FF;color:#5B1FC8}
-.sch-need{background:#FFF1E6;color:#C2410C;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800}
+.sch-tg.n3{grid-template-columns:1fr 1fr 1fr;gap:6px}.sch-tg.n1{grid-template-columns:1fr}
+.sch-tg button{border:1.5px solid #E6E1F0;background:#fff;border-radius:14px;padding:10px 4px 9px;font:inherit;color:#4A4360;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.3;text-align:center}
+.sch-tg button .bi{width:21px;height:21px}
+.sch-tg button b{font-size:13.5px;font-weight:800}
+.sch-tg button small{font-size:11px;font-weight:700;color:#8B84A0}
+.sch-tg button.on{border-color:#5B1FC8;background:#F5F0FF;color:#5B1FC8}.sch-tg button.on small{color:#7B4FD6}
+.sch-need{background:#FFF1E6;color:#C2410C;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;margin-bottom:10px}
+.sch-cl{background:#FDECEC;color:#B42318;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:800;margin-bottom:10px;line-height:1.6}
+.sch-rule{margin-top:10px;font-size:11.5px;color:#8B84A0;font-weight:700;line-height:1.7}
+.sch-st{display:table;margin:8px auto 0;background:#FFF5E6;color:#B45309;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:800}
+.sch-st.ok{background:#EAF8EF;color:#0E7A53}
+.cb-sch{margin-top:8px;background:#fff;color:#5B1FC8;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:800;line-height:1.6}
 .sch-days{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
 .sch-days::-webkit-scrollbar{display:none}
 .sch-days button{flex:none;width:62px;border:1.5px solid #E6E1F0;background:#fff;border-radius:14px;padding:8px 0;font:inherit;cursor:pointer}
@@ -7500,7 +7509,9 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
     <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg> بيانات المتجر</h3> <div class="set-row"><span>اسم المتجر</span><span class="v" id="ss_name">—</span></div> <div class="set-row"><span>النوع</span><span class="v" id="ss_type">—</span></div> <div class="set-row"><span>تقييم الزبائن</span><span class="v" id="ss_rate">—</span></div> <div class="set-row"><span>الهاتف</span><span class="v" id="ss_phone">—</span></div> <div class="set-row" onclick="openMap('shop')" style="cursor:pointer"><span>الموقع</span><span class="v" id="ss_loc">تحديد ›</span></div> <div class="set-row"><span>المتجر مفتوح</span><div class="tg" id="openTg" onclick="toggleOpen()"></div></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> الإشعارات</h3> <div class="tgnote">فعّل الإشعارات حتى توصلك الطلبات الجديدة والهاتف مسكّر.</div> <div class="set-row"><span>إشعار الجهاز</span><span class="v" id="sPermTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></svg> أوقات الدوام</h3> <div id="sh_status"></div> <div class="timerow"> <div class="tf"><label>يفتح الساعة</label><input type="time" id="hOpen" value="09:00"></div> <div class="tf"><label>يسكّر الساعة</label><input type="time" id="hClose" value="23:00"></div> </div> <div style="font-size:12px;color:var(--mut);font-weight:600;margin:10px 2px 9px">
           أيام الدوام — اضغط اليوم حتى تشغّله أو تطفيه</div> <div class="daysrow" id="daysRow"></div> <button class="big-btn" onclick="saveHours()">حفظ أوقات الدوام</button> <div class="tgnote" style="margin-top:11px">
           خارج هذي الأوقات محلك يظهر <b>مسكّر</b> تلقائياً وما يگدر أحد يطلب منه.
-          ومفتاح «المتجر مفتوح» فوق يسكّره فوراً بأي وقت.</div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg> موقع المحل على الخريطة</h3> <div id="sh_locstate"></div> <div class="mapbox" id="sh_map" onclick="openMap('shop')" style="margin-bottom:10px"><div class="pinc"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div></div> <button class="big-btn" onclick="openMap('shop')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقع محلك</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="M3.5 17 9 12l3.5 3 3-2.5 5 4.5"/></svg> صورة المحل</h3> <div class="photobox" id="shBox2" onclick="document.getElementById('shPhoto2').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div><div class="tx">اضغط لاختيار صورة</div> <div class="sub">تظهر للزبائن بقائمة المحلات</div> </div> <input type="file" id="shPhoto2" accept="image/*" style="display:none" onchange="pickShopPhoto(this,'shBox2')"> <button class="big-btn" onclick="saveShopImg()">حفظ الصورة</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg> صورة الغلاف</h3> <div class="photobox" id="cvBox" onclick="document.getElementById('cvPhoto').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg></div><div class="tx">اضغط لاختيار غلاف</div> <div class="sub">تظهر بأعلى صفحة محلك — تختلف عن الشعار</div> </div> <input type="file" id="cvPhoto" accept="image/*" style="display:none" onchange="pickCoverPhoto(this)"> <button class="big-btn" onclick="saveShopCover()">حفظ الغلاف</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15.5h16M4.5 12h15"/><path d="M3.5 15.5c0 2 1.6 3.5 3.5 3.5h10c1.9 0 3.5-1.5 3.5-3.5"/><path d="M3.5 12C3.5 8.4 7.3 5.5 12 5.5s8.5 2.9 8.5 6.5"/></svg> اطلب لنفسك</h3> <div class="tgnote">تگدر تطلب أكل من أي محل بنفس حسابك — ما تحتاج حساب ثاني.</div> <button class="big-btn" onclick="openShopping()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> افتح المحلات واطلب</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg> مراسلة الإدارة</h3> <div id="myChat"></div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تنبيه داخل التطبيق</h3> <div class="set-row"><span>صوت عند وصول طلب</span><div class="tg on" id="sndTg" onclick="this.classList.toggle('on')"></div></div> <div class="set-row"><span>إشعار المتصفح</span><span class="v" id="permTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="del-acc"><button type="button" onclick="delMyShopAccount()">حذف الحساب نهائياً</button></div> </div> </div> <button type="button" class="ext-fab" id="extFab" onclick="openCallDrv()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg><span>استدعاء دلفيري</span></button><div class="nav" id="sNav"> <button class="on" onclick="stab('dash',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>الرئيسية</button> <button onclick="stab('finance',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="12" rx="2.2"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>المالية</button> <button onclick="stab('menu',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.1"/><circle cx="3.6" cy="12" r="1.1"/><circle cx="3.6" cy="18" r="1.1"/></svg></span>قائمتي</button> <button onclick="stab('cats',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>التصنيفات</button> <button onclick="stab('staff',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c0-3 2.6-4.8 5.8-4.8s5.8 1.8 5.8 4.8"/><path d="M16.5 11.2a2.6 2.6 0 1 0 0-5.2M17.5 19.5c0-2.2-.8-3.6-2-4.4"/></svg></span>الموظفين</button> <button onclick="stab('set',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>متجري</button> </div>
+          ومفتاح «المتجر مفتوح» فوق يسكّره فوراً بأي وقت.</div> </div> <div class="panel" id="schPanel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg> الحجز المسبق</h3> <div class="set-row"><span>أستقبل حجوزات</span><div class="tg" id="schedTg" onclick="toggleSched()"></div></div> <div class="tgnote" style="margin-top:6px">
+          شغّله إذا تقبل طلبات لوكت ثاني (مثل الأكل البيتي). الزبون يحجز <b>«أول ما يفتح المحل»</b> أو <b>«بوكت يختاره»</b> لحد أسبوع.<br>
+          كل حجز لازم <b>تأكّده</b> — إذا ما أكّدته نذكّرك مرة وحدة بعد ساعة، وإذا بعدك ما أكّدته ينلغي ويتبلّغ الزبون. وقبل الموعد بـ 40 دقيقة نگلك «ابدأ جهّز».</div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg> موقع المحل على الخريطة</h3> <div id="sh_locstate"></div> <div class="mapbox" id="sh_map" onclick="openMap('shop')" style="margin-bottom:10px"><div class="pinc"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div></div> <button class="big-btn" onclick="openMap('shop')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقع محلك</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="M3.5 17 9 12l3.5 3 3-2.5 5 4.5"/></svg> صورة المحل</h3> <div class="photobox" id="shBox2" onclick="document.getElementById('shPhoto2').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div><div class="tx">اضغط لاختيار صورة</div> <div class="sub">تظهر للزبائن بقائمة المحلات</div> </div> <input type="file" id="shPhoto2" accept="image/*" style="display:none" onchange="pickShopPhoto(this,'shBox2')"> <button class="big-btn" onclick="saveShopImg()">حفظ الصورة</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg> صورة الغلاف</h3> <div class="photobox" id="cvBox" onclick="document.getElementById('cvPhoto').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg></div><div class="tx">اضغط لاختيار غلاف</div> <div class="sub">تظهر بأعلى صفحة محلك — تختلف عن الشعار</div> </div> <input type="file" id="cvPhoto" accept="image/*" style="display:none" onchange="pickCoverPhoto(this)"> <button class="big-btn" onclick="saveShopCover()">حفظ الغلاف</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15.5h16M4.5 12h15"/><path d="M3.5 15.5c0 2 1.6 3.5 3.5 3.5h10c1.9 0 3.5-1.5 3.5-3.5"/><path d="M3.5 12C3.5 8.4 7.3 5.5 12 5.5s8.5 2.9 8.5 6.5"/></svg> اطلب لنفسك</h3> <div class="tgnote">تگدر تطلب أكل من أي محل بنفس حسابك — ما تحتاج حساب ثاني.</div> <button class="big-btn" onclick="openShopping()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> افتح المحلات واطلب</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg> مراسلة الإدارة</h3> <div id="myChat"></div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تنبيه داخل التطبيق</h3> <div class="set-row"><span>صوت عند وصول طلب</span><div class="tg on" id="sndTg" onclick="this.classList.toggle('on')"></div></div> <div class="set-row"><span>إشعار المتصفح</span><span class="v" id="permTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="del-acc"><button type="button" onclick="delMyShopAccount()">حذف الحساب نهائياً</button></div> </div> </div> <button type="button" class="ext-fab" id="extFab" onclick="openCallDrv()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg><span>استدعاء دلفيري</span></button><div class="nav" id="sNav"> <button class="on" onclick="stab('dash',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>الرئيسية</button> <button onclick="stab('finance',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="12" rx="2.2"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>المالية</button> <button onclick="stab('menu',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.1"/><circle cx="3.6" cy="12" r="1.1"/><circle cx="3.6" cy="18" r="1.1"/></svg></span>قائمتي</button> <button onclick="stab('cats',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>التصنيفات</button> <button onclick="stab('staff',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c0-3 2.6-4.8 5.8-4.8s5.8 1.8 5.8 4.8"/><path d="M16.5 11.2a2.6 2.6 0 1 0 0-5.2M17.5 19.5c0-2.2-.8-3.6-2-4.4"/></svg></span>الموظفين</button> <button onclick="stab('set',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>متجري</button> </div>
 </div> <!-- ═══ DRIVER ═══ -->
 <div id="npAsk"><div class="bx">
   <div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
@@ -11971,13 +11982,13 @@ function nofRender(){
   el.innerHTML=`<div class="nof-bg"><i class="s1"></i><i class="s2"></i><b class="pin"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg></b><em class="route"></em></div>
   <div class="nof-in">
     <div class="nof-bell"><span class="w l">((</span><div class="r2"><div class="r1"><i><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></i></div></div><span class="w r">))</span></div>
-    <h2>طلب جديد!</h2>
+    <h2>${o.scheduled_for?'حجز جديد!':'طلب جديد!'}</h2>
     ${cdBanner(o)}
     ${nofQ.length>1?`<div class="nof-more">+${nofQ.length-1} ${nofQ.length-1===1?'طلب ثاني ينتظر':'طلبات تنتظر'}</div>`:''}
     <div class="nof-card">
       <div class="nc-h">
         <div class="av"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2 0-3.5 2.5-3.5 6s1.5 4 3.5 4"/></svg></div>
-        <div class="nm"><b>${esc(o.customer||'زبون')}${(o.first_order||o.firstOrder)?' <em class="nof-new">زبون جديد</em>':''}</b><span>${esc(o.shopName||'مطعم')}</span>${o.scheduled_for?`<span class="sch-lead" style="margin-top:4px">📅 حجز · ${fmtSched(o.scheduled_for)}</span>`:''}</div>
+        <div class="nm"><b>${esc(o.customer||'زبون')}${(o.first_order||o.firstOrder)?' <em class="nof-new">زبون جديد</em>':''}</b><span>${esc(o.shopName||'مطعم')}</span>${o.scheduled_for?`<span class="sch-lead" style="margin-top:4px">📅 حجز — مو للهسه</span>`:''}</div>
         <div class="chip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg> المنتجات${its.length?' ('+its.length+')':''}</div>
       </div>
       <div class="nc-its">${shown.map(i=>`<div class="it">
@@ -11987,13 +11998,13 @@ function nofRender(){
         ${more>0?`<div class="it more">+${more} صنف ثاني</div>`:''}</div>
       ${o.note?`<div class="nc-note"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h6M8 17h4"/></svg><span>${esc(o.note)}</span></div>`:''}
       <div class="nc-meta">
-        <div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.6h17M8.5 3.5V6M15.5 3.5V6M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg> التاريخ</span><b>${ymd}</b></div>
-        <div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> الوقت</span><b>${hm}</b></div>
+        <div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.6h17M8.5 3.5V6M15.5 3.5V6M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg> ${o.scheduled_for?'يوصل يوم':'التاريخ'}</span><b>${o.scheduled_for?schedDayLbl(o.scheduled_for):ymd}</b></div>
+        <div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${o.scheduled_for?'الساعة':'الوقت'}</span><b>${o.scheduled_for?'<bdi dir="rtl">'+hmAr(new Date(o.scheduled_for))+'</bdi>':hm}</b></div>
         <div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg> رقم الطلب</span><b>${esc(no)}</b></div>
       </div>
       <div class="nc-tot"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 10v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4"/></svg> المجموع</span><b>${Number(o.total||0).toLocaleString()} <small>د.ع</small></b></div>
     </div>
-    <button class="nof-ok" onclick="nofAct('accepted')"><span>قبول الطلب</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
+    <button class="nof-ok" onclick="nofAct('accepted')"><span>${o.scheduled_for?'أكّد الحجز':'قبول الطلب'}</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
     <div class="nof-row">
       <button class="dt" onclick="nofAct('view')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> عرض التفاصيل</button>
       <button class="no" onclick="nofAct('rejected')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg> رفض</button>
@@ -13127,7 +13138,7 @@ function openShop(id){
       </div>
       ${consultBtnHTML(curShop)}
     </div>
-    ${open?'':`<div class="closedbanner"><span class="wdot" style="background:#DC2626"></span> هذا المحل مسكّر الآن<br>${nextOpenTxt(curShop)}</div>`}`;
+    ${open?'':`<div class="closedbanner"><span class="wdot" style="background:#DC2626"></span> هذا المحل مسكّر الآن<br>${nextOpenTxt(curShop)}${schedCan(curShop)?'<div class="cb-sch">📅 تگدر تحجز هسه، ويوصلك أول ما يفتح أو بالوكت اللي تختاره</div>':''}</div>`}`;
 
   renderShopOffers();
   menuSec='__all'; menuSub=''; mkOff=false; mkTop=false;
@@ -13318,7 +13329,7 @@ function _mkVars1(list){
 }
 function _vLine(p){ return cart.find(c=>c.pid===p._vp.id && c.shopId===curShop.id && (c.size||'')===p._vn && !(Array.isArray(c.opts)&&c.opts.length)) }
 function vCtl(p){
-  if(curShop && !isOpenNow(curShop)) return '';
+  if(curShop && !canOrder(curShop)) return '';
   if(pNA(p)) return `<span class="ost-b dis">نفذ</span>`;
   const c=_vLine(p);
   return c
@@ -13667,7 +13678,7 @@ function renderShopSearch(){
         <button type="button" class="mkic mkbk" onclick="tab('cart',document.querySelectorAll('#cNav button')[1])" aria-label="السلة"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 3.3a1 1 0 0 1 .3 1.4L7.6 8h8.8l-2.1-3.3a1 1 0 1 1 1.7-1.1L18.8 8H21a1 1 0 0 1 1 1.2l-1.6 9.6A2.6 2.6 0 0 1 17.8 21H6.2a2.6 2.6 0 0 1-2.6-2.2L2 9.2A1 1 0 0 1 3 8h2.2l2.8-4.4a1 1 0 0 1 1.4-.3zM12 12.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><i id="mkCnt"></i></button>
       </div>
       <label class="shsrch mks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" enterkeyhint="search" placeholder="ابحث في ${esc(curShop.name||'المحل')}…" value="${esc(shopQ)}" oninput="shopQ=this.value;renderMenu()"><button type="button" class="shsx" aria-label="مسح" onclick="event.preventDefault();shopQ='';const i=this.parentNode.querySelector('input');i.value='';renderMenu()">×</button></label>
-      ${op?'':`<div class="mkcl"><span class="wdot"></span>مسكّر الآن — ${esc(String(nextOpenTxt(curShop)||'').replace(/<[^>]*>/g,' '))}</div>`}`;
+      ${op?'':`<div class="mkcl"><span class="wdot"></span>مسكّر الآن — ${esc(String(nextOpenTxt(curShop)||'').replace(/<[^>]*>/g,' '))}${schedCan(curShop)?' · 📅 تگدر تحجز':''}</div>`}`;
     requestAnimationFrame(()=>{ try{ document.documentElement.style.setProperty('--mkhd',(box.offsetHeight||96)+'px') }catch(e){} });
     try{ mkHeadSync() }catch(e){}
     return;
@@ -13764,7 +13775,7 @@ function prodPH(){
    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 }
 function prodCtl(p){
-  if(curShop && !isOpenNow(curShop)) return '';   /* v502: المحل مسكّر — ماكو زر إضافة (مثل التطبيقات العالمية) */
+  if(curShop && !canOrder(curShop)) return '';   /* v502: المحل مسكّر — ماكو زر إضافة (مثل التطبيقات العالمية) · v651: إلا إذا يستقبل حجوزات */
   if(pNA(p)) return `<span class="ost-b dis">${_isMarket(curShop)?'نفذ':'غير متوفر'}</span>`;
   if(pHasChoice(p)){
     const n=cart.filter(x=>x.pid===p.id&&x.shopId===curShop.id).reduce((a,x)=>a+x.qty,0);
@@ -13963,7 +13974,7 @@ function szSheetPaint(){
         :`<div class="szo szo-z${i===_szSel?' on':''}" onclick="_szSel=${i};szSheetPaint()">${(x.img||p.img)&&z.some(y=>y.img)?`<img class="szo-im" src="${esc(tImg(x.img||p.img))}" alt="">`:''}<div class="szo-n"><b>${esc(x.n)}</b>${x.d?`<span>${esc(x.d)}</span>`:''}</div><em class="szo-pr">${N(x.p)} د.ع</em><i class="rd"></i></div>`).join('')}</div>`:''}
     ${ops.length?`<div class="szg"><div class="szgt">الإضافات <i class="opt">اختياري</i></div>
       ${ops.map((o,i)=>{const pr=parseInt(o.p)||0; return `<div class="szo${_szOpt.includes(i)?' on':''}" onclick="szTogOpt(${i})"><div><b>${esc(o.n)}</b><span>${pr?'<bdi dir="ltr">+'+N(pr)+'</bdi> د.ع':'مجاني'}</span></div><i class="ck"></i></div>`}).join('')}</div>`:''}
-    ${(curShop && !isOpenNow(curShop)) ? `<div class="szbar"><button class="szadd szcl" type="button" disabled>المحل مسكّر — ${esc(String(nextOpenTxt(curShop)||'').replace(/<[^>]*>/g,' '))}</button></div>` : `<div class="szbar">
+    ${(curShop && !canOrder(curShop)) ? `<div class="szbar"><button class="szadd szcl" type="button" disabled>المحل مسكّر — ${esc(String(nextOpenTxt(curShop)||'').replace(/<[^>]*>/g,' '))}</button></div>` : `<div class="szbar">
       <div class="szqty"><button class="pl" onclick="szQty(1)" aria-label="زيادة">+</button><span>${_szQ}</span><button onclick="szQty(-1)" aria-label="نقصان">−</button></div>
       <button class="szadd" onclick="szConfirm()"><span>إضافة</span><b>${pKgW(p)?'≈ ':''}${N(unit*_szQ)} د.ع</b></button>
     </div>`}
@@ -13988,7 +13999,7 @@ function openItem(pid){
 }
 function addCart(pid,szName,addQ,optNames,fromSheet){
   if(ownShopBlock(curShop)) return toast(OWN_SHOP_MSG);
-  if(!isOpenNow(curShop)) return toast('المحل مسكّر الآن —'+nextOpenTxt(curShop));
+  if(!canOrder(curShop)) return toast('المحل مسكّر الآن —'+nextOpenTxt(curShop));
   if(!requireLoc()) return;
   const p=(curShop.products||[]).find(x=>x.id===pid); if(!p)return;
   if(pNA(p)) return toast('هذا المنتج غير متوفر حالياً');
@@ -14981,9 +14992,9 @@ async function checkout(){
     toast(_locDef(me.loc)?'موقعك المحفوظ مو دقيق — حرّك الدبوس لين يصير فوق بيتك':'لازم تحدد موقعك على الخريطة حتى يوصلك الطلب');
     openMap('delivery'); return;
   }
-  if((cartLead()>0||schedOn) && !schedTs()) return toast('اختار يوم وساعة الحجز');
+  if(schedNeed() && !schedTs()) return toast(schedMode==='open'?'المحل ما يفتح قريب — اختار «بوكت أختاره»':'اختار يوم وساعة الحجز');
   const shNow=shops.find(x=>x.id===cart[0].shopId);
-  if(shNow && !isOpenNow(shNow) && !schedTs()) return toast('المحل سكّر —'+nextOpenTxt(shNow)+(typeof SCHED_ON!=='undefined'&&SCHED_ON?' — تكدر تحجز لوقت ثاني':''));
+  if(shNow && !isOpenNow(shNow) && !schedTs()) return toast('المحل سكّر —'+nextOpenTxt(shNow)+(schedCan(shNow)?' — تگدر تحجز من «وقت التوصيل»':''));
   if(!(await locGuard(document.getElementById('ck_btn')))){ if(window.__lgAddr){ window.__ordPick=checkout; ordPickMark() } return }   /* v448 */
   if(!ordMapGate(checkout)) return;   /* v641: بكل طلب — الزبون يأكد الدبوس بإيده */
   openReview();
@@ -15155,7 +15166,7 @@ async function submitOrder(){
     return;
   }
   const shNow=shops.find(x=>x.id===cart[0].shopId);
-  if((cartLead()>0||schedOn) && !schedTs()){ __revBusy=false; cancelReview(); renderCheckout(); return toast('اختار يوم وساعة الحجز') }
+  if(schedNeed() && !schedTs()){ __revBusy=false; cancelReview(); renderCheckout(); return toast('اختار يوم وساعة الحجز') }
   if(shNow && !isOpenNow(shNow) && !schedTs()){
     __revBusy=false;
     return toast('المحل سكّر —'+nextOpenTxt(shNow));
@@ -15186,8 +15197,10 @@ async function submitOrder(){
     serviceFee:svcFee(sub),deliveryFee:billCalc(sub).dlvPay,discount:billCalc(sub).disc,total:billCalc(sub).tot,
     status:'pending',createdAt:Date.now(),date:new Date().toLocaleString('ar-IQ'),
     scheduled_for: schedTs()?schedTs().toISOString():null};
-  /* v324: عمود scheduled_for ينضاف بس مع ملف الحجز — بدونه ما نرسله (كان يفشّل الطلب) */
-  if(!o.scheduled_for) delete o.scheduled_for;
+  /* v651: نوع الحجز — «open» السيرفر يحسب وكته من أوقات الدوام */
+  if(o.scheduled_for) o.sched_kind = schedMode==='open' ? 'open' : 'time';
+  else delete o.scheduled_for;
+  const _shOpenNow = !!(shNow && isOpenNow(shNow));
   if(__ordSending) return; __ordSending=true;
   try{
     let _ref=null;
@@ -15208,12 +15221,15 @@ async function submitOrder(){
     }catch(e){}
     try{ window.__sbKick && window.__sbKick('orders') }catch(e){}   /* يفتح خط التتبع المباشر فوراً */
     const sh=shops.find(s=>s.id===o.shopId);
-    if(o.scheduled_for){ schedOn=false; schedDay=-1; schedHour=-1 }
+    if(o.scheduled_for){ schedMode=''; schedDay=-1; schedHour=-1 }
+    /* v651: حجز والمحل مسكّر — ما نزعجه بالليل؛ السيرفر ينبهه أول ما يفتح وبوكت الدوام */
+    if(!(o.scheduled_for && !_shOpenNow)){
     pushTo(ownerUid,o.scheduled_for?('📅 حجز جديد · '+fmtSched(o.scheduled_for)):'🔔 طلب جديد',o.customer+' — '+o.total.toLocaleString()+' د.ع',{type:'new_order', order_id:(_ref&&_ref.id)||'', shop_id:o.shopId||'', total:String(o.total||0), customer:String(o.customer||'')});
     /* v371: إذا المحل ما قبل، نرجع ندزله إشعار كل 45 ثانية (لحد 8 مرات) — يرن عنده حتى لو تطبيقه مسدود */
     try{ if(_ref && _ref.id) custNudgeShop(_ref.id, ownerUid, o) }catch(e){}
     /* وموظفين المحل هم — حتى لو تطبيقهم مسكّر */
-    try{ if(o.shopId && _ref && _ref.id) __sendPush({shop_staff:o.shopId},'🔔 طلب جديد',o.customer+' — '+o.total.toLocaleString()+' د.ع',{type:'new_order', order_id:_ref.id, shop_id:o.shopId, total:String(o.total||0), customer:String(o.customer||'')}) }catch(e){}
+    try{ if(o.shopId && _ref && _ref.id) __sendPush({shop_staff:o.shopId},o.scheduled_for?'📅 حجز جديد':'🔔 طلب جديد',o.customer+' — '+o.total.toLocaleString()+' د.ع',{type:'new_order', order_id:_ref.id, shop_id:o.shopId, total:String(o.total||0), customer:String(o.customer||'')}) }catch(e){}
+    }
     cart=[];orderNote='';orderCode='';_pv={key:'',res:null};renderCart();
     try{ setTimeout(()=>whLoad(false),2500) }catch(e){}
     document.querySelectorAll('#cApp .page').forEach(x=>x.classList.remove('on'));
@@ -15368,7 +15384,7 @@ function renderTrack(){
   <div class="trk-no">#${ONO(o)}</div>
   ${_trMapOn(o)?`<div id="spMapSlot" class="sp-mslot"></div><div class="sp-mtx" id="spMapTx">${o.driver_loc&&o.driver_loc.lat?'':'🛵 ننتظر موقع السائق…'}</div>`:`<div class="trk-ill">${gone?CANC:(done?BOXI:PAN)}</div>`}
   ${!done?(o.scheduled_for && ['pending','accepted'].includes(o.status)
-      ? `<div class="trk-eta"><span>📅 حجز — يوصلك</span><b>${fmtSched(o.scheduled_for)}</b></div>${o.status==='pending'?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelSched('${o.id}',this)">إلغاء الحجز</button>`:''}`
+      ? `<div class="trk-eta"><span>📅 حجز — يوصلك</span><b>${fmtSched(o.scheduled_for)}</b></div><div class="sch-st ${o.status==='accepted'?'ok':''}">${o.status==='accepted'?'✓ المحل أكّد حجزك':('⏳ ننتظر المحل يأكّد حجزك'+(o.sched_kind==='open'?' — أول ما يفتح':''))}</div>${schedCanCancel(o)?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelSched('${o.id}',this)">إلغاء الحجز — خلال نص ساعة من ما حجزت</button>`:''}`
       : `<div class="trk-eta"><span>سيصلك الطلب في</span><b>${etaRange(o)}</b></div>`):''}
   ${(o.status==='pending'&&!o.scheduled_for)?`<button type="button" class="mk-cancel sp-tc" onclick="custCancelOrd('${o.id}',this)">إلغاء الطلب — ببلاش قبل ما يقبله المحل</button>`:''}
   ${!done?`<div class="trk-steps">
@@ -15521,7 +15537,7 @@ const TRKI=[
     const dt=(o.date||'').split('،');
     const done=(o.status==='delivered'||o.status==='rejected'||o.status==='cancelled');
     const _r=shopRating(sh);
-    const _stn={pending:'بانتظار المحل',accepted:'قيد التحضير',ready:'بانتظار السائق',assigned:'بالطريق إلك',ontheway:'بالطريق إلك',arrived:'بالطريق إلك',delivered:'تم التسليم',rejected:'ملغي',cancelled:'ملغي'}[o.status]||'—';
+    const _stn=(o.scheduled_for&&o.status==='pending')?'📅 حجز · ينتظر تأكيد المحل':(o.scheduled_for&&o.status==='accepted'&&Date.parse(o.scheduled_for)>Date.now()+40*60000)?'📅 حجز مأكّد':{pending:'بانتظار المحل',accepted:'قيد التحضير',ready:'بانتظار السائق',assigned:'بالطريق إلك',ontheway:'بالطريق إلك',arrived:'بالطريق إلك',delivered:'تم التسليم',rejected:'ملغي',cancelled:'ملغي'}[o.status]||'—';
     const _stc=o.status==='delivered'?'ok':((o.status==='rejected'||o.status==='cancelled')?'no':'go');
     return `<div class="ordc">
       <div class="ordhead" onclick="openTrack('${o.id}')" style="cursor:pointer">
@@ -15549,8 +15565,8 @@ const TRKI=[
         <div class="oitem"><span>أجرة التوصيل</span><b>${Number(o.deliveryFee||SET.deliveryFee).toLocaleString()}</b></div> <div class="oitem tot"><span>المجموع الكلي</span><b>${Number(o.total||0).toLocaleString()} د.ع</b></div> </div>
       ${(!done&&o.status!=='rejected'&&o.status!=='cancelled')?`
       <div class="eta">
-        <span>يوصلك الطلب</span>
-        <b>${etaRange(o)}</b>
+        <span>${o.scheduled_for&&['pending','accepted'].includes(o.status)?'📅 حجز — يوصلك':'يوصلك الطلب'}</span>
+        <b>${o.scheduled_for&&['pending','accepted'].includes(o.status)?fmtSched(o.scheduled_for):etaRange(o)}</b>
       </div>
       <div class="trk">
         ${steps.map((s,i)=>`
@@ -15596,7 +15612,7 @@ async function reorder(oid){
   const o=list.find(x=>x.id===oid); if(!o) return toast('ما لكينا الطلب');
   const sh=shops.find(x=>x.id===o.shopId);
   if(!sh) return toast('المحل مو متوفر حالياً');
-  if(typeof isOpenNow==='function' && !isOpenNow(sh)) return toast('المحل مسكّر الآن');
+  if(typeof isOpenNow==='function' && !canOrder(sh)) return toast('المحل مسكّر الآن');
   if(sh.menu_n>0 && !_lmHave(sh)){ toast('لحظة، نجيب منتجات المحل…'); if(!(await _lmLoad(sh))) return toast('ما گدرنا نجيب منتجات المحل — جرّب مرة ثانية') }   /* v531 */
   const avail=sh.products||[];
   const items=[]; let missing=0;
@@ -16029,6 +16045,15 @@ async function setProdReview(id,on,btn){
     await rpc('admin_set_prod_review',{p_shop:id, p_on:!!on});
     const sh=(allShops||[]).find(x=>x.id===id); if(sh) sh.prod_review=!!on;
     toast(on?'المواد الجديدة لهذا المحل تحتاج موافقتك':'المحل يضيف مواد مباشرة');
+  }catch(e){ toast(errMsg(e)) }
+}
+/* v651: الإدارة تطفي/تشغّل الحجز المسبق لأي محل */
+async function setShopSched(id,on,btn){
+  try{
+    if(btn){ const w=btn.parentNode; w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn)) }
+    await rpc('admin_set_shop_sched',{p_shop:id, p_on:!!on});
+    const sh=(allShops||[]).find(x=>x.id===id); if(sh) sh.accepts_sched=!!on;
+    toast(on?'المحل صار يستقبل حجوزات':'انطفى الحجز لهذا المحل');
   }catch(e){ toast(errMsg(e)) }
 }
 /* ══════════════════════════════════════════════════════════
@@ -16862,6 +16887,7 @@ function renderStore(){
   if(rr){const c=Number(sh.rCnt)||0; rr.innerHTML=c?('<svg class="wic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 3.5 2.7 5.6 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 10l6-.9z"/></svg> '+((Number(sh.rSum)||0)/c).toFixed(1)+' — '+c+' تقييم'):'ما وصل تقييم بعد'}
   ss_phone.textContent=sh.phone;
   document.getElementById('openTg').classList.toggle('on',!!sh.open);
+  { const _st=document.getElementById('schedTg'); if(_st) _st.classList.toggle('on',!!sh.accepts_sched) }
   const H=shopHours(sh);
   const ho=document.getElementById('hOpen'), hc=document.getElementById('hClose');
   /* نزامن دائماً من قاعدة البيانات، إلا إذا المستخدم قاعد يعدّل */
@@ -16979,9 +17005,11 @@ function _ordCard0(o){
 
   /* ── الإجراء: نفس منطق الحالات الموجود، بلا زيادة ── */
   const act = o.status==='pending'
-      ? `<button class="ost-b go" onclick="event.stopPropagation();odtQuick('${o.id}','accepted')">${_CHK} قبول الطلب</button>`
+      ? `<button class="ost-b go" onclick="event.stopPropagation();odtQuick('${o.id}','accepted')">${_CHK} ${o.scheduled_for?'أكّد الحجز':'قبول الطلب'}</button>`
     : o.status==='accepted'&&(o.items||[]).some(i=>i&&i.prop&&i.prop.status==='pending')
       ? `<span class="ost-b dis">ننتظر جواب الزبون</span>`
+    : o.status==='accepted'&&o.scheduled_for&&Date.now()<Date.parse(o.scheduled_for)-30*60000
+      ? `<span class="ost-b dis">📅 «جاهز» من ${fmtSched(Date.parse(o.scheduled_for)-30*60000)}</span>`
     : o.status==='accepted'
       ? `<button class="ost-b go" onclick="event.stopPropagation();odtQuick('${o.id}','ready')">${_CHK} جاهز — نادِ مندوب</button>`
     : o.status==='delivered'
@@ -17217,7 +17245,7 @@ function _ocard0(o,act){
       <div class="di"><b>${esc(o.driverName)}</b><span>${esc(o.driverPhone||'—')}</span></div></div>`:''}
     <div class="op">${o.sub.toLocaleString()} د.ع <span style="font-size:11px;color:var(--mut);font-weight:600">(+ توصيل ${Number(o.deliveryFee||SET.deliveryFee).toLocaleString()} + رسوم خدمة)</span></div>
     ${act?`<div class="btns">
-      ${o.status==='pending'?`<button class="btn" onclick="setStatus('${o.id}','accepted')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg> قبول</button><button class="btn d" onclick="setStatus('${o.id}','rejected')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> رفض</button>`:''}
+      ${o.status==='pending'?`<button class="btn" onclick="setStatus('${o.id}','accepted')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg> ${o.scheduled_for?'أكّد الحجز':'قبول'}</button><button class="btn d" onclick="setStatus('${o.id}','rejected')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> رفض</button>`:''}
       ${o.status==='accepted'?`<button class="btn o" onclick="setStatus('${o.id}','ready')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> جاهز — نادِ مندوب</button>`:''}
     </div>`:''}</div>`;
 }
@@ -17573,7 +17601,14 @@ async function setStatus(id,st){
     if(!yes) return;
   }
   let _prep=null;
-  if(st==='accepted'){ _prep=await prepPick(); if(!_prep) return false; }
+  /* v651: الحجز — تأكيد بدل «شكد يحتاج وكت»، و«جاهز» بس قبل الموعد بنص ساعة */
+  const _so=(myOrders||[]).find(x=>x.id===id), _sf=(_so&&_so.scheduled_for)?Date.parse(_so.scheduled_for):0;
+  if(st==='accepted' && _sf){
+    const ok=await askConfirm('تأكّد هذا الحجز؟<div style="margin-top:8px;font-size:15px;font-weight:800;color:#5B1FC8">📅 يوصل للزبون '+fmtSched(_sf)+'</div><div style="margin-top:6px;font-size:13px">قبل الموعد بـ 40 دقيقة نگلك «ابدأ جهّز»، والسائق ياخذه بوكته.</div>',{title:'تأكيد الحجز',ok:'إي، أكّد الحجز'});
+    if(!ok) return false;
+  }
+  else if(st==='accepted'){ _prep=await prepPick(); if(!_prep) return false; }
+  if(st==='ready' && _sf && Date.now()<_sf-30*60000){ toast('هذا حجز يوصل '+fmtSched(_sf)+' — تگدر تضغط «جاهز» من '+fmtSched(_sf-30*60000)); return false }
   if(st==='ready'){ const _op=(myOrders||[]).find(x=>x.id===id); if(((_op&&_op.items)||[]).some(i=>i&&i.prop&&i.prop.status==='pending')){ toast('أكو بديل ينتظر جواب الزبون — انتظر شوية أو اتصل بيه'); return false } }
   if(st==='ready'){   /* v381: أغراض بالوزن ما انوزنت */
     const _ow=(myOrders||[]).find(x=>x.id===id), _nw=((_ow&&_ow.items)||[]).filter(i=>i&&i.kg&&!itWeighed(i)).length;
@@ -17594,7 +17629,8 @@ async function setStatus(id,st){
       const M={accepted:['<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.7 3.9-5.6 7.5-5.6s6.6 1.9 7.5 5.6"/></svg><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="11.5" r="6"/><circle cx="10.5" cy="11.5" r="2.4"/><path d="M16.5 11.5H21"/></svg> المحل قبل طلبك','طلبك قيد التحضير'],
                rejected:['<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> اعتذر المحل','ما گدر يقبل طلبك حالياً'],
                ready:['<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> طلبك جاهز','ننتظر مندوب يستلمه']}[st];
-      if(M) pushTo(_o.customerUid,M[0],M[1]+(_prep?(' · يخلص خلال '+_prep+' دقيقة'):'')+' — '+_o.shopName,{type:'status'});
+      if(_sf && st==='accepted') pushTo(_o.customerUid,'📅 المحل أكّد حجزك','يوصلك '+fmtSched(_sf)+' — '+_o.shopName,{type:'status'});
+      else if(M) pushTo(_o.customerUid,M[0],M[1]+(_prep?(' · يخلص خلال '+_prep+' دقيقة'):'')+' — '+_o.shopName,{type:'status'});
       if(st==='ready') pushDrivers('<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg> طلب جاهز للتوصيل',_o.shopName+' <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg> '+_o.addr,{type:'ready', order_id:_o.id, shop:String(_o.shopName||''), addr:String(_o.addr||''), total:String(Number(_o.deliveryFee||SET.deliveryFee||0))});
     }
     toast('انحدّثت حالة الطلب');
@@ -18087,6 +18123,15 @@ async function toggleOpen(){
   /* v445: إذا ما انحفظ نگله — قبل: يضغط وما يصير شي بدون أي رسالة */
   try{ await db.collection('shops').doc(me.shopId).update({open:v}); myShopDoc.open=v; try{ renderStore() }catch(_){}
     toast(v?'محلك صار مفتوح':'محلك صار مغلق') }
+  catch(e){ toast('ما انحفظ — تأكد من النت وجرّب مرة ثانية') }
+}
+
+/* v651: المحل يشغّل/يطفي الحجز المسبق بنفسه */
+async function toggleSched(){
+  const v=!myShopDoc.accepts_sched;
+  if(v){ const ok=await askConfirm('تشغّل الحجز المسبق؟<div style="margin-top:6px;font-size:13px">الزبون يگدر يطلب لوكت ثاني حتى لو محلك مسكّر. لازم تأكّد كل حجز، وإذا ما أكّدته ينلغي.</div>',{title:'الحجز المسبق',ok:'إي، شغّله'}); if(!ok) return }
+  try{ await db.collection('shops').doc(me.shopId).update({accepts_sched:v}); myShopDoc.accepts_sched=v; try{ renderStore() }catch(_){}
+    toast(v?'صار محلك يستقبل حجوزات 📅':'انطفى الحجز — الطلبات بس هسه') }
   catch(e){ toast('ما انحفظ — تأكد من النت وجرّب مرة ثانية') }
 }
 
@@ -18761,6 +18806,7 @@ function _renderDriverBody(){
           </div>
         </div>
         ${o.source==='external'?'<div class="ext-drv sm">🛵 طلب خارجي من المحل</div>':''}
+        ${o.scheduled_for?`<div class="ext-drv sm">📅 حجز — الزبون ينتظره ${fmtSched(o.scheduled_for)}</div>`:''}
         <div class="av-ft">
           <div class="av-cnt">
             <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>
@@ -24844,6 +24890,7 @@ function openAdminShop(id){
       ${sh.addr?`<div class="w"><span>العنوان</span><b>${esc(sh.addr)}</b></div>`:''}
       <div class="w"><span>القسم بالرئيسية (وين يطلع للزبون)</span>${secPickHTML(sh)}</div>
       <div class="w"><span>إضافة المواد الجديدة</span><div class="secpk"><button type="button" class="${sh.prod_review?'':'on'}" onclick="setProdReview('${sh.id}',false,this)">المحل يضيف مباشرة</button><button type="button" class="${sh.prod_review?'on':''}" onclick="setProdReview('${sh.id}',true,this)">بموافقتي</button></div></div>
+      <div class="w"><span>الحجز المسبق <small>(المحل يشغّله من إعداداته)</small></span><div class="secpk"><button type="button" class="${sh.accepts_sched?'':'on'}" onclick="setShopSched('${sh.id}',false,this)">مطفي</button><button type="button" class="${sh.accepts_sched?'on':''}" onclick="setShopSched('${sh.id}',true,this)">يستقبل حجوزات</button></div></div>
       <div class="w"><span>أيام بدون عمولة <small>(كل طلبات المحل بذيج الأيام)</small></span><div id="asFree">${freeDaysHTML(sh)}</div></div>
       <div class="w"><span>الوصف تحت اسم المحل</span><div class="as-tl"><input id="asTl" type="text" maxlength="40" value="${esc(sh.tagline||'')}" placeholder="مثال: طرشي · مخللات" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();saveShopTagline('${sh.id}')}"><button type="button" class="as-lk" onclick="saveShopTagline('${sh.id}')">حفظ</button></div><small>يطلع للزبون تحت اسم المحل. إذا تخليه فارغ، يطلع من أقسام المنتجات.</small></div>
     </div>
@@ -25907,65 +25954,144 @@ async function rfConfirm(id){
 setTimeout(()=>{ try{ rfTick(true) }catch(e){} },6000);
 setInterval(()=>{ try{ if(!document.hidden) rfTick(false) }catch(e){} },30000);
 
-/* ═══ v324: الحجز المسبق (طلب لوقت لاحق) — مثل Uber Eats: لحد أسبوع، الإلغاء قبل قبول المحل ═══ */
-let schedOn=false, schedDay=-1, schedHour=-1;
-const SCHED_ON=false;  /* قريباً — خليها true لما نشغّل الحجز */
-const SCHED_FROM=10, SCHED_TO=23;              /* ساعات الحجز: 10 الصبح لـ 11 بالليل */
+/* ═══ v651: الحجز المسبق (كلام عبد 1/12) — نوعين:
+   «أول ما يفتح المحل» (المحل مسكّر هسه) و«بوكت أختاره» (لحد أسبوع، من ساعات دوام المحل).
+   بس للمحل اللي مشغّل «أستقبل حجوزات» بإعداداته (الأكل البيتي يريده، الوجبات السريعة لا).
+   السيرفر يتأكد من كلشي (order_sched_chk) ويذكّر المحل وينبه الإدارة (sched_tick) ═══ */
+let schedMode='', schedDay=-1, schedHour=-1;   /* '' = هسه · 'open' = أول ما يفتح · 'time' = بوكت أختاره */
+const SCHED_ON=true;
+const SCHED_MIN_H=2;                            /* أقرب حجز بعد ساعتين (نفس السيرفر) */
 const DAY_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function pLead(p){ const v=Number(p&&p.lead); return v>0?v:0 }
+function cartShop(){ if(!cart.length) return null; const id=cart[0].shopId; return (shops||[]).find(x=>x.id===id)||((curShop&&curShop.id===id)?curShop:null) }
 function cartLead(){
   if(!SCHED_ON||!cart.length) return 0;
-  const sh=(shops||[]).find(x=>x.id===cart[0].shopId)||curShop||{};
+  const sh=cartShop()||curShop||{};
   const P=sh.products||[];
   return cart.reduce((m,c)=>{ const p=P.find(x=>String(x.id)===String(c.pid)); return Math.max(m,pLead(p)) },0);
 }
-function schedMinTs(){ return Date.now()+Math.max(1,cartLead())*3600*1000 }
+/* المحل يستقبل حجوزات؟ */
+function schedCan(sh){ try{ return !!(SCHED_ON && sh && sh.accepts_sched && !shopSoon(sh)) }catch(e){ return false } }
+/* الزبون يگدر يضيف للسلة: المحل فاتح، أو مسكّر بس يستقبل حجوزات */
+function canOrder(sh){ return isOpenNow(sh) || schedCan(sh) }
+/* المحل بدوامه بهذا الوكت؟ (نفس shop_open_at بالسيرفر — جدول الدوام بس) */
+function shopOpenAt(sh,t){
+  const H=shopHours(sh), d=t.getDay(), cur=t.getHours()*60+t.getMinutes();
+  const o=toMin(H.open), c=toMin(H.close);
+  if(o===null||c===null||o===c) return H.days.includes(d);
+  if(c>o) return H.days.includes(d) && cur>=o && cur<c;
+  return (cur>=o && H.days.includes(d)) || (cur<c && H.days.includes((d+6)%7));
+}
+/* أول فتحة جاية للمحل (نفس shop_next_open) */
+function shopNextOpen(sh,from){
+  if(!sh||!sh.hours) return null;
+  const H=shopHours(sh), o=toMin(H.open); if(o===null) return null;
+  const f=from||new Date();
+  for(let i=0;i<=8;i++){ const t=new Date(f); t.setHours(0,0,0,0); t.setDate(t.getDate()+i);
+    if(!H.days.includes(t.getDay())) continue; t.setMinutes(o); if(t>f) return t }
+  return null;
+}
+/* «أول ما يفتح» متاح؟ المحل مسكّر هسه (بالجدول أو بالمفتاح) ومحدد أوقاته */
+function schedOpenAt(){ const sh=cartShop(); if(!sh||!sh.hours) return null;
+  if(sh.open!==false && shopOpenAt(sh,new Date())) return null;
+  const op=shopNextOpen(sh,new Date()); if(!op||op.getTime()>Date.now()+8*864e5) return null;
+  const lead=cartLead(); if(lead && op.getTime()+45*60000 < Date.now()+lead*3600000) return null;
+  return op }
+function schedMinTs(){ return Date.now()+Math.max(SCHED_MIN_H,cartLead())*3600*1000 }
 function schedSlot(d,h){ const t=new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate()+d); t.setHours(h,0,0,0); return t }
-function schedDayOk(d){ for(let h=SCHED_FROM;h<=SCHED_TO;h++){ if(schedSlot(d,h).getTime()>=schedMinTs()) return true } return false }
-function schedTs(){ if(!(schedOn||cartLead()>0)||schedDay<0||schedHour<0) return null; const t=schedSlot(schedDay,schedHour); return t.getTime()>=schedMinTs()-60000?t:null }
+function schedSlotOk(d,h){ const sh=cartShop(); if(!sh) return false; const t=schedSlot(d,h).getTime();
+  return t>=schedMinTs() && t<=Date.now()+7*864e5 && shopOpenAt(sh,new Date(t-40*60000)) }
+function schedHrs(d){ const r=[]; for(let h=0;h<24;h++) if(schedSlotOk(d,h)) r.push(h); return r }
+function schedDays(){ const r=[]; for(let d=0;d<=7;d++) if(schedHrs(d).length) r.push(d); return r }
+function schedNeed(){ const sh=SCHED_ON&&cartShop(); if(!sh) return false; if(cartLead()>0) return true; return schedCan(sh) && (schedMode==='open'||schedMode==='time') }
+function schedTs(){
+  if(!schedNeed()) return null;
+  if(schedMode==='open'){ const op=schedOpenAt(); return op?new Date(op.getTime()+45*60000):null }
+  if(schedMode==='time'||cartLead()>0){ if(schedDay<0||schedHour<0||!schedSlotOk(schedDay,schedHour)) return null; return schedSlot(schedDay,schedHour) }
+  return null;
+}
 function hourAr(h){ const ap=h>=12?'م':'ص'; const x=h%12||12; return x+' '+ap }
+function hmAr(t){ const h=t.getHours(), m=t.getMinutes(); return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+' '+(h>=12?'م':'ص') }
 function fmtSched(v){
   const t=new Date(v); if(isNaN(t)) return '';
   const t0=new Date(); t0.setHours(0,0,0,0);
   const dd=Math.round((new Date(t).setHours(0,0,0,0)-t0)/86400000);
-  const dn = dd===0?'اليوم':(dd===1?'باچر':DAY_AR[t.getDay()]);
-  return dn+' '+t.getDate()+' · '+hourAr(t.getHours());
+  if(dd===0||dd===1) return (dd===0?'اليوم':'باچر')+' '+hmAr(t);
+  return DAY_AR[t.getDay()]+' '+t.getDate()+'/'+(t.getMonth()+1)+' · '+hmAr(t);
 }
-function schedSet(k,v){ if(k==='on'){ schedOn=!!v; if(!v){schedDay=-1;schedHour=-1} } if(k==='d'){ schedDay=v; schedHour=-1 } if(k==='h') schedHour=v; renderCart(); try{ if(document.getElementById('p_checkout').classList.contains('on')) renderCheckout() }catch(e){} }
+function schedDayLbl(v){ const t=new Date(v), t0=new Date(); t0.setHours(0,0,0,0);
+  const dd=Math.round((new Date(t).setHours(0,0,0,0)-t0)/86400000);
+  return dd===0?'اليوم':(dd===1?'باچر':DAY_AR[t.getDay()]+' '+t.getDate()+'/'+(t.getMonth()+1)) }
+function schedSet(k,v){
+  if(k==='mode'){ schedMode=v; if(v!=='time'){ schedDay=-1; schedHour=-1 } }
+  if(k==='d'){ schedDay=v; schedHour=-1 }
+  if(k==='h') schedHour=v;
+  try{ renderCart() }catch(e){}
+  try{ if(document.getElementById('p_checkout').classList.contains('on')) renderCheckout() }catch(e){}
+}
+const SCH_I={now:'<path d="M13 2.5 4.5 14h6.5l-1 7.5L18.5 10H12l1-7.5z"/>',
+  open:'<path d="M4 18h16M6.5 18a5.5 5.5 0 0 1 11 0M12 6.5V9M5.2 10.2l1.6 1.6M18.8 10.2l-1.6 1.6"/>',
+  time:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'};
+function _schIc(k){ return `<svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SCH_I[k]}</svg>` }
 function schedBlockHTML(){
-  if(!cart.length) return '';
-  if(!SCHED_ON) return `<div class="sch-soon">📅 احجز لوقت ثاني <span>قريباً</span></div>`;
-  const lead=cartLead(), forced=lead>0, on=forced||schedOn;
+  if(!SCHED_ON||!cart.length) return '';
+  const sh=cartShop(); if(!sh) return '';
+  const lead=cartLead(), forced=lead>0;
+  if(!schedCan(sh) && !forced) return '';
+  const nowOk=isOpenNow(sh) && !forced, op=schedOpenAt();
+  /* الاختيار الأول: المحل مسكّر ← «أول ما يفتح» · ما يگدر يطلب هسه ← «بوكت أختاره» */
+  if(schedMode==='open' && !op) schedMode='';
+  if(!schedMode && !nowOk) schedMode = op ? 'open' : 'time';
+  if(schedMode==='' && forced) schedMode='time';
   const leadTx = lead>=24 ? ('قبل '+(lead/24===1?'يوم':(lead/24===2?'يومين':(lead/24)+' أيام'))) : (lead?('قبل '+lead+' ساعات'):'');
+  const B=[];
+  if(nowOk) B.push(['', 'now', 'هسه', 'يوصلك بأقرب وكت']);
+  if(op)    B.push(['open','open','أول ما يفتح المحل', fmtSched(op).replace(/^(اليوم|باچر)/,'$1 الساعة')]);
+  B.push(['time','time','بوكت أختاره','لحد أسبوع']);
   let h=`<div class="seclbl">وقت التوصيل</div><div class="sch">`;
-  if(forced) h+=`<div class="sch-need">📅 طلبك بيه منتج يحتاج حجز ${leadTx} — اختار اليوم والساعة</div>`;
-  else h+=`<div class="sch-tg"><button class="${on?'':'on'}" onclick="schedSet('on',false)"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 14h6.5l-1 7.5L18.5 10H12l1-7.5z"/></svg> هسه</button><button class="${on?'on':''}" onclick="schedSet('on',true)"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg> احجز لوقت ثاني</button></div>`;
-  if(on){
-    const days=[]; for(let d=0;d<7;d++) if(schedDayOk(d)) days.push(d);
-    if(schedDay<0 || !days.includes(schedDay)) schedDay=days.length?days[0]:-1;
-    h+=`<div class="sch-days">${days.map(d=>{ const t=schedSlot(d,12); return `<button class="${schedDay===d?'on':''}" onclick="schedSet('d',${d})"><b>${t.getDate()}</b><span>${d===0?'اليوم':(d===1?'باچر':DAY_AR[t.getDay()])}</span></button>` }).join('')}</div>`;
-    if(schedDay>=0){
-      const hrs=[]; for(let x=SCHED_FROM;x<=SCHED_TO;x++) if(schedSlot(schedDay,x).getTime()>=schedMinTs()) hrs.push(x);
-      h+=`<div class="sch-hrs">${hrs.map(x=>`<button class="${schedHour===x?'on':''}" onclick="schedSet('h',${x})">${hourAr(x)}</button>`).join('')}</div>`;
-    }
+  if(forced) h+=`<div class="sch-need">📅 طلبك بيه منتج يحتاج حجز ${leadTx}</div>`;
+  else if(!isOpenNow(sh)) h+=`<div class="sch-cl">المحل مسكّر هسه — تگدر تحجز ويوصلك بالوكت اللي تختاره</div>`;
+  h+=`<div class="sch-tg n${B.length}">${B.map(([m,ic,l,sub])=>`<button type="button" class="${schedMode===m?'on':''}" onclick="schedSet('mode','${m}')">${_schIc(ic)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
+  if(schedMode==='open'){
     const ts=schedTs();
-    h+= ts ? `<div class="sch-ok">✓ يوصلك: <b>${fmtSched(ts)}</b></div>` : `<div class="sch-hint">اختار الساعة</div>`;
+    h+= ts ? `<div class="sch-ok">✓ يوصلك <b>${fmtSched(ts)}</b> تقريباً</div>` : '';
+  }else if(schedMode==='time'){
+    const days=schedDays();
+    if(schedDay<0 || !days.includes(schedDay)) schedDay=days.length?days[0]:-1;
+    if(!days.length) h+=`<div class="sch-hint">ماكو أوقات متاحة هالأسبوع</div>`;
+    else{
+      h+=`<div class="sch-days">${days.map(d=>{ const t=schedSlot(d,12); return `<button type="button" class="${schedDay===d?'on':''}" onclick="schedSet('d',${d})"><b>${t.getDate()}</b><span>${d===0?'اليوم':(d===1?'باچر':DAY_AR[t.getDay()])}</span></button>` }).join('')}</div>`;
+      if(schedDay>=0) h+=`<div class="sch-hrs">${schedHrs(schedDay).map(x=>`<button type="button" class="${schedHour===x?'on':''}" onclick="schedSet('h',${x})">${hourAr(x)}</button>`).join('')}</div>`;
+      const ts=schedTs();
+      h+= ts ? `<div class="sch-ok">✓ يوصلك <b>${fmtSched(ts)}</b></div>` : `<div class="sch-hint">اختار الساعة</div>`;
+    }
   }
+  if(schedMode) h+=`<div class="sch-rule">المحل يأكّد حجزك ويوصلك إشعار · تگدر تلغيه خلال نص ساعة من ما تحجز</div>`;
   return h+'</div>';
 }
+/* بطاقة الطلب عند المحل */
 function schedBanner(o){
   if(!o||!o.scheduled_for) return '';
-  return `<div class="sch-ban">📅 حجز · ${fmtSched(o.scheduled_for)}</div>`;
+  const sf=Date.parse(o.scheduled_for), st=sf-40*60000;
+  let tail='';
+  if(o.status==='pending') tail=' — <u>أكّده</u>';
+  else if(o.status==='accepted') tail = Date.now()<st ? ' · ابدأ جهّز '+fmtSched(st) : ' · <u>جهّزه هسه</u>';
+  return `<div class="sch-ban">📅 حجز · يوصل ${fmtSched(o.scheduled_for)}${tail}</div>`;
 }
-function schedFuture(o){ return !!(o&&o.scheduled_for&&['pending','accepted'].includes(o.status)&&new Date(o.scheduled_for).getTime()>Date.now()+2*3600*1000) }
+/* حجز لوكت جاي (قبل وكت التجهيز) — يطلع بتبويب «مجدولة» مو «قيد العمل» */
+function schedFuture(o){ return !!(o&&o.scheduled_for&&['pending','accepted'].includes(o.status)&&Date.parse(o.scheduled_for)>Date.now()+45*60000) }
+/* الزبون يلغي الحجز خلال نص ساعة من ما حجز (السيرفر يتأكد) */
+function schedCanCancel(o){
+  if(!o||!o.scheduled_for||!['pending','accepted'].includes(o.status)) return false;
+  const c=_anyTs(o.createdAt)||_anyTs(o.created_at); return !!c && Date.now()<c+30*60000;
+}
 async function custCancelSched(id,btn){
-  const yes=await askConfirm('تلغي الحجز؟ تكدر تلغي ببلاش لأن المحل بعده ما قبله.',{title:'إلغاء الحجز',ok:'إي، الغي',danger:true});
+  const yes=await askConfirm('تلغي الحجز؟ تگدر تلغيه ببلاش خلال نص ساعة من ما حجزت.',{title:'إلغاء الحجز',ok:'إي، الغي',danger:true});
   if(!yes) return;
   if(btn) btn.disabled=true;
   try{
-    await rpc('customer_cancel_scheduled',{p_order:String(id)});
+    await rpc('customer_cancel_scheduled',{p_order:String(id)});   /* السيرفر يبلّغ المحل */
     const o=(myOrders||[]).find(x=>x.id===id); if(o){ o.status='cancelled'; o.cancel_reason='customer' }
-    try{ if(o&&o.shopOwnerUid) pushTo(o.shopOwnerUid,'انلغى حجز','الزبون لغى حجز '+fmtSched(o.scheduled_for),{type:'order_cancel'}) }catch(e){}
     toast('انلغى الحجز'); try{ renderOrders() }catch(e){}
   }catch(e){ toast(errMsg(e)); if(btn) btn.disabled=false }
 }
@@ -26234,7 +26360,7 @@ async function issDone(id){
 let pfLead=0;
 const LEAD_OPTS=[[0,'بدون'],[2,'ساعتين'],[24,'يوم'],[48,'يومين'],[72,'3 أيام']];
 function leadPaint(){
-  if(!SCHED_ON){ pfLead=0; document.querySelectorAll('.ldbox').forEach(b=>b.innerHTML=''); return }
+  if(!SCHED_ON || !(myShopDoc&&myShopDoc.accepts_sched) && !pfLead){ pfLead=0; document.querySelectorAll('.ldbox').forEach(b=>b.innerHTML=''); return }
   const html=`<div class="ld-h"><b>يحتاج حجز مسبق؟</b><span>إذا المنتج يحتاج وقت تحضير (كيكة، صينية) — الزبون يختار يوم وساعة</span></div>
     <div class="ld-ch">${LEAD_OPTS.map(([v,l])=>`<button type="button" class="${pfLead===v?'on':''}" onclick="pfLead=${v};leadPaint()">${l}</button>`).join('')}</div>`;
   document.querySelectorAll('.ldbox').forEach(b=>b.innerHTML=html);
@@ -29253,6 +29379,10 @@ html[data-theme=dark] .timerow input{background:#1f1a30}
 html[data-theme=dark] .statusnow.cl{background:#3a2a1a}
 html[data-theme=dark] .hourpill.cl{background:#3a2a1a}
 html[data-theme=dark] .closedbanner{background:#3a2a1a}
+html[data-theme=dark] .sch,html[data-theme=dark] .sch-tg button,html[data-theme=dark] .sch-days button,html[data-theme=dark] .sch-hrs button,html[data-theme=dark] .cb-sch{background:#1f1a30;border-color:#3a3354;color:#e9e4f7}
+html[data-theme=dark] .sch-days b,html[data-theme=dark] .sch-hrs button{color:#e9e4f7}
+html[data-theme=dark] .sch-tg button.on,html[data-theme=dark] .sch-hrs button.on{background:#2b2447;border-color:#ac92e8;color:#cdb8ff}
+html[data-theme=dark] .sch-days button.on{background:#5B1FC8;border-color:#5B1FC8}
 html[data-theme=dark] .hdr{background:#1f1a30;border-bottom:1px solid #3a3354}
 html[data-theme=dark] .hdr .btxt .b1{color:#f2a35f}
 html[data-theme=dark] .iconbtn .dot{border:2px solid #3a3354}
