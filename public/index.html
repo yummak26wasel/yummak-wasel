@@ -7930,12 +7930,15 @@ function fareNow(){ return Number(myFare || SET.deliveryFee || 1250) }
 
 let _fareAgain=false;
 async function loadFare(){
-  if(!me || !me.loc || !me.loc.lat){ myFare=null; return null }
+  if(!me || !me.loc || !me.loc.lat){ myFare=null; window.__svcFreeLoc=false; return null }
   if(fareBusy){ _fareAgain=true; return myFare }   /* v445: إذا تغيّر الموقع وهو يحسب — نعيد الحساب بعده (قبل: يطلع رقم قديم) */
   fareBusy = true;
   try{
-    const v = await rpc('calc_fare', { p_lat: me.loc.lat, p_lng: me.loc.lng });
-    myFare = Number(v) || null;
+    const [v, sf] = await Promise.all([
+      rpc('calc_fare', { p_lat: me.loc.lat, p_lng: me.loc.lng }),
+      rpc('svc_free_at', { p_lat: me.loc.lat, p_lng: me.loc.lng }).catch(()=>false)   /* v650: منطقة خاصة بدون رسوم خدمة */
+    ]);
+    myFare = Number(v) || null; window.__svcFreeLoc = sf===true;
   }catch(e){ console.warn('fare', e.message); myFare = null }
   fareBusy = false;
   if(_fareAgain){ _fareAgain=false; return loadFare() }
@@ -8235,7 +8238,8 @@ let SET={deliveryFee:1250,commissionPerOrder:250,graceDays:7,specialFee:2000};
 /* نفس شرائح القاعدة (fix_order): لحد 12,500 = 250 · لحد 25,000 = 500 · لحد 31,000 = 750 · فوقها = 1,000 */
 const SVC_TIERS=[[12500,250],[25000,500],[31000,750],[Infinity,1000]];
 /* v592: إطلاق — رسوم الخدمة مجانية لحد settings.svcFreeUntil (القاعدة نفسها تصفّرها بـ fix_order و sp_insert_guard) */
-function svcFreeNow(){ try{ const u=SET&&SET.svcFreeUntil; return !!u && Date.now() < new Date(u).getTime() }catch(e){ return false } }
+function svcFreeNow(){ try{ if(window.__svcFreeLoc) return true;   /* v650: العنوان داخل منطقة خاصة بدون رسوم خدمة (fee_zones) */
+  const u=SET&&SET.svcFreeUntil; return !!u && Date.now() < new Date(u).getTime() }catch(e){ return false } }
 function svcFee(sub){
   const v=Number(sub)||0;
   if(v<=0) return 0;

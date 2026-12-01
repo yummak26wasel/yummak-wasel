@@ -36,6 +36,7 @@ body{background:#f5f4f8}
   <div><i style="background:#1D9E75"></i> داخل النطاق — ١٠٠٠ د.ع</div>
   <div style="font-weight:600;color:#555">برّه النطاق: +٢٥٠ لكل ٥٠٠ متر (أعلى شي ٣٠٠٠)</div>
   <div><i style="background:#F97402"></i> نقاط الحدود (٢٩)</div>
+  <div><i style="background:#8B5CF6"></i> مربع خاص — ١٠٠٠ بدون رسوم خدمة</div>
   <div style="font-weight:600;color:#3F0A92">👆 اضغط على أي مكان يطلع رقم موقعه — انسخه ودزه</div>
 </div>
 
@@ -62,6 +63,10 @@ const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 sat.addTo(map);
 
 const poly=L.polygon(PTS,{color:'#0F6E56',weight:3,fillColor:'#1D9E75',fillOpacity:.25}).addTo(map);
+/* مناطق خاصة (fee_zones بالقاعدة): توصيل ١٠٠٠ وبدون رسوم خدمة */
+const SPECIAL=[[[34.3861304,41.9839488],[34.3859357,41.9849487],[34.3847345,41.9845714],[34.3849292,41.9836111]]];
+SPECIAL.forEach(z=>L.polygon(z,{color:'#6D28D9',weight:3,fillColor:'#8B5CF6',fillOpacity:.35}).addTo(map)
+  .bindTooltip('مربع خاص: توصيل ١٠٠٠ · بدون رسوم خدمة',{direction:'top'}));
 PTS.forEach((p,i)=>{
   L.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#F97402',fillOpacity:1})
    .addTo(map).bindTooltip(String(i+1),{permanent:false});
