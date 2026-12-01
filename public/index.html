@@ -20154,9 +20154,11 @@ async function lmSave(){
 
 async function tarekyTiles(map){
   try{ lmAttach(map) }catch(_){}   /* v449: المعالم فوگ كل الخرائط */
-  if((!MAP_TAREKY && !MAP_NEW) || (!MAP_NEW && tkOff())){ try{ tiles().addTo(map) }catch(_){} return; }
+  /* v665: «طريق» صارت بطيئة (style timeout من 28/11، 27 مرة يوم 1/12) — إذا تأخرت مرة، هذا التلفون يفتح الخريطة العادية فوراً لمدة 30 دقيقة بدل ما ينتظر كل مرة */
+  let slow=false; try{ slow=!MAP_NEW && +(localStorage.getItem('wl_tk_slow_until')||0)>Date.now() }catch(_){}
+  if((!MAP_TAREKY && !MAP_NEW) || (!MAP_NEW && tkOff()) || slow){ try{ tiles().addTo(map) }catch(_){} return; }
   let done=false;
-  const fallback=(why)=>{ if(done) return; done=true; if(!map._mapPane) return; try{ __silent(new Error(why),'tareky') }catch(_){} try{ tiles().addTo(map) }catch(_){} };
+  const fallback=(why)=>{ if(done) return; done=true; if(why==='style timeout'&&!MAP_NEW){ try{ localStorage.setItem('wl_tk_slow_until',String(Date.now()+30*60e3)) }catch(_){} } if(!map._mapPane) return; try{ __silent(new Error(why),'tareky') }catch(_){} try{ tiles().addTo(map) }catch(_){} };
   try{
     if(!document.createElement('canvas').getContext('webgl')) return fallback('no webgl');
     await loadMapLibre();
@@ -20165,7 +20167,7 @@ async function tarekyTiles(map){
     const lyr=L.maplibreGL({ style:(MAP_NEW?OFM_STYLE:TAREKY_STYLE), attributionControl:false });
     lyr.addTo(map);
     const gl=lyr.getMaplibreMap&&lyr.getMaplibreMap();
-    const tmr=setTimeout(()=>{ if(!done){ try{ map.removeLayer(lyr) }catch(_){} fallback('style timeout') } },9000);
+    const tmr=setTimeout(()=>{ if(!done){ try{ map.removeLayer(lyr) }catch(_){} fallback('style timeout') } },4000);   /* v665: كان 9000 */
     if(gl){
       gl.once('load',()=>{ if(!done){ done=true; clearTimeout(tmr) } if(!MAP_NEW) _tkPoi(gl) });
       gl.on('error',ev=>{ const st=ev&&ev.error&&ev.error.status; if(!MAP_NEW) tkTrip(st,'style'); if(!done && (st===401||st===403||st===429||!gl.isStyleLoaded())){ clearTimeout(tmr); try{ map.removeLayer(lyr) }catch(_){} fallback('style error '+(st||'')) } });
@@ -31879,7 +31881,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v664', seen={}, n=0, q=[], t=null;
+  var VER='v665', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32132,7 +32134,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v664', t0=Date.now();
+  var VER='v665', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
