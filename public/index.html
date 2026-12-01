@@ -111,6 +111,11 @@ html[data-theme=dark] .sb5-p.new{background:#16301f;border-color:#2f6b45}
   setTimeout(go,1400);
   document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,150) });
   setTimeout(function(){ var sp=document.getElementById('splash'); if(sp&&!sp.classList.contains('gone'))sp.classList.add('slow') },4000);
+  /* v660: إذا شاشة البداية بقت 12 ثانية (النت واكف) — زر «حدّث» بدل ما يسد التطبيق ويفتحه (سائق 1/12 الساعة 4:40: «طلعلي أبيض») */
+  setTimeout(function(){ var sp=document.getElementById('splash'); if(!sp||sp.classList.contains('gone')||document.getElementById('splRe')) return;
+    var b=document.createElement('button'); b.id='splRe'; b.type='button'; b.textContent='ما فتح؟ اضغط هنا'; b.onclick=function(){ location.reload() };
+    b.style.cssText='position:relative;z-index:2;margin:0 0 16px;border:0;border-radius:14px;padding:12px 26px;background:#F97402;color:#fff;font:800 15px Tahoma,system-ui,sans-serif;box-shadow:0 6px 16px rgba(249,116,2,.3)';
+    sp.insertBefore(b, sp.firstChild); var w=sp.querySelector('.slw'); if(w) w.textContent='النت ضعيف — التطبيق دا يتحمّل'; },12000);
 })();
 </script>
 <style>
@@ -31761,7 +31766,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v616', seen={}, n=0, q=[], t=null;
+  var VER='v660', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32014,7 +32019,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v616', t0=Date.now();
+  var VER='v660', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{

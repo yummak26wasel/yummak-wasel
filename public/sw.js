@@ -2,7 +2,7 @@
    الهدف: التطبيق يفتح فوراً من الكاش حتى بأضعف إنترنت أو بدون إنترنت،
    ويتحدّث بالخلفية، وإذا نزل تحديث جديد يبيّن شريط "فيه تحديث" للمستخدم.
    (طلبات البيانات Supabase/Firebase ما نلمسها — تتعامل وياها الصفحة بمهلة وإعادة محاولة) */
-const VER = 'leemak-v659';
+const VER = 'leemak-v660';
 const IMGC = 'leemak-img-v1';            /* صور المحلات/البنرات من Supabase — كاش منفصل ما ينمسح مع تحديث التطبيق */
 /* v586: صور التطبيق نفسه (أيقونات الأقسام، البنرات، الشعار — ملفات بجذر الموقع) بكاش لحالها ما ينمسح منه شي أبداً.
    قبل: كلها بنفس كاش صور المنتجات، وأول ما يعبر 600 صورة (محل بيه 900 مادة) جان ينمسح الأقدم — يعني أيقونات الرئيسية والبنرات —
@@ -155,12 +155,20 @@ self.addEventListener('activate', e => {
     const ks = await caches.keys();
     /* v352: إذا النسخة الجديدة ما محفوظة بعد، نخلي القديمة احتياط */
     const upd = ks.some(k => k !== VER && k.indexOf('leemak-v') === 0);   /* v438: كان أكو إصدار قبله = هذا تحديث */
+    /* v660: ملفات التشغيل (supabase.js · sb-layer.js · auth-layer.js) لازم تبقى محفوظة — الصفحة توگف عليها قبل ما تبين.
+       قبل: إذا ما نزلت وقت التحديث (نت ضعيف) والكاش القديم ينمسح، التطبيق يفتح «أبيض» لحد ما تنزل من النت (سائق 1/12 الساعة 4:40) */
+    if(has){ const c = await caches.open(VER);
+      for(const u of SHELL){ try{ if(!(await c.match(u))){ const o = await oldMatch(u); if(o) await c.put(u, o) } }catch(err){} } }
     await Promise.all(ks.filter(k => k !== VER && k !== IMGC && k !== LIBC && k !== COREC && (has || k.indexOf('leemak-v') !== 0)).map(k => caches.delete(k)));
     await self.clients.claim();
     if(upd && has) await notifyUpdate();
-    await trimImages();
+    /* v660: تنظيف الصور صار بعدين وبالهدوء — قبل: ينتظره التفعيل، وكل فتحة للتطبيق بنفس الوكت تبقى «بيضاء» لحد ما يخلص
+       (تلفون رخيص + 4000 صورة بالكاش = ثواني طويلة). سائق 1/12 الساعة 4:40 */
+    _trimLater = true;
   })());
 });
+let _trimLater = false;
+function trimSoon(e){ if(!_trimLater) return; _trimLater = false; try{ e.waitUntil(timeout(20000).then(trimImages)) }catch(err){} }
 
 /* v586: تنظيف هادي — بس إذا كاش المنتجات عبر 4000، نمسح الأقدم لحد 3600، 40 بكل دفعة. كاش صور التطبيق (COREC) ما ينلمس */
 async function trimImages(){
@@ -350,6 +358,7 @@ async function cdn(req){
 self.addEventListener('fetch', e => {
   const req = e.request;
   if(req.method !== 'GET') return;
+  trimSoon(e);
   const url = new URL(req.url);
   if(req.destination === 'image' && SBIMG.test(url.href)){ e.respondWith(sbimg(req)); return }
   if(FONT.test(url.href)){ e.respondWith(cdn(req).catch(() => fetch(req))); return }   /* الخطوط: من الكاش الدائم */
