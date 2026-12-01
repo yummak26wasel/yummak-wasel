@@ -119,6 +119,19 @@ html[data-theme=dark] .sb5-p.new{background:#16301f;border-color:#2f6b45}
 })();
 </script>
 <style>
+
+/* v661: نافذة «سجّلناك على الطلب» */
+.bidw{position:fixed;inset:0;z-index:100500;background:rgba(20,12,40,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.bidw.on{display:flex}
+.bidc{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:22px 18px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.bid-ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:#EAF8EF;color:#0E7A53;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900}
+.bid-ic.no{background:#FFF3E8;color:#C2410C}
+.bidc>b{display:block;font-size:18px;font-weight:900;color:#1B1533}
+.bidc p{margin:8px 0 14px;font-size:14px;font-weight:700;color:#5E5873;line-height:1.8}
+.bidc p u{text-decoration:none;display:inline-block;min-width:26px;background:#F3EEFF;color:#5B1FC8;border-radius:8px;padding:0 6px;font-weight:900}
+.bid-bar{height:6px;border-radius:99px;background:#F1ECFB;overflow:hidden}.bid-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F97402,#5B1FC8);transition:width 1s linear;margin-right:auto}
+.bidc small{display:block;margin-top:10px;font-size:11.5px;font-weight:700;color:#8B84A0}
+.bid-ok{width:100%;height:46px;border:0;border-radius:14px;background:#5B1FC8;color:#fff;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer}
 /* v424: الشاشة ما تتكبّر بالقرصة أو الضغط مرتين (مثل التطبيقات) — الخريطة تبقى تتكبّر عادي */
 html{touch-action:pan-x pan-y}
 
@@ -11939,7 +11952,7 @@ function dofRender(){
       </div>
       <div class="dof-earn"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>أجرتك</span><b>${Number(earn).toLocaleString()} <small>د.ع</small></b></div>
     </div>
-    <button class="nof-ok" onclick="dofAccept()"><span>قبول الطلب</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
+    <button class="nof-ok" onclick="dofAccept()"><span>أريده</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
     <button class="dof-skip" onclick="dofClose(true)"><span>تخطّي</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>`;
   el.classList.add('on');
@@ -18927,7 +18940,7 @@ function _renderDriverBody(){
             <div><span>أرباحك من هذا الطلب</span><b>${earn.toLocaleString()} د.ع</b></div>
           </div>
         </div>
-        <button class="av-go" onclick="claim('${o.id}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل</button>
+        <button class="av-go" onclick="claim('${o.id}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> أريده</button>
       </div>`}).join('');
   }
 
@@ -18968,7 +18981,7 @@ function _renderDriverBody(){
           ${_dt?`<div class="av-ft" style="margin-top:8px"><div class="av-cnt"><b>${_dt}</b><span>المسافة للمحل</span></div><div class="av-cnt"><b>~${_eta} دقيقة</b><span>الوقت التقريبي</span></div></div>`:''}
           <div style="display:flex;gap:9px;margin-top:11px">
             <button class="av-go" style="flex:1;margin-top:0;background:rgba(255,255,255,.16);box-shadow:none" onclick="amReject('${o.id}')">رفض</button>
-            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">قبول الطلب</button>
+            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">أريده</button>
           </div>
         </div>`;
     }
@@ -19119,7 +19132,7 @@ const RPC_KICK={
   /* الطلبات */
   admin_cancel_order:['orders'], admin_release_order:['orders'], admin_mark_orders_paid:['orders'],
   admin_cancel_stale:['orders','special_orders'], cancel_stale_orders:['orders','special_orders'],
-  claim_order:['orders'], advance_order:['orders'], complete_order:['orders'], shop_set_status:['orders'], shop_set_prep:['orders'],
+  claim_order:['orders'], claim_order2:['orders'], claim_bid_result:['orders'], advance_order:['orders'], complete_order:['orders'], shop_set_status:['orders'], shop_set_prep:['orders'],
   shop_external_order:['orders'], shop_confirm_cash:['orders','special_orders'], customer_cancel_scheduled:['orders'],
   rf_hold:['orders'], rf_hold2:['orders'], rf_report:['orders'], rf_decide:['orders'], rf_decide2:['orders'], driver_sent_cash:['orders'], driver_sent_com:['orders'],
   /* «اشتريلي» */
@@ -19145,28 +19158,66 @@ async function claim(id){
   if(_2nd && !drvCanStack(id)){ try{ dofClose&&dofClose() }catch(e){}
     return toast(drvStackMode()?'ما تگدر تاخذ هذا الطلب ويه طلبك — لازم يكون من نفس المحل أو محل قريب، وبيت الزبون داخل دائرة التوصيل':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
   try{
-    await rpc('claim_order',{p_order:id});
-    try{ (window._clAt=window._clAt||{})[id]=Date.now() }catch(e){}   /* v648 */
-    const c=availOrders.find(x=>x.id===id);
-    /* ننقل الطلب محلياً ونفتح شاشة الرحلة فوراً — حفظ بيانات
-       المندوب والإشعار يكملون بالخلفية حتى ما يأخّرون الشاشة */
-    if(c && !(myOrders||[]).some(x=>x.id===id)){
-      myOrders = [{...c, status:'assigned', driverUid:uid,
-                   driverName:me.name||'', driverPhone:me.phone||''}, ...(myOrders||[])];
-      availOrders = availOrders.filter(x=>x.id!==id);
-    }
-    toast(_2nd?'صار عندك طلبين — استلمهن سوا من المحل':'الطلب صار إلك — روح استلمه من المحل');
-    dtab('mine', document.querySelectorAll('#dNav button')[1]);
-    if(!_2nd && (myOrders||[]).some(x=>x.id===id)) openTrip(id);   /* v631: الطلب الثاني ما يقلب شاشة الرحلة الأولى */
-
-    /* بالخلفية */
-    db.collection('orders').doc(id).update({
-      driverName: me.name||'',
-      driverPhone: me.phone||'',
-      driverPhoto: me.photo||'' })
-      .catch(e=>toast('تنبيه: ما انحفظت بيانات المندوب — '+String(e.message||e)));
-    if(c) pushTo(c.customerUid,'السائق استلم طلبك', (me.name||'السائق')+' استلم طلبك',{type:'assigned'});
+    /* v661 (عبد 1/12 — اعتراض سائق): أول 20 ثانية = «أريده»، وبعدها يروح للي أخذ أقل طلبات اليوم */
+    const j=await rpc('claim_order2',{p_order:id});
+    if(j && j.r==='bid') return bidWait(id, j.end, _2nd);
+    _claimWon(id,_2nd,true);
   }catch(e){ claimFail(e) }
+}
+/* الطلب صار للسائق — ننقله محلياً ونفتح شاشة الرحلة فوراً (الحفظ والإشعار بالخلفية) */
+function _claimWon(id,_2nd,pushCust){
+  try{ (window._clAt=window._clAt||{})[id]=Date.now() }catch(e){}   /* v648 */
+  const c=availOrders.find(x=>x.id===id);
+  if(c && !(myOrders||[]).some(x=>x.id===id)){
+    myOrders = [{...c, status:'assigned', driverUid:uid,
+                 driverName:me.name||'', driverPhone:me.phone||''}, ...(myOrders||[])];
+    availOrders = availOrders.filter(x=>x.id!==id);
+  }
+  toast(_2nd?'صار عندك طلبين — استلمهن سوا من المحل':'الطلب صار إلك — روح استلمه من المحل');
+  dtab('mine', document.querySelectorAll('#dNav button')[1]);
+  if(!_2nd && (myOrders||[]).some(x=>x.id===id)) openTrip(id);   /* v631: الطلب الثاني ما يقلب شاشة الرحلة الأولى */
+  db.collection('orders').doc(id).update({
+    driverName: me.name||'',
+    driverPhone: me.phone||'',
+    driverPhoto: me.photo||'' })
+    .catch(e=>toast('تنبيه: ما انحفظت بيانات المندوب — '+String(e.message||e)));
+  if(c && pushCust) pushTo(c.customerUid,'السائق استلم طلبك', (me.name||'السائق')+' استلم طلبك',{type:'assigned'});
+}
+/* v661: نافذة الانتظار — «سجّلناك»، عدّاد، وبعدين النتيجة */
+let _bidT=null;
+function _bidEl(){ let el=document.getElementById('bidW'); if(!el){ el=document.createElement('div'); el.id='bidW'; el.className='bidw'; document.body.appendChild(el) } return el }
+function bidClose(){ clearInterval(_bidT); _bidT=null; const el=document.getElementById('bidW'); if(el) el.classList.remove('on') }
+function bidWait(id,end,_2nd){
+  const el=_bidEl(); clearInterval(_bidT);
+  const left0=Math.max(1,Math.min(22,Math.ceil(((Date.parse(end)||0)-Date.now())/1000)));
+  const t0=Date.now(), stop=t0+left0*1000;
+  el.innerHTML=`<div class="bidc"><div class="bid-ic">✓</div><b>سجّلناك على الطلب</b>
+    <p>بعد <u id="bidS">${left0}</u> ثانية نختار السائق.<br>الطلب يروح للي أخذ <b>أقل طلبات اليوم</b>.</p>
+    <div class="bid-bar"><i id="bidBar"></i></div><small>خلّي التطبيق مفتوح — يوصلك الجواب هنا</small></div>`;
+  el.classList.add('on');
+  let asked=0, busy=false;
+  const tick=async()=>{
+    const rem=Math.max(0,Math.ceil((stop-Date.now())/1000));
+    const sEl=document.getElementById('bidS'), bEl=document.getElementById('bidBar');
+    if(sEl) sEl.textContent=rem; if(bEl) bEl.style.width=Math.min(100,(Date.now()-t0)/(left0*10))+'%';
+    if(rem>0 || busy) return;
+    busy=true;
+    try{
+      const r=await rpc('claim_bid_result',{p_order:id});
+      const k=r&&r.r;
+      if(k==='mine'){ bidClose(); _claimWon(id,_2nd,false); return }
+      if(k==='free'){ bidClose(); return claim(id) }
+      if(k==='other'){ clearInterval(_bidT);
+        el.innerHTML=`<div class="bidc"><div class="bid-ic no">🙏</div><b>الطلب راح لسائق ثاني</b>
+          <p>راح للي أخذ أقل طلبات اليوم${r.n!=null?` — إنت أخذت ${r.n}`:''}.<br>الطلب الجاي إلك إن شاء الله.</p>
+          <button type="button" class="bid-ok" onclick="bidClose()">تمام</button></div>`;
+        try{ availOrders=availOrders.filter(x=>x.id!==id); renderDriver&&renderDriver() }catch(e){}
+        return }
+      if(++asked>12){ bidClose(); toast('ما وصل الجواب — شوف «طلباتي» بعد شوية') ; return }
+    }catch(e){ if(++asked>12){ bidClose(); toast(errMsg(e)); return } }
+    busy=false;
+  };
+  _bidT=setInterval(tick,1000); tick();
 }
 
 async function goOnTheWay(id){
@@ -31766,7 +31817,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v660', seen={}, n=0, q=[], t=null;
+  var VER='v661', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32019,7 +32070,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v660', t0=Date.now();
+  var VER='v661', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
