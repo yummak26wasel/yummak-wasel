@@ -11952,7 +11952,7 @@ function dofRender(){
       </div>
       <div class="dof-earn"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>أجرتك</span><b>${Number(earn).toLocaleString()} <small>د.ع</small></b></div>
     </div>
-    <button class="nof-ok" onclick="dofAccept()"><span>أريده</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
+    <button class="nof-ok" onclick="dofAccept()"><span>قبول الطلب</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
     <button class="dof-skip" onclick="dofClose(true)"><span>تخطّي</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>`;
   el.classList.add('on');
@@ -18940,7 +18940,7 @@ function _renderDriverBody(){
             <div><span>أرباحك من هذا الطلب</span><b>${earn.toLocaleString()} د.ع</b></div>
           </div>
         </div>
-        <button class="av-go" onclick="claim('${o.id}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> أريده</button>
+        <button class="av-go" onclick="claim('${o.id}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل</button>
       </div>`}).join('');
   }
 
@@ -18981,7 +18981,7 @@ function _renderDriverBody(){
           ${_dt?`<div class="av-ft" style="margin-top:8px"><div class="av-cnt"><b>${_dt}</b><span>المسافة للمحل</span></div><div class="av-cnt"><b>~${_eta} دقيقة</b><span>الوقت التقريبي</span></div></div>`:''}
           <div style="display:flex;gap:9px;margin-top:11px">
             <button class="av-go" style="flex:1;margin-top:0;background:rgba(255,255,255,.16);box-shadow:none" onclick="amReject('${o.id}')">رفض</button>
-            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">أريده</button>
+            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">قبول الطلب</button>
           </div>
         </div>`;
     }
@@ -19158,7 +19158,8 @@ async function claim(id){
   if(_2nd && !drvCanStack(id)){ try{ dofClose&&dofClose() }catch(e){}
     return toast(drvStackMode()?'ما تگدر تاخذ هذا الطلب ويه طلبك — لازم يكون من نفس المحل أو محل قريب، وبيت الزبون داخل دائرة التوصيل':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
   try{
-    /* v661 (عبد 1/12 — اعتراض سائق): أول 20 ثانية = «أريده»، وبعدها يروح للي أخذ أقل طلبات اليوم */
+    /* v661: claim_order2 — v662 (عبد: «راح تطفر ناس من المربع»): فترة «أريده» انطفت بالسيرفر (bid_window = 0)،
+       فالقبول فوري. العدل صار بـ drv_can_see: اللي أخذ طلبات أكثر اليوم يشوف الطلب بعد 30 ثانية. bidWait يبقى احتياط بس */
     const j=await rpc('claim_order2',{p_order:id});
     if(j && j.r==='bid') return bidWait(id, j.end, _2nd);
     _claimWon(id,_2nd,true);
@@ -31817,7 +31818,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v661', seen={}, n=0, q=[], t=null;
+  var VER='v662', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32070,7 +32071,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v661', t0=Date.now();
+  var VER='v662', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
