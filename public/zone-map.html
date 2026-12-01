@@ -36,6 +36,7 @@ body{background:#f5f4f8}
   <div><i style="background:#1D9E75"></i> داخل النطاق — ١٠٠٠ د.ع</div>
   <div style="font-weight:600;color:#555">برّه النطاق: +٢٥٠ لكل ٥٠٠ متر (أعلى شي ٣٠٠٠)</div>
   <div><i style="background:#F97402"></i> نقاط الحدود (٢٩)</div>
+  <div style="font-weight:600;color:#3F0A92">👆 اضغط على أي مكان يطلع رقم موقعه — انسخه ودزه</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -80,6 +81,19 @@ try{ const m=/^#p=(-?[\d.]+),(-?[\d.]+)$/.exec(location.hash||'');
       .bindTooltip('📍 البيت',{permanent:true,direction:'top',offset:[0,-10]}) } }catch(e){}
 function fit(){ const b=poly.getBounds(); if(pin) b.extend(pin.getLatLng()); map.fitBounds(b,{padding:[24,24]}) }
 setTimeout(fit,400);
+/* اضغط على أي مكان — يطلع رقم الموقع ويا زر نسخ (حتى يدزه للإدارة) */
+map.on('click',e=>{
+  const t=e.latlng.lat.toFixed(6)+','+e.latlng.lng.toFixed(6);
+  const box=document.createElement('div'); box.style.cssText='text-align:center;font-weight:800;font-size:14px;direction:ltr';
+  box.textContent='📍 '+t;
+  const btn=document.createElement('button'); btn.textContent='نسخ';
+  btn.style.cssText='display:block;margin:8px auto 0;background:#F97402;color:#fff;border:0;border-radius:10px;padding:8px 18px;font-weight:800;font-size:14px';
+  btn.onclick=ev=>{ ev.stopPropagation();
+    const ok=()=>{ btn.textContent='انسخ ✓' };
+    try{ navigator.clipboard.writeText(t).then(ok,()=>{ btn.textContent='انسخه بإيدك ↑' }) }catch(_){ btn.textContent='انسخه بإيدك ↑' } };
+  box.appendChild(btn);
+  L.popup({closeButton:true}).setLatLng(e.latlng).setContent(box).openOn(map);
+});
 </script>
 </body>
 </html>
