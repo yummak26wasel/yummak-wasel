@@ -17626,8 +17626,9 @@ async function setStatus(id,st){
     const ok=await askConfirm('تأكّد هذا الحجز؟<div style="margin-top:8px;font-size:15px;font-weight:800;color:#5B1FC8">📅 يوصل للزبون '+fmtSched(_sf)+'</div><div style="margin-top:6px;font-size:13px">قبل الموعد بـ 40 دقيقة نگلك «ابدأ جهّز»، والسائق ياخذه بوكته.</div>',{title:'تأكيد الحجز',ok:'إي، أكّد الحجز'});
     if(!ok) return false;
   }
-  /* v655 (عبد): الماركت والكوزمتك ما يطبخون — يقبل مباشرة بدون «الأكل يخلص بعد شكد؟» */
-  else if(st==='accepted' && !_isMarket(myShopDoc)){ _prep=await prepPick(); if(!_prep) return false; }
+  /* v655/v656 (عبد): السوبر ماركت والكوزمتك والمخضر والمستلزمات الطبية والمتاجر ما يطبخون —
+     يقبل مباشرة بدون «الأكل يخلص بعد شكد؟» (يبقى بس للمطاعم والكافيهات والحلويات) */
+  else if(st==='accepted' && !NO_PREP_SEC.includes(shopSec(myShopDoc))){ _prep=await prepPick(); if(!_prep) return false; }
   if(st==='ready' && _sf && Date.now()<_sf-30*60000){ toast('هذا حجز يوصل '+fmtSched(_sf)+' — تگدر تضغط «جاهز» من '+fmtSched(_sf-30*60000)); return false }
   if(st==='ready'){ const _op=(myOrders||[]).find(x=>x.id===id); if(((_op&&_op.items)||[]).some(i=>i&&i.prop&&i.prop.status==='pending')){ toast('أكو بديل ينتظر جواب الزبون — انتظر شوية أو اتصل بيه'); return false } }
   if(st==='ready'){   /* v381: أغراض بالوزن ما انوزنت */
@@ -17930,6 +17931,7 @@ setInterval(()=>{
   if(rp) try{ pausePaint() }catch(e){}
 },1000);
 /* المطعم يختار وقت التحضير وهو يقبل */
+const NO_PREP_SEC=['market','cosmetics','veg','pharmacy','store'];
 function prepPick(){
   return new Promise(res=>{
     let el=document.getElementById('prepSh'); if(!el){ el=document.createElement('div'); el.id='prepSh'; document.body.appendChild(el) }
