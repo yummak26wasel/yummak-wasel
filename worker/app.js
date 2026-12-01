@@ -157,6 +157,43 @@ async function notePush(ids, env) {
   return jres({ ok: true, kind: 'note', notes: ids.length, checked, devices: msgs.length, sent });
 }
 
+/* ═══ 2/12 (worker): نبهان 1/12 — «يطلعلي بس إشعار وما يطلعلي الطلب».
+   إشعار «طلب جاهز / طلب شراء» ينطلق من تلفون المحل أو الزبون لكل السواق. بس اللي ينتظر 30 ثانية (العدل v662 /
+   أولوية الإدارة v663) ما يشوف الطلب لحد ما تخلص. التطبيقات الجديدة (v664) تصفّي بنفسها، بس القديمة (محلات وزباين
+   ما حدّثوا) بعدها تدز للكل — هنا نصفّيها بالسيرفر: الإشعار يروح بس للي يكدر يشوف الطلب هسه، والباقين ترنلهم
+   القاعدة بعد 30 ثانية إذا الطلب بعده ما انأخذ (driver_fair_wave_due). أي خطأ أو بطء = يمر مثل قبل بالضبط. */
+async function fairDriverPush(req, env) {
+  let b = null;
+  try { b = await req.clone().json(); } catch (e) { return null; }
+  if (!b || b.role !== 'driver' || b.user_id || !(b.tag === 'ready' || b.tag === 'special')) return null;
+  const auth = req.headers.get('Authorization') || '';
+  if (!/^Bearer\s+\S+/.test(auth) || !env.API) return null;
+  let pn = null;
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/drv_push_now', {
+      method: 'POST', headers: { apikey: SB_PUB, Authorization: auth, 'Content-Type': 'application/json' },
+      body: '{}', signal: AbortSignal.timeout(3000)
+    });
+    if (r.ok) pn = await r.json();
+  } catch (e) { return null; }
+  if (!pn || pn.all !== false || !Array.isArray(pn.ids)) return null;
+  const ids = pn.ids.map(String).filter(x => UUID_RE.test(x)).slice(0, 40);
+  const h = new Headers(req.headers);
+  if (h.has('Origin')) h.set('Origin', OLD_ORIGIN);
+  h.set('Content-Type', 'application/json'); h.delete('Content-Length');
+  const to = new URL(req.url); to.pathname = '/push';
+  let sent = 0;
+  await Promise.all(ids.map(async id => {
+    const nb = Object.assign({}, b, { user_id: id }); delete nb.role;
+    try {
+      const r = await env.API.fetch(new Request(to.toString(), { method: 'POST', headers: h, body: JSON.stringify(nb) }));
+      const j = await r.json().catch(() => null);
+      sent += (j && Number(j.sent)) || 0;
+    } catch (e) {}
+  }));
+  return jres({ ok: true, sent, fair: true, users: ids.length });
+}
+
 async function nudge(req, env) {
   if (req.method !== 'POST') return jres({ error: 'POST only' }, 405);
   if (!env.PUSH) return jres({ error: 'kv not bound' }, 500);
@@ -506,6 +543,10 @@ export default {
     if (url.pathname === '/_pushtest') return url.searchParams.get('u') ? pushTestUser(env, url.searchParams.get('u'), url.searchParams.get('send') === '1',
                                                 { p: url.searchParams.get('p') || '', noch: url.searchParams.get('ch') === '0' })
                                             : (url.searchParams.get('ios') ? pushTestIos(env) : pushTestAdmin(env));
+    if (url.pathname === '/_api/push' && req.method === 'POST') {   /* 2/12: إشعار السواق العادل */
+      const fr = await fairDriverPush(req, env).catch(() => null);
+      if (fr) return fr;
+    }
     for (const pre in MAP) {
       if (url.pathname !== pre && !url.pathname.startsWith(pre + '/')) continue;
       const svc = env[MAP[pre]];
