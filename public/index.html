@@ -14332,7 +14332,7 @@ function addCart(pid,szName,addQ,optNames,fromSheet){
   const _lbl=[sz?sz.n:'', ..._on].filter(Boolean);
   const _aq=Math.max(1,parseInt(addQ)||1);
   if(_ex) _ex.qty+=_aq;
-  else cart.push(Object.assign({pid:p.id,name:_lbl.length?(p.name+' ('+_lbl.join('، ')+')'):p.name,price:(sz?Number(sz.p):pBase(p))+_osum,qty:_aq,img:p.img||'',desc:p.desc||'',shopId:curShop.id,shopName:curShop.name}, sz?{size:sz.n}:{}, _on.length?{opts:_on}:{}, pKgW(p)?{kg:1,w:pKgW(p)}:{}));
+  else cart.push(Object.assign({pid:p.id,name:_lbl.length?(p.name+' ('+_lbl.join('، ')+')'):p.name,price:(sz?Number(sz.p):pBase(p))+_osum,qty:_aq,img:_varImg(p,{size:sz?sz.n:'',img:''}),desc:p.desc||'',shopId:curShop.id,shopName:curShop.name}, sz?{size:sz.n}:{}, _on.length?{opts:_on}:{}, pKgW(p)?{kg:1,w:pKgW(p)}:{}));
   renderMenu();renderCart();renderSpBar();buzz([10,40,16]); toast('انضاف للسلة');
   try{ window.__trk&&__trk('cart') }catch(e){}
 }
@@ -15944,7 +15944,7 @@ async function reorder(oid){
     }
   });
   if(!items.length) return toast('منتجات هذا الطلب ما عادت متوفرة');
-  items.forEach(it=>{ it.shopName=sh.name; const pp=avail.find(x=>x.id===it.pid); if(pp&&pp.img) it.img=pp.img });   /* v445: اسم المحل والصورة */
+  items.forEach(it=>{ it.shopName=sh.name; const pp=avail.find(x=>x.id===it.pid); if(pp){ const im=_varImg(pp,{size:it.size||'',img:''}); if(im) it.img=im } });   /* v445: اسم المحل والصورة */
   /* v445: إذا السلة بيها طلب من محل ثاني نسأله قبل ما نمسحها */
   if(cart.length && cart.some(c=>c.shopId!==sh.id)){
     const ok=await askConfirm('سلّتك بيها أغراض من محل ثاني. تمسحها وتحط هذا الطلب؟',{title:'اعادة الطلب',ok:'إي، بدّلها'}); if(!ok) return }
@@ -17286,9 +17286,27 @@ function _prodImg(pid){
 function _shopItImg(i){
   if(!i) return '';
   const ps=(myShopDoc&&myShopDoc.products)||[];
-  const p=ps.find(x=>String(x.id)===String(i.pid));
-  if(p && i.size){ try{ const z=pSizes(p).find(z=>z.n===i.size); if(z&&z.img) return z.img }catch(e){} }
-  return i.img || (p&&p.img) || '';
+  return _varImg(ps.find(x=>String(x.id)===String(i.pid)), i);
+}
+/* v675: صورة النوع بالضبط. إذا النوع ما عنده صورة والصورة الرئيسية هي صورة نوع ثاني (مثل تمن كلبهار 900غم
+   وصورته صورة الـ4500) → ما نطلّع صورة، أحسن من صورة غلط */
+function _varImg(p,i){
+  if(!i) return '';
+  let zs=[]; try{ zs=p?pSizes(p):[] }catch(e){}
+  if(i.size && zs.length){
+    const z=zs.find(x=>x.n===i.size); if(z&&z.img) return z.img;
+    const bad=u=>!u||zs.some(x=>x.img===u&&x.n!==i.size);
+    return !bad(i.img)?i.img : !bad(p.img)?p.img : '';
+  }
+  return (p&&p.img)||i.img||'';
+}
+/* v675: عبد اختار — الكمية بمربع برتقالي، والنوع هو العنوان الجبير واسم المنتج تحته */
+function _itBase(i){
+  const nm=String((i&&i.name)||''); if(!i||!i.size) return nm;
+  const sfx=' ('+[i.size,...(Array.isArray(i.opts)?i.opts:[])].join('، ')+')';
+  if(nm.endsWith(sfx)) return nm.slice(0,-sfx.length);
+  try{ const p=((myShopDoc&&myShopDoc.products)||[]).find(x=>String(x.id)===String(i.pid)); if(p&&p.name) return p.name }catch(e){}
+  return nm;
 }
 const _IXSVG='<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 
@@ -17443,12 +17461,15 @@ function renderOrdDet(){
     <div class="odt-sec">${_IXSVG} الأصناف المطلوبة (${its.length})</div>
     ${its.map((i,ix)=>{
       const im=_shopItImg(i), q=Number(i.qty||0), pr=Number(i.price||0);
-      return `<div class="odt-it${i.gone?' sb5-off':''}${i.prop&&i.prop.status==='pending'?' sb5-pend':''}">
-        ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}
-        <div class="odt-ii"><b${i.gone?' class="sb5-gn"':''}>${esc(i.name||'')}</b>${i.size?`<span class="odt-var">النوع: ${esc(i.size)}</span>`:''}
+      const _ops=(Array.isArray(i.opts)&&i.opts.length&&i.size)?`<span class="odt-op1">+ ${esc(i.opts.join('، '))}</span>`:'';
+      return `<div class="odt-it odt-it1${i.gone?' sb5-off':''}${i.prop&&i.prop.status==='pending'?' sb5-pend':''}">
+        <div class="odt-q1" dir="ltr">${q}\u00d7</div>
+        <div class="odt-ii">${i.size
+            ?`<b class="odt-v1${i.gone?' sb5-gn':''}">${esc(i.size)}</b><span class="odt-n1">${esc(_itBase(i))}</span>${_ops}`
+            :`<b${i.gone?' class="sb5-gn"':''}>${esc(i.name||'')}</b>`}
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
-        <div class="odt-qty"><b>\u00d7${q}</b><span>الكمية</span></div>${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
+        ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
       </div>`;
     }).join('')}
 
@@ -17666,7 +17687,7 @@ async function chatSend(oid,me2){
     setTimeout(()=>{ const i2=document.getElementById('och_'+oid); if(i2){ i2.value=''; i2.disabled=false; i2.focus() } },60);
   }catch(e){ toast(errMsg(e)); if(inp) inp.disabled=false }
 }
-function _itImg(o,i){ try{ const sh=(shops||[]).find(s=>s.id===o.shopId); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; const z=pSizes(p).find(z=>z.n===i.size); return (z&&z.img)||p.img||i.img||'' }catch(e){ return i.img||'' } }
+function _itImg(o,i){ try{ const sh=(shops||[]).find(s=>s.id===o.shopId); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImg(p,i) }catch(e){ return i.img||'' } }
 /* الزبون: ملخص «شنو تغيّر بطلبك» — v657: صف واحد لكل مادة، سطر حالة واحد، والفرق بالسعر يسار */
 /* v659: منيو المحل الكبير (مثل بغداد ماركت) ينحمّل بس لمن يحتاجه — نحمّله مرة وحدة حتى تطلع صور المواد */
 function _subImgLoad(o){ try{ const sh=(shops||[]).find(s=>s.id===(o.shopId||o.shop_id)); if(sh && sh.menu_n>0 && !_lmHave(sh) && !sh.__subLm){ sh.__subLm=1; Promise.resolve(_lmLoad(sh)).then(()=>{ try{ renderTrack() }catch(e){} }) } }catch(e){} }
@@ -28322,7 +28343,16 @@ async function initPush(silent){
 .odt-ii{flex:1;min-width:0}
 .odt-ii b{display:block;font-size:15px;font-weight:800;color:#1B1533;margin-bottom:5px;line-height:1.5;
   white-space:normal;overflow-wrap:anywhere}   /* v673: الاسم كامل — قبل ينقص وتختفي «(ملح وخل)» */
-.odt-ii .odt-var{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:99px;background:#FFF1E3;color:#C2410C;font-size:12.5px;font-weight:900}
+/* v675: شكل ١ + ج — الكمية بمربع برتقالي يمين، النوع عنوان جبير، اسم المنتج تحته، الصورة يسار */
+.odt-it1{border-right:5px solid #F97402;align-items:flex-start}
+.odt-it1.sb5-off{border-right-color:#D6D1E2}
+.odt-q1{flex:none;min-width:42px;height:42px;padding:0 7px;box-sizing:border-box;border-radius:12px;background:#F97402;color:#fff;
+  font-family:'Cairo',sans-serif;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.odt-it1.sb5-off .odt-q1{background:#CFC9DC}
+.odt-ii b.odt-v1{font-size:19px;font-weight:900;line-height:1.35;margin-bottom:1px;color:#1B1533}
+.odt-ii .odt-n1{display:block;font-size:14px;font-weight:800;color:#5B5470;line-height:1.5;margin-bottom:5px;white-space:normal;overflow-wrap:anywhere}
+.odt-ii .odt-op1{display:block;font-size:13px;font-weight:800;color:#C2410C;margin:-2px 0 5px}
+html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-ii .odt-n1{color:#B9B2CF}html[data-theme=dark] .odt-ii .odt-op1{color:#FDBA74}
 .odt-ii .pr{font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;color:var(--o);
   line-height:1.35}
 .odt-ii .un{display:block;font-size:11.5px;color:#9C93B2;font-weight:600;margin-top:2px}
@@ -32208,7 +32238,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v674', seen={}, n=0, q=[], t=null;
+  var VER='v675', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32461,7 +32491,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v674', t0=Date.now();
+  var VER='v675', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
