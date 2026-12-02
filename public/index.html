@@ -876,6 +876,10 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .bx2-av{flex:none;width:34px;height:34px;border-radius:50%;background:#F3EEFF;color:#5B1FC8;display:flex;align-items:center;justify-content:center;font-weight:900}
 .bx2-ms em{font-style:normal;font-size:11.5px;font-weight:900;color:#B42318;background:#FDECEC;border-radius:99px;padding:3px 10px}
 .bx2-load{padding:22px 8px;text-align:center;color:#8C86A0;font-weight:700;font-size:13px}
+.bx2-pa .wa{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 4px;font:900 12.5px Cairo,Tahoma,sans-serif;background:#E9F9EF;color:#128C4A;border:1.5px solid #BDEBCF;text-decoration:none}
+.bx2-pa .wa svg{width:16px;height:16px}
+.bx2-wa{flex:none;width:36px;height:36px;border-radius:50%;background:#E9F9EF;color:#128C4A;border:1.5px solid #BDEBCF;display:flex;align-items:center;justify-content:center}
+.bx2-wa svg{width:18px;height:18px}
 /* v670: مربع «شكد دفع؟» للتأمينات */
 .dep-adm button.e{background:#fff;color:#5B2BC9;border:1px solid #DDD3F5}
 .dep-adm span b{font-weight:900;white-space:nowrap}
@@ -10700,11 +10704,21 @@ async function openBoxAdmin(sel){
     +(ck.length?`<div class="bx2-grid">`+ck.map(c=>{ const L=ST[c.status]||ST.pending;
       return `<div class="bx2-ph ${L[1]}"><div class="bx2-pim"><img data-ref="${esc(c.photo)}" alt="" onclick="this.closest('.bx2-pim').classList.toggle('big')"><span class="bx2-st ${L[1]}">${L[0]}</span></div>
         <div class="bx2-pm"><b>${esc(c.name||'سائق')}</b><small>${BXI.clock}${tm(c.at)}</small></div>
-        <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button></div></div>`
+        <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button>${_bxWa(c,c.status==='rejected'?'no':'')?`<a class="wa" href="${_bxWa(c,c.status==='rejected'?'no':'')}" target="_blank" rel="noopener">${BX_WA}راسله واتساب</a>`:''}</div></div>`
     }).join('')+`</div>`:'')
-    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${m.live_min!=null?('فتح التطبيق قبل '+m.live_min+' د'):''}</small></div><em>ما صوّر</em></div>`).join(''):'')
+    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${m.live_min!=null?('فتح التطبيق قبل '+m.live_min+' د'):''}</small></div><em>ما صوّر</em>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
     +(!ck.length&&!ms.length?'<div class="bx2-load">ماكو سواق مداومين بهاي الفترة</div>':'');
   body.querySelectorAll('.bx2-pim img').forEach(async im=>{ try{ const u=await docUrl(im.dataset.ref); if(u) im.src=u }catch(e){} });
+}
+/* v678: عبد 3/12 — «خل زر أكدر أراسلهم»: واتساب للسايق من شاشة الصناديق، والرسالة مكتوبة جاهزة */
+const BX_WA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg>';
+function _bxWa(m,kind){
+  const d=dvbWa(m&&m.phone); if(!d||d.length<11) return '';
+  const nm=String((m&&m.name)||'').trim().split(/\s+/)[0]||'';
+  const t=kind==='miss'?`هلا ${nm} 🌹 صوّر صندوق التوصيل من التطبيق حتى توصلك طلبات المطاعم 📦`
+        :kind==='no'?`هلا ${nm} 🌹 صورة صندوق التوصيل ما انقبلت — صوّر الصندوق مرة ثانية من التطبيق 📦`
+        :`هلا ${nm} 🌹 `;
+  return 'https://wa.me/'+d+'?text='+encodeURIComponent(t);
 }
 async function boxReview(id,ok,btn){
   if(btn) btn.disabled=true;
@@ -32240,7 +32254,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v677', seen={}, n=0, q=[], t=null;
+  var VER='v678', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32493,7 +32507,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v677', t0=Date.now();
+  var VER='v678', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
