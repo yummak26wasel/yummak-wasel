@@ -12062,16 +12062,29 @@ function dofCheckGone(){
     if(!window._dofWT){ window._dofWT=setTimeout(dofCheckGone,1800); return }   /* ننطي وقت للقائمتين يتحملن */
     const w=dofWant; dofWant='';
     try{ history.replaceState(null,'',location.pathname) }catch(e){}
+    /* v669: نبهان — قبل طلب اشتريلي، وبعدين ضغط على إشعاره، فطلعتله «الطلب أخذه سائق ثاني» وحسبها طلب جديد فاته.
+       إذا الطلب عنده هو: نگله «هذا الطلب عندك». وإذا هو مشغول بطلب: ما نگول «أخذه سائق ثاني» */
+    if(_dofMine(w)){ toast('✓ هذا الطلب عندك — شوفه بطلباتك'); return }
     let f=(availOrders||[]).find(x=>x.id===w), sp=false;
     if(!f){ f=(specialAvailOrders||[]).find(x=>x.id===w); sp=!!f }
+    const exact=!!f;
     if(!f && (availOrders||[]).length) f=availOrders[0];
     if(!f && (specialAvailOrders||[]).length){ f=specialAvailOrders[0]; sp=true }
-    if(f && !dofActive()) dofShow(f,sp); else if(w) toast('الطلب أخذه سائق ثاني');
+    if(dofActive()) return;   /* عنده طلب شغّال — الطلب الثاني (إذا مسموح) يطلعله بالقائمة وحده */
+    if(f){ if(!exact && /^[0-9a-f-]{36}$/i.test(w)) toast('ذاك الطلب انأخذ — هذا طلب ثاني متاح'); dofShow(f,sp) }
+    else if(/^[0-9a-f-]{36}$/i.test(w)) toast('الطلب أخذه سائق ثاني');
+    else toast('ماكو طلب متاح هسه');
     return;
   }
   if(!dofCur) return;
   const L=dofCur.sp?(specialAvailOrders||[]):(availOrders||[]);
-  if(!L.some(x=>x.id===dofCur.o.id)){ dofClose(false); toast('الطلب أخذه سائق ثاني') }
+  if(!L.some(x=>x.id===dofCur.o.id)){ const _m=_dofMine(dofCur.o.id); dofClose(false); if(!_m) toast('الطلب أخذه سائق ثاني') }
+}
+function _dofMine(id){
+  if(!id) return false;
+  try{ if((myOrders||[]).some(o=>o.id===id && (!o.driver_id || o.driver_id===uid || o.driverUid===uid))) return true }catch(e){}
+  try{ if(typeof mySpecialOrders!=='undefined' && (mySpecialOrders||[]).some(o=>o.id===id)) return true }catch(e){}
+  return false;
 }
 /* كل دقيقة: إذا اكو طلب جاهز ومحد أخذه — يرجع يرن (إذا السائق شغّال وما عنده توصيلة) */
 setInterval(()=>{
@@ -14805,9 +14818,9 @@ async function submitSpecialOrder(){
     date:new Date().toLocaleString('ar-IQ')
   };
   try{
-    await db.collection('specialOrders').add(o);
+    const _spRef=await db.collection('specialOrders').add(o);   /* v669: رقم الطلب يروح ويا الإشعار — يفتح نفس الطلب */
     try{ window.__sbKick && window.__sbKick('special_orders') }catch(e){}
-    pushDrivers('<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> طلب شراء جديد',market+' <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg> '+me.addr,{type:'special', shop:String(market||''), addr:String(me.addr||''), total:String(Math.max(0,fee-_com))});
+    pushDrivers('<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> طلب شراء جديد',market+' <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg> '+me.addr,{type:'special', order_id:String((_spRef&&_spRef.id)||''), shop:String(market||''), addr:String(me.addr||''), total:String(Math.max(0,fee-_com))});
     toast('انرسل طلبك للسواق');
     setTimeout(npAsk, 900);
     document.querySelectorAll('#cApp .page').forEach(x=>x.classList.remove('on'));
@@ -31888,7 +31901,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v668', seen={}, n=0, q=[], t=null;
+  var VER='v669', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32141,7 +32154,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v668', t0=Date.now();
+  var VER='v669', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
