@@ -207,7 +207,9 @@ async function fairDriverPush(req, env) {
   try {
     const r = await fetch(SB_URL + '/rest/v1/rpc/drv_push_now', {
       method: 'POST', headers: { apikey: SB_PUB, Authorization: auth, 'Content-Type': 'application/json' },
-      body: '{}', signal: AbortSignal.timeout(3000)
+      /* v674: رقم الطلب من الرابط (?dof=…) — طلب المطعم ما يرن للي ما صوّر صندوق */
+      body: JSON.stringify((() => { const m = String(b.url || '').match(/[?&]dof=([0-9a-f-]{36})/i); return m ? { p_order: m[1] } : {}; })()),
+      signal: AbortSignal.timeout(3000)
     });
     if (r.ok) pn = await r.json();
   } catch (e) { return null; }
