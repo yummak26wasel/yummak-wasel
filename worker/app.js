@@ -157,6 +157,41 @@ async function notePush(ids, env) {
   return jres({ ok: true, kind: 'note', notes: ids.length, checked, devices: msgs.length, sent });
 }
 
+/* ═══ v671: عبد 2/12 — «زر استلم الفلوس / أكّد استلام الفلوس مزعج… يدك مثل إشعار طلب، السواق والمحل عبالهم طلب جديد».
+   leemak-api يدز كل إشعارات التطبيق على قناة «orders» (صوت الطلب + هزّة طويلة). إشعارات الفلوس هنا ندزها
+   إحنا بدون قناة الطلبات → تطلع على القناة العادية بصوت إشعار عادي. الطلبات نفسها تبقى مثل ما هي.
+   أي خطأ = يمر لـ leemak-api مثل قبل. */
+const QUIET_T = new Set(['cash', 'cash_ok', 'staff_cash', 'com', 'deposit', 'pay_ok', 'pay_remind', 'pay_rejected', 'comp', 'disc']);
+async function quietPush(req, env) {
+  let b = null;
+  try { b = await req.clone().json(); } catch (e) { return null; }
+  if (!b || !QUIET_T.has(String(b.tag || '')) || !UUID_RE.test(String(b.user_id || '')) || !env.PUSH) return null;
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!jwt) return null;
+  const ur = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt }, signal: AbortSignal.timeout(4000) });
+  if (!ur.ok) return null;                              /* مو مسجّل — leemak-api يرفضه مثل قبل */
+  const uid = String(b.user_id);
+  const L = await env.PUSH.list({ prefix: 'u:' + uid + ':' });
+  let idx = null; try { idx = await pushIndex(env); } catch (e) {}
+  const msgs = [];
+  for (const k of L.keys) {
+    const md = k.metadata || {};
+    const e = [k.name, md.p || '', md.r || '', md.s || ''];
+    let tag = '';
+    if (idx) { try { tag = await acctTag(env, idx, e, uid, b.tag, ''); } catch (x) { tag = ''; } }
+    if (tag === null) continue;
+    const t = await env.PUSH.get(k.name);
+    if (!t) continue;
+    msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 80), body: String(b.body || '').slice(0, 400),
+                priority: 'high', sound: 'default', data: { url: b.url || '/', tag: String(b.tag), type: String(b.tag) } });
+  }
+  if (!msgs.length) return jres({ ok: true, sent: 0, quiet: true });
+  const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(msgs) });
+  const j = await r.json().catch(() => null);
+  const sent = ((j && j.data) || []).filter(x => x && x.status === 'ok').length;
+  return jres({ ok: true, sent, quiet: true });
+}
+
 /* ═══ 2/12 (worker): نبهان 1/12 — «يطلعلي بس إشعار وما يطلعلي الطلب».
    إشعار «طلب جاهز / طلب شراء» ينطلق من تلفون المحل أو الزبون لكل السواق. بس اللي ينتظر 30 ثانية (العدل v662 /
    أولوية الإدارة v663) ما يشوف الطلب لحد ما تخلص. التطبيقات الجديدة (v664) تصفّي بنفسها، بس القديمة (محلات وزباين
@@ -549,6 +584,10 @@ export default {
     if ((url.pathname === '/_api/push' || url.pathname === '/_otp/push') && req.method === 'POST') {
       let b = null; try { b = await req.clone().json(); } catch (e) {}
       if (b && b.tag === 'new_order' && /ينتظر قبولك/.test(String(b.title || ''))) return jres({ ok: true, sent: 0, skipped: 'nudge' });
+    }
+    if (url.pathname === '/_api/push' && req.method === 'POST') {   /* v671: إشعارات الفلوس بصوت عادي */
+      const qr = await quietPush(req, env).catch(() => null);
+      if (qr) return qr;
     }
     if (url.pathname === '/_api/push' && req.method === 'POST') {   /* 2/12: إشعار السواق العادل */
       const fr = await fairDriverPush(req, env).catch(() => null);
