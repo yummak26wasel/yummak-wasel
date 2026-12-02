@@ -12081,7 +12081,7 @@ function drvStackMode(){
   if(!me||me.role!=='driver') return false;
   if(typeof mySpecialOrders!=='undefined' && (mySpecialOrders||[]).some(o=>['assigned','purchased','arrived'].includes(o.status))) return false;
   const a=(myOrders||[]).filter(o=>['assigned','ontheway','arrived'].includes(o.status));
-  return a.length===1 && a[0].status==='assigned';
+  return a.length===1 && (a[0].status==='assigned' || a[0].status==='ontheway');   /* v677: ضغط «استلمت» وبعده بالمحل — السيرفر يقرر (≤200م من المحل، ≤8 دقايق) */
 }
 function drvCanStack(id){ return drvStackMode() && drvStackIds.has(String(id)) && (availOrders||[]).some(o=>o.id===id) }
 function drvAvailList(){ return drvBusy() ? (availOrders||[]).filter(o=>drvCanStack(o.id)) : (availOrders||[]) }
@@ -18877,7 +18877,7 @@ let _amMap=null, _amLayer=null, _amMe=null, _amMeAt=0, _amFitKey='', _amSel=null
 const _amSkip=new Set();
 const _AM_ME_ICON=()=>L.divIcon({className:'',iconSize:[76,76],iconAnchor:[38,38],html:'<div style="width:76px;height:76px;border-radius:50%;background:rgba(124,58,237,.22);display:flex;align-items:center;justify-content:center"><div style="width:24px;height:24px;border-radius:50%;background:#5B21B6;border:4px solid #fff;box-shadow:0 2px 8px rgba(63,10,146,.45)"></div></div>'});
 let _amFull=false;
-function _amH(){ return (availOrders||[]).some(o=>!_amSkip.has(o.id)&&o.shopLoc&&o.shopLoc.lat) ? 'clamp(300px,44vh,460px)' : '230px' }
+function _amH(){ return drvAvailList().some(o=>!_amSkip.has(o.id)&&o.shopLoc&&o.shopLoc.lat) ? 'clamp(300px,44vh,460px)' : '230px' }
 function amExpand(){
   const b=document.getElementById('availMapBox'), el=document.getElementById('availMap'); if(!b||!el||!_amMap) return;
   _amFull=true; b.classList.add('am-full');
@@ -18903,7 +18903,7 @@ function amCollapse(){
 function _amDistM(o){ return (_amMe&&o.shopLoc&&o.shopLoc.lat) ? _dist(_amMe,o.shopLoc) : null }
 function _amDistTxt(m){ return m==null?'':(m<1000 ? (Math.round(m/10)*10)+' م' : (m/1000).toFixed(1)+' كم') }
 function _amPick(){
-  const l=(availOrders||[]).filter(o=>!_amSkip.has(o.id)); if(!l.length) return null;
+  const l=drvAvailList().filter(o=>!_amSkip.has(o.id)); if(!l.length) return null;   /* v677: عنده طلب → بس اللي يگدر ياخذه (قبل يطلعله «قبول الطلب» وبعدين يرفض) */
   const s=l.find(o=>o.id===_amSel); if(s) return s;
   return l.slice().sort((a,b)=>(_amDistM(a)??1e12)-(_amDistM(b)??1e12))[0];
 }
@@ -18927,7 +18927,7 @@ function amRecenter(){
 }
 async function renderAvailMap(gate){
   const box=document.getElementById('availMapBox'); if(!box) return;
-  const pts=(availOrders||[]).filter(o=>!_amSkip.has(o.id)&&o.shopLoc&&o.shopLoc.lat&&o.shopLoc.lng);
+  const pts=drvAvailList().filter(o=>!_amSkip.has(o.id)&&o.shopLoc&&o.shopLoc.lat&&o.shopLoc.lng);
   if(gate || me.duty===false){ if(_amFull) amCollapse(); box.style.display='none'; const _n0=document.getElementById('nearestOrder'); if(_n0) _n0.style.cssText=''; _amSyncMode(); return }
   box.style.display='block'; _amSyncMode();
   const _nb=document.getElementById('nearestOrder'); if(_nb){ _nb.style.cssText=_nb.innerHTML.trim()?'position:relative;z-index:1100;margin-top:-34px':'' }
@@ -19224,9 +19224,10 @@ function _renderDriverBody(){
   if(dNo) dNo.textContent = onDuty ? 'جاهز لاستلام الطلبات' : 'اضغط لتفعيل الاستلام';
 
   const ac=document.getElementById('availCnt');
-  if(ac){ ac.style.display=availOrders.length?'flex':'none'; ac.textContent=availOrders.length }
+  const _avN=drvAvailList().length;
+  if(ac){ ac.style.display=_avN?'flex':'none'; ac.textContent=_avN }
   const ac2=document.getElementById('availCnt2');
-  if(ac2) ac2.textContent=availOrders.length;
+  if(ac2) ac2.textContent=_avN;
   const mc=document.getElementById('mineCnt');
   if(mc){ mc.style.display=mine.length?'flex':'none'; mc.textContent=mine.length }
 
@@ -32239,7 +32240,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v676', seen={}, n=0, q=[], t=null;
+  var VER='v677', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32492,7 +32493,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v676', t0=Date.now();
+  var VER='v677', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
