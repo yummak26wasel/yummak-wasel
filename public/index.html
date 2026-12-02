@@ -17461,12 +17461,13 @@ function renderOrdDet(){
     <div class="odt-sec">${_IXSVG} الأصناف المطلوبة (${its.length})</div>
     ${its.map((i,ix)=>{
       const im=_shopItImg(i), q=Number(i.qty||0), pr=Number(i.price||0);
+      const _bn=i.size?_itBase(i):'', _vt=!!i.size && _bn.trim()!==String(i.size).trim();   /* «لغم بركر (لغم بركر)» → اسم واحد بس */
       const _ops=(Array.isArray(i.opts)&&i.opts.length&&i.size)?`<span class="odt-op1">+ ${esc(i.opts.join('، '))}</span>`:'';
       return `<div class="odt-it odt-it1${i.gone?' sb5-off':''}${i.prop&&i.prop.status==='pending'?' sb5-pend':''}">
         <div class="odt-q1" dir="ltr">${q}\u00d7</div>
-        <div class="odt-ii">${i.size
-            ?`<b class="odt-v1${i.gone?' sb5-gn':''}">${esc(i.size)}</b><span class="odt-n1">${esc(_itBase(i))}</span>${_ops}`
-            :`<b${i.gone?' class="sb5-gn"':''}>${esc(i.name||'')}</b>`}
+        <div class="odt-ii">${_vt
+            ?`<b class="odt-v1${i.gone?' sb5-gn':''}">${esc(i.size)}</b><span class="odt-n1">${esc(_bn)}</span>${_ops}`
+            :`<b${i.gone?' class="sb5-gn"':''}>${esc(i.size?_bn:(i.name||''))}</b>${_ops}`}
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
         ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
@@ -32238,7 +32239,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v675', seen={}, n=0, q=[], t=null;
+  var VER='v676', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32491,7 +32492,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v675', t0=Date.now();
+  var VER='v676', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
