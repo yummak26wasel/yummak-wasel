@@ -23423,6 +23423,10 @@ function renderAdmin(){
   const pendDrv=allUsers.filter(u=>u.role==='driver'&&u.approved!==true);
   const n=pendShops.length+pendDrv.length;
   const jb=document.getElementById('joinCnt'); jb.style.display=n?'flex':'none'; jb.textContent=n;
+  /* 2/12 (عبد، فيديو): «المشتركين» و«الانضمام» جانت تنرسم بالشكل القديم أول، وبعدين تتبدّل بالجديد — فيبين شي غلط لحظة ويرجع.
+     هسه الجديد ينرسم على طول. الشكل القديم يبقى بس احتياط إذا الجديد خرب */
+  let _n2=false; try{ renderJoin2(); renderPeople2(); _n2=true }catch(e){ console.warn('people2',e) }
+  if(!_n2){
   document.getElementById('aPending').innerHTML = n? (
     pendShops.map(sh=>`<div class="adm warn">
       ${sh.img?`<img loading="lazy" decoding="async" src="${sh.img}" style="width:100%;height:110px;object-fit:cover;border-radius:11px;margin-bottom:8px">`:''}
@@ -23457,8 +23461,8 @@ function renderAdmin(){
           ${d&&d.count?`<button class="btn o" onclick="settle('${u.uid}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v1"/><path d="M3 8.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 10.5h-4a1.8 1.8 0 0 0 0 3.6h4z"/></svg> استلمت العمولة</button>`:''}
           <button class="btn ${u.blocked?'':'d'}" onclick="blockUser('${u.uid}',${!u.blocked})">${u.blocked?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg> تفعيل':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9.5 5v14M14.5 5v14"/></svg> إيقاف'}</button> </div></div>`}).join('');
   }
-  setTimeout(()=>{ try{ renderJoin2(); renderPeople2() }catch(e){ console.warn('people2',e) } },0);
   document.getElementById('aPeople').innerHTML=list||'<div class="empty"><div class="e"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.8-3.3 3.3-5 6-5s5.2 1.7 6 5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.6M17.5 14.9c2 .6 3.4 2.2 3.9 4.6"/></svg></div><p>ما بيه أحد</p></div>';
+  }
 
   try{ renderAOrders() }catch(e){ __silent(e,'aoRender') }   /* v347 */
 }
@@ -32194,7 +32198,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v672', seen={}, n=0, q=[], t=null;
+  var VER='v673', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32447,7 +32451,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v672', t0=Date.now();
+  var VER='v673', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
