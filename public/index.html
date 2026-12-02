@@ -876,6 +876,9 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .bx2-av{flex:none;width:34px;height:34px;border-radius:50%;background:#F3EEFF;color:#5B1FC8;display:flex;align-items:center;justify-content:center;font-weight:900}
 .bx2-ms em{font-style:normal;font-size:11.5px;font-weight:900;color:#B42318;background:#FDECEC;border-radius:99px;padding:3px 10px}
 .bx2-load{padding:22px 8px;text-align:center;color:#8C86A0;font-weight:700;font-size:13px}
+.bx2-stats .ok i{font-style:normal;font-size:10.5px;font-weight:800;opacity:.75}.bx2-stats .ok.on{box-shadow:0 0 0 2px #0E9F6E inset}
+.bx2-ph{transition:opacity .25s,transform .25s}.bx2-ph.bx2-gone{opacity:0;transform:scale(.9)}
+.bx2-done{margin:4px 0 8px;padding:14px;border-radius:14px;background:#EAF8EF;color:#0E7A53;font-weight:900;font-size:14px;text-align:center}
 .bx2-pa .wa{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 4px;font:900 12.5px Cairo,Tahoma,sans-serif;background:#E9F9EF;color:#128C4A;border:1.5px solid #BDEBCF;text-decoration:none}
 .bx2-pa .wa svg{width:16px;height:16px}
 .bx2-wa{flex:none;width:36px;height:36px;border-radius:50%;background:#E9F9EF;color:#128C4A;border:1.5px solid #BDEBCF;display:flex;align-items:center;justify-content:center}
@@ -10677,11 +10680,11 @@ async function openPushAdmin(tab){
 }
 /* ═══ v674: الإدارة — صور صناديق السواق (الصبح والعصر). ✓ توافق · ✗ ترفض → السائق يوصله إشعار ويصوّر مرة ثانية،
    ولحد ما يصوّر ما توصله طلبات المطاعم ═══ */
-let _bxSel=null;
-async function openBoxAdmin(sel){
-  if(sel!==undefined) _bxSel=sel;
+let _bxSel=null, _bxShowOk=false;   /* v679: الصور اللي انقبلت تختفي (عبد) — تطلع بس إذا ضغط مربع «موافق» */
+async function openBoxAdmin(sel,quiet){
+  if(sel) _bxSel=sel; else if(!quiet){ _bxSel=null; _bxShowOk=false }   /* من زر «صور صناديق السواق» ← دايماً الفترة الحالية */
   const el=_stSheet('boxAdm');
-  el.innerHTML=`<div class="szcard tm-card bx2-adm"><button class="szx" onclick="document.getElementById('boxAdm').classList.remove('on')">×</button>
+  if(!(quiet && el.querySelector('.bx2-body'))) el.innerHTML=`<div class="szcard tm-card bx2-adm"><button class="szx" onclick="document.getElementById('boxAdm').classList.remove('on')">×</button>
     <div class="bx2-ah"><div class="bx2-ic">${BXI.box}</div><div><b>صور صناديق السواق</b><small id="bxDay">…</small></div></div>
     <div class="bx2-seg" id="bxTabs"></div>
     <div class="bx2-body"><div class="bx2-load">جاري التحميل…</div></div></div>`;
@@ -10695,13 +10698,15 @@ async function openBoxAdmin(sel){
   document.getElementById('bxTabs').innerHTML=['am','pm'].map(k=>`<button class="${k===cur?'on':''}" onclick="openBoxAdmin({day:'${day}',slot:'${k}'})">${k==='am'?'الصبح':'العصر'}<small>${k==='am'?'٥ص – ٣ع':'٣ع – ٥ص'}</small></button>`).join('');
   const ck=Array.isArray(r.checks)?r.checks:[], ms=Array.isArray(r.missing)?r.missing:[];
   const nP=ck.filter(c=>c.status==='pending').length, nO=ck.filter(c=>c.status==='ok').length;
+  const vis=ck.filter(c=>c.status!=='ok' || _bxShowOk);
   const tm=t=>{ try{ return new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } };
   const ST={pending:['ينتظر','pe'],ok:['موافق','ok'],rejected:['مرفوضة','no']};
   const ini=n=>esc(String(n||'؟').trim().charAt(0));
   const body=el.querySelector('.bx2-body');
   body.innerHTML=(r.rule_on?'':'<div class="bx2-info">القاعدة تبدي باچر ٥ الصبح — السواق يكدرون يصوّرون من هسه</div>')
-    +`<div class="bx2-stats"><div class="pe"><b>${nP}</b><span>ينتظر مراجعتك</span></div><div class="ok"><b>${nO}</b><span>موافق</span></div><div class="no"><b>${ms.length}</b><span>ما صوّروا</span></div></div>`
-    +(ck.length?`<div class="bx2-grid">`+ck.map(c=>{ const L=ST[c.status]||ST.pending;
+    +`<div class="bx2-stats"><div class="pe"><b>${nP}</b><span>ينتظر مراجعتك</span></div><div class="ok${_bxShowOk?' on':''}"${nO?` onclick="_bxShowOk=!_bxShowOk;openBoxAdmin(null,true)" style="cursor:pointer"`:''}><b>${nO}</b><span>موافق</span>${nO?`<i>${_bxShowOk?'اخفيها':'اضغط تشوفها'}</i>`:''}</div><div class="no"><b>${ms.length}</b><span>ما صوّروا</span></div></div>`
+    +(ck.length&&!vis.length?'<div class="bx2-done">✓ راجعت كل الصور</div>':'')
+    +(vis.length?`<div class="bx2-grid">`+vis.map(c=>{ const L=ST[c.status]||ST.pending;
       return `<div class="bx2-ph ${L[1]}"><div class="bx2-pim"><img data-ref="${esc(c.photo)}" alt="" onclick="this.closest('.bx2-pim').classList.toggle('big')"><span class="bx2-st ${L[1]}">${L[0]}</span></div>
         <div class="bx2-pm"><b>${esc(c.name||'سائق')}</b><small>${BXI.clock}${tm(c.at)}</small></div>
         <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button>${_bxWa(c,c.status==='rejected'?'no':'')?`<a class="wa" href="${_bxWa(c,c.status==='rejected'?'no':'')}" target="_blank" rel="noopener">${BX_WA}راسله واتساب</a>`:''}</div></div>`
@@ -10722,7 +10727,9 @@ function _bxWa(m,kind){
 }
 async function boxReview(id,ok,btn){
   if(btn) btn.disabled=true;
-  try{ await rpc('admin_box_review',{p_id:id,p_ok:!!ok}); toast(ok?'✓ وافقت على الصورة':'✗ انرفضت — السائق يوصله إشعار يصوّر مرة ثانية'); openBoxAdmin() }
+  try{ await rpc('admin_box_review',{p_id:id,p_ok:!!ok}); toast(ok?'✓ وافقت على الصورة':'✗ انرفضت — السائق يوصله إشعار يصوّر مرة ثانية');
+    const card=btn&&btn.closest('.bx2-ph');
+    if(ok && card && !_bxShowOk){ card.classList.add('bx2-gone'); setTimeout(()=>openBoxAdmin(null,true),260) } else openBoxAdmin(null,true) }
   catch(e){ if(btn) btn.disabled=false; toast(errMsg(e)) }
 }
 
@@ -32254,7 +32261,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v678', seen={}, n=0, q=[], t=null;
+  var VER='v679', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32507,7 +32514,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v678', t0=Date.now();
+  var VER='v679', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
