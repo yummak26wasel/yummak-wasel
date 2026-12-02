@@ -543,6 +543,13 @@ export default {
     if (url.pathname === '/_pushtest') return url.searchParams.get('u') ? pushTestUser(env, url.searchParams.get('u'), url.searchParams.get('send') === '1',
                                                 { p: url.searchParams.get('p') || '', noch: url.searchParams.get('ch') === '0' })
                                             : (url.searchParams.get('ios') ? pushTestIos(env) : pushTestAdmin(env));
+    /* v668: المحلات «نسطر راسهم» — تلفون الزبون جان يدز «⏰ طلب ينتظر قبولك» كل 45 ثانية، وما يدري إذا المحل قبل
+       (تطبيقه بالخلفية) فيضل يرن حتى بعد القبول. التذكير هسه من السيرفر بس (nudge_due — يعرف حالة الطلب).
+       هنا نرمي تذكيرات تلفونات الزباين القديمة اللي بعدها ما تحدّثت. */
+    if ((url.pathname === '/_api/push' || url.pathname === '/_otp/push') && req.method === 'POST') {
+      let b = null; try { b = await req.clone().json(); } catch (e) {}
+      if (b && b.tag === 'new_order' && /ينتظر قبولك/.test(String(b.title || ''))) return jres({ ok: true, sent: 0, skipped: 'nudge' });
+    }
     if (url.pathname === '/_api/push' && req.method === 'POST') {   /* 2/12: إشعار السواق العادل */
       const fr = await fairDriverPush(req, env).catch(() => null);
       if (fr) return fr;
