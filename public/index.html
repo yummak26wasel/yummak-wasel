@@ -17281,6 +17281,15 @@ function _prodImg(pid){
   const p=ps.find(x=>String(x.id)===String(pid));
   return (p&&p.img)||'';
 }
+/* v673: عبد — «الناس تطلب شي والصورة غير شي». شاشة المحل جانت تجيب الصورة الرئيسية للمنتج (برنكلز كاتشب)
+   حتى لو الزبون اختار نوع ثاني (ملح وخل / بابريكا). هسه: صورة النوع اللي انطلب بالضبط */
+function _shopItImg(i){
+  if(!i) return '';
+  const ps=(myShopDoc&&myShopDoc.products)||[];
+  const p=ps.find(x=>String(x.id)===String(i.pid));
+  if(p && i.size){ try{ const z=pSizes(p).find(z=>z.n===i.size); if(z&&z.img) return z.img }catch(e){} }
+  return i.img || (p&&p.img) || '';
+}
 const _IXSVG='<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 
 /* كرت الطلب المختصر */
@@ -17300,7 +17309,7 @@ function _ordCard0(o){
   const _oph=_end?'':o.phone, _ocu=_end?'':o.customer;
   const its=o.items||[];
   const thumbs=its.slice(0,3).map(i=>{
-    const im=_prodImg(i.pid);
+    const im=_shopItImg(i);
     return im?`<img src="${im}" alt="">`:`<div class="tx">${_IXSVG}</div>`;
   }).join('');
 
@@ -17433,10 +17442,10 @@ function renderOrdDet(){
 
     <div class="odt-sec">${_IXSVG} الأصناف المطلوبة (${its.length})</div>
     ${its.map((i,ix)=>{
-      const im=_prodImg(i.pid), q=Number(i.qty||0), pr=Number(i.price||0);
+      const im=_shopItImg(i), q=Number(i.qty||0), pr=Number(i.price||0);
       return `<div class="odt-it${i.gone?' sb5-off':''}${i.prop&&i.prop.status==='pending'?' sb5-pend':''}">
         ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}
-        <div class="odt-ii"><b${i.gone?' class="sb5-gn"':''}>${esc(i.name||'')}</b>
+        <div class="odt-ii"><b${i.gone?' class="sb5-gn"':''}>${esc(i.name||'')}</b>${i.size?`<span class="odt-var">النوع: ${esc(i.size)}</span>`:''}
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
         <div class="odt-qty"><b>\u00d7${q}</b><span>الكمية</span></div>${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
@@ -28311,8 +28320,9 @@ async function initPush(silent){
 #imgView .iv-x{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .odt-it .ix{background:var(--g3);color:#B9AECB;display:flex;align-items:center;justify-content:center}
 .odt-ii{flex:1;min-width:0}
-.odt-ii b{display:block;font-size:15px;font-weight:800;color:#1B1533;margin-bottom:5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odt-ii b{display:block;font-size:15px;font-weight:800;color:#1B1533;margin-bottom:5px;line-height:1.5;
+  white-space:normal;overflow-wrap:anywhere}   /* v673: الاسم كامل — قبل ينقص وتختفي «(ملح وخل)» */
+.odt-ii .odt-var{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:99px;background:#FFF1E3;color:#C2410C;font-size:12.5px;font-weight:900}
 .odt-ii .pr{font-family:'Cairo',sans-serif;font-size:17px;font-weight:800;color:var(--o);
   line-height:1.35}
 .odt-ii .un{display:block;font-size:11.5px;color:#9C93B2;font-weight:600;margin-top:2px}
@@ -32198,7 +32208,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v673', seen={}, n=0, q=[], t=null;
+  var VER='v674', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32451,7 +32461,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v673', t0=Date.now();
+  var VER='v674', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
