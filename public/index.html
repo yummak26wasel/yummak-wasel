@@ -15218,7 +15218,10 @@ function renderSpecialDriverOrders(){
           <div><span>أرباحك من هذا الطلب</span><b>${earn.toLocaleString()} د.ع</b></div>
         </div>
       </div>
-      <div class="spc-hint">اضغط حتى تشوف القائمة كاملة ‹</div>
+      <div style="display:flex;gap:9px;margin-top:11px">
+        <button class="av-go" style="flex:1;margin-top:0;background:rgba(255,255,255,.16);box-shadow:none" onclick="event.stopPropagation();spDrvOpen('${o.id}')">القائمة</button>
+        <button class="av-go" style="flex:2;margin-top:0" onclick="event.stopPropagation();spDrvAccept('${o.id}',this)">قبول الطلب</button>
+      </div>
     </div>`;
   }).join('');
 }
@@ -32587,7 +32590,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v692', seen={}, n=0, q=[], t=null;
+  var VER='v693', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32844,7 +32847,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v692', t0=Date.now();
+  var VER='v693', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
