@@ -833,7 +833,8 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .bx2-tips>div{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:#4A4360}
 .bx2-tips i{flex:none;width:32px;height:32px;border-radius:10px;background:#F3EEFF;color:#5B1FC8;display:flex;align-items:center;justify-content:center}.bx2-tips i svg{width:17px;height:17px}
 .bx2-tips b{color:#1B1533;font-weight:900}
-.bx2-note{margin-top:10px;padding:10px 12px;border-radius:14px;background:#FFF6EC;color:#9A4A00;font-size:12.5px;font-weight:700;line-height:1.6}.bx2-note b{font-weight:900}
+.bx2-note{margin-top:10px;padding:10px 12px;border-radius:14px;background:#FFF6EC;color:#9A4A00;font-size:12.5px;font-weight:700;line-height:1.6}
+.bx2-pend{margin:10px 0 4px;padding:11px 13px;border-radius:14px;background:#FFF4E8;border:1.5px solid #FFD8AE;color:#B45309;font-weight:900;font-size:14px;text-align:center}.bx2-note b{font-weight:900}
 .bx2-err{min-height:0;color:#B42318;font-size:13px;font-weight:800;text-align:center;margin:6px 0 0}.bx2-err:empty{display:none}
 .bx2-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#6A2BE0,#5B1FC8);color:#fff;font:900 15.5px Cairo,Tahoma,sans-serif;box-shadow:0 10px 22px rgba(91,31,200,.28);cursor:pointer}.bx2-cta svg{width:21px;height:21px}
 .bx2-cta:disabled{opacity:.75}
@@ -12172,7 +12173,7 @@ function dofRender(){
       </div>
       <div class="dof-earn"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>أجرتك</span><b>${Number(earn).toLocaleString()} <small>د.ع</small></b></div>
     </div>
-    <button class="nof-ok" onclick="dofAccept()"><span>قبول الطلب</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
+    <button class="nof-ok" onclick="dofAccept()"><span>${!sp&&_boxBlocks(o)?'📦 صوّر الصندوق واقبل':'قبول الطلب'}</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i></button>
     <button class="dof-skip" onclick="dofClose(true)"><span>تخطّي</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>`;
   el.classList.add('on');
@@ -18676,7 +18677,11 @@ const BX_ILL='<svg class="bx2-ill" viewBox="0 0 240 150" aria-hidden="true"><def
  +'<path d="M168 46h16" stroke="#1B1533" stroke-width="6" stroke-linecap="round"/>'
  +'<circle cx="70" cy="110" r="16" fill="#1B1533"/><circle cx="70" cy="110" r="6.5" fill="#E9E4F5"/><circle cx="176" cy="110" r="16" fill="#1B1533"/><circle cx="176" cy="110" r="6.5" fill="#E9E4F5"/>'
  +'<path d="M160 96l14 14" stroke="#5B1FC8" stroke-width="7" stroke-linecap="round"/></svg>';
-let _boxSt=null, _boxAt=0, _boxBusy=false;
+let _boxSt=null, _boxAt=0, _boxBusy=false, _boxPend=null;
+/* v682: عبد 3/12 — «خل يوصله طلب بس ما يكدر يوافق إلا يصوّر»: طلب المطعم يطلع لكل السواق،
+   واللي ما صوّر يضغط «قبول» ← تنفتح الكاميرا، وبعد الصورة الطلب ينقبل وحده */
+function _boxBlocks(o){ try{ return !!(o && _boxSt && _boxSt.rule_on && boxNeed() && ((_shopMeta||{})[o.shopId]||{}).type==='restaurant') }catch(e){ return false } }
+function boxAskFor(id){ _boxPend=id; boxOpen() }
 const BOX_SLOT_AR={am:'الصبح',pm:'العصر'};
 async function boxLoad(force){
   if(!me||me.role!=='driver'||me.approved!==true) return;
@@ -18700,7 +18705,7 @@ function boxCardPaint(){
   }
   const rej=_boxSt.status==='rejected';
   const sub=rej?'الإدارة رفضت الصورة — صوّر الصندوق مرة ثانية'
-    :(_boxSt.rule_on?'بدونها ما توصلك طلبات المطاعم، بس الماركت والصيدلية':'من باچر ٥ الصبح تصير إلزامية لطلبات المطاعم');
+    :(_boxSt.rule_on?'بدونها تشوف طلبات المطاعم بس ما تكدر تقبلها':'من باچر ٥ الصبح تصير إلزامية لطلبات المطاعم');
   c.innerHTML=`<div class="bx2-card${rej?' rej':''}"><div class="bx2-bar"></div>
     <div class="bx2-hd"><div class="bx2-ic">${BXI.box}</div>
       <div class="bx2-tx"><b>${rej?'صورة الصندوق انرفضت':'صوّر صندوق التوصيل'}</b><small>${sub}</small></div>
@@ -18718,7 +18723,7 @@ function boxOpen(){
   if(!sh){ sh=document.createElement('div'); sh.id='boxSheet'; sh.className='ret-sheet'; sh.addEventListener('click',e=>{ if(e.target===sh && !_boxBusy) boxClose() }); document.body.appendChild(sh) }
   boxPaint(); requestAnimationFrame(()=>sh.classList.add('on'));
 }
-function boxClose(){ const sh=document.getElementById('boxSheet'); if(sh) sh.classList.remove('on') }
+function boxClose(){ _boxPend=null; const sh=document.getElementById('boxSheet'); if(sh) sh.classList.remove('on') }
 function boxPaint(err){
   const sh=document.getElementById('boxSheet'); if(!sh) return;
   const sl=BOX_SLOT_AR[(_boxSt||{}).slot]||'';
@@ -18729,13 +18734,13 @@ function boxPaint(err){
      <div><i>${BXI.frame}</i><span>الصندوق <b>كامل</b> بالصورة وواضح</span></div>
      <div><i>${BXI.cam}</i><span>صوّره <b>هسه</b> — مو صورة قديمة</span></div>
    </div>
-   <div class="bx2-note">بدون الصورة ما توصلك <b>طلبات المطاعم</b> — بس الماركت والصيدلية.</div>
+   ${_boxPend?'<div class="bx2-pend">🛵 الطلب ينتظرك — صوّر الصندوق وينقبل الطلب وحده</div>':'<div class="bx2-note">بدون الصورة تشوف <b>طلبات المطاعم</b> بس ما تكدر تقبلها.</div>'}
    <div class="bx2-err" id="boxErr">${err?esc(err):''}</div>
    <button class="bx2-cta" id="boxCamBt" onclick="document.getElementById('boxFile').click()">${BXI.cam}<span>افتح الكاميرا</span></button>
    <input type="file" accept="image/*" capture="environment" id="boxFile" style="display:none" onchange="boxPicked(this)">
    <button type="button" class="bx2-lnk" onclick="document.getElementById('boxGal').click()">${BXI.img}الكاميرا ما تشتغل؟ اختار صورة صوّرتها هسه</button>
    <input type="file" accept="image/*" id="boxGal" style="display:none" onchange="boxPicked(this,true)">
-   <button type="button" class="bx2-skip" onclick="boxClose()">ما عندي صندوق هسه</button>
+   <button type="button" class="bx2-skip" onclick="boxClose()">${_boxPend?'مو هسه':'ما عندي صندوق هسه'}</button>
   </div>`;
 }
 async function boxPicked(inp,gal){
@@ -18748,8 +18753,12 @@ async function boxPicked(inp,gal){
   try{
     const ref=await uploadImage(f,'box',{private:true,size:900,quality:0.6});
     await rpc('box_submit',{p_photo:ref});
-    _boxBusy=false; boxClose(); toast('📦 تمام — انحفظت صورة الصندوق ✓');
-    await boxLoad(true);
+    const pend=_boxPend;
+    _boxBusy=false; boxClose(); toast(pend?'📦 تمام — هسه نقبلك الطلب…':'📦 تمام — انحفظت صورة الصندوق ✓');
+    _boxSt=Object.assign({},_boxSt||{},{status:'pending'}); boxCardPaint();
+    if(pend && (availOrders||[]).some(x=>x.id===pend)) claim(pend);
+    else if(pend) toast('📦 انحفظت الصورة — بس الطلب انأخذ. الطلبات الجاية تقبلها عادي');
+    boxLoad(true);
   }catch(e){ _boxBusy=false; boxPaint(errMsg(e)||'ما انرفعت الصورة — جرّب مرة ثانية') }
 }
 
@@ -19316,7 +19325,7 @@ function _renderDriverBody(){
             <div><span>أرباحك من هذا الطلب</span><b>${earn.toLocaleString()} د.ع</b></div>
           </div>
         </div>
-        <button class="av-go" onclick="claim('${o.id}')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل</button>
+        <button class="av-go" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر الصندوق واقبل':`<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل`}</button>
       </div>`}).join('');
   }
 
@@ -19357,7 +19366,7 @@ function _renderDriverBody(){
           ${_dt?`<div class="av-ft" style="margin-top:8px"><div class="av-cnt"><b>${_dt}</b><span>المسافة للمحل</span></div><div class="av-cnt"><b>~${_eta} دقيقة</b><span>الوقت التقريبي</span></div></div>`:''}
           <div style="display:flex;gap:9px;margin-top:11px">
             <button class="av-go" style="flex:1;margin-top:0;background:rgba(255,255,255,.16);box-shadow:none" onclick="amReject('${o.id}')">رفض</button>
-            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">قبول الطلب</button>
+            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر واقبل':'قبول الطلب'}</button>
           </div>
         </div>`;
     }
@@ -19529,6 +19538,7 @@ function claimFail(e, fb){
 }
 async function claim(id){
   stopAlarm();
+  if(_boxBlocks((availOrders||[]).find(x=>x.id===id))){ try{ dofClose&&dofClose() }catch(e){} return boxAskFor(id) }
   /* v631: إذا عنده طلب — يگدر ياخذ بس الطلب الثاني اللي على نفس الطريق */
   const _2nd=drvBusy();
   if(_2nd && !drvCanStack(id)){ try{ dofClose&&dofClose() }catch(e){}
@@ -19539,7 +19549,9 @@ async function claim(id){
     const j=await rpc('claim_order2',{p_order:id});
     if(j && j.r==='bid') return bidWait(id, j.end, _2nd);
     _claimWon(id,_2nd,true);
-  }catch(e){ claimFail(e) }
+  }catch(e){
+    if(/📦/.test(String(errMsg(e)||''))){ try{ dofClose&&dofClose() }catch(_){} if(_boxSt) _boxSt.status=null; return boxAskFor(id) }
+    claimFail(e) }
 }
 /* الطلب صار للسائق — ننقله محلياً ونفتح شاشة الرحلة فوراً (الحفظ والإشعار بالخلفية) */
 function _claimWon(id,_2nd,pushCust){
@@ -32290,7 +32302,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v681', seen={}, n=0, q=[], t=null;
+  var VER='v682', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32546,7 +32558,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v681', t0=Date.now();
+  var VER='v682', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
