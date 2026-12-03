@@ -14641,12 +14641,13 @@ function minOrderVal(){ const v=Number(SET&&SET.minOrder); return (SET&&SET.minO
 /* v334: أقل طلب نفسه لكل المحلات (الدليل الموحّد) */
 /* v595: أقل طلب حسب نوع المحل (settings.minOrderSec — نفس اللي يفحصه السيرفر بـ fix_order):
    مطاعم وحلويات 5,000 · كافيه 3,500 · سوبر ماركت 2,500 · صيدلية وباقي المحلات 2,000 */
-/* v698: عبد 3/12 — المطاعم 3,000 (قبل 5,000؛ أغلب الأكلات 3,000 والزبون چان يحط بالسلة ويطلع) */
-const MO_DEF={restaurant:3000,sweet:5000,cafe:3500,market:2500,pharmacy:2000,default:2000};
+/* v699: عبد 3/12 — «خليهن كلهن على 2000 أقل طلب» (قبل: مطاعم وحلويات 5,000 · كافيه 3,500 · ماركت 2,500) */
+const MO_DEF={restaurant:2000,sweet:2000,cafe:2000,market:2000,pharmacy:2000,default:2000};
 function minOrderTbl(){ const t=SET&&SET.minOrderSec; return (t&&typeof t==='object')?t:MO_DEF }
 function minOrderFor(sec){ const t=minOrderTbl(), v=Number(t[sec]); return (t[sec]!=null&&!isNaN(v)) ? v : (Number(t.default)||minOrderVal()) }
 function minOrderShop(sh){ try{ return minOrderFor(shopSec(sh)) }catch(e){ return minOrderVal() } }
 function minOrderTxt(){ const t=minOrderTbl(), f=k=>Number(t[k]!=null?t[k]:t.default||2000).toLocaleString();
+  if(['restaurant','sweet','cafe','market','default'].every(k=>f(k)===f('default'))) return f('default');   /* كل المحلات نفس الرقم */
   const rs=f('restaurant')===f('sweet')?'المطاعم والحلويات '+f('restaurant'):'المطاعم '+f('restaurant')+' · الحلويات '+f('sweet');
   return rs+' · الكافيه '+f('cafe')+' · السوبر ماركت '+f('market')+' · باقي المحلات '+f('default') }
 function minOrderNeed(){
@@ -27442,7 +27443,7 @@ function shopGuideHTML(){
   const f=n=>Math.round(n).toLocaleString('en-US'), P=p=>`<bdi dir="ltr">${pctTxt(p)}</bdi>`;
   const amt=n=>tierU(n,T)/10000, c=n=>f(amt(n));
   const isLast=i=>i===T.length-1||T[i].upto==null;
-  const MIN=(()=>{ try{ const t=minOrderTbl(), v=Object.values(t).map(Number).filter(x=>x>0); return '<bdi dir="ltr">'+f(Math.min(...v))+'–'+f(Math.max(...v))+'</bdi>' }catch(e){ return f(minOrderVal()) } })(), MINTXT=(()=>{ try{ return minOrderTxt() }catch(e){ return f(minOrderVal()) } })();
+  const MIN=(()=>{ try{ const t=minOrderTbl(), v=Object.values(t).map(Number).filter(x=>x>0); return Math.min(...v)===Math.max(...v)?f(v[0]):'<bdi dir="ltr">'+f(Math.min(...v))+'–'+f(Math.max(...v))+'</bdi>' }catch(e){ return f(minOrderVal()) } })(), MINTXT=(()=>{ try{ return minOrderTxt() }catch(e){ return f(minOrderVal()) } })();
   const EXT=f((SET&&SET.extCallFee!=null&&!isNaN(Number(SET.extCallFee)))?Number(SET.extCallFee):500);
   let lo=0;
   const cards=T.map((x,i)=>{ const L=isLast(i);
@@ -32784,7 +32785,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v698', seen={}, n=0, q=[], t=null;
+  var VER='v699', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33041,7 +33042,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v698', t0=Date.now();
+  var VER='v699', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
