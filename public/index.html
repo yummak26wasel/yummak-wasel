@@ -11984,9 +11984,20 @@ function listenStoreOrders(){
     if(!firstLoad){ pend.forEach(o=>{ if(!seenPending.has(o.id)){seenPending.add(o.id);alarm('store',o)} }) }
     else{ pend.forEach(o=>seenPending.add(o.id)); firstLoad=false; nofOpenPending() }
     try{ if(nofQ.length){ const n0=nofQ.length; nofQ=nofQ.filter(q=>pend.some(p=>p.id===q.id)); if(nofQ.length!==n0) nofRender() } }catch(e){}
+    _stOrdOk=true; try{ conn(true) }catch(e){}
     renderStore();
     try{ loadMyComm() }catch(e){}
-  },e=>{ toast('ما گدرنا نقرا الطلبات:'+e.message) });
+  },e=>_stOrdErr(e));
+}
+/* v684: فيديو بغداد ماركت 2/12 — النت ضعيف: «ما گدرنا نقرا الطلبات: الاتصال ضعيف — انتهت المهلة» يطلع فوگ زر «قبول»
+   كل كم ثانية (المحل يحسب القبول فشل، وهو نجح)، و«الطلبات الحالية» تبقى فاضية. هسه: شريط «الإنترنت ضعيف» الهادئ،
+   وإذا بعد ما انحملت ولا مرة: «دا نحمّل الطلبات» بدل الفراغ. التطبيق يعيد المحاولة وحده */
+let _stOrdOk=false;
+function _stOrdErr(e){
+  try{ conn(false) }catch(_){}
+  if(_stOrdOk) return;
+  const b=document.getElementById('stCurrentBox');
+  if(b && !(myOrders||[]).length) b.innerHTML='<div class="empty" style="padding:26px 14px"><div class="e" style="font-size:30px">📶</div><p style="font-weight:800">النت ضعيف — دا نحمّل الطلبات…</p><p style="font-size:12.5px;color:#8C86A0;margin-top:4px">لا تسدّ التطبيق، الطلبات تطلع وحدها أول ما يتحسّن النت</p></div>';
 }
 let driverRenderPending=false;
 function scheduleDriverRender(){
@@ -11998,6 +12009,7 @@ function listenDriver(){
   // نستمع فقط للطلبات الجاهزة بدل تحميل ready + ontheway لكل السواق.
   /* نقرا من orders_available — عرض بلا بيانات الزبون (حماية خصوصية) */
   db.collection('orders_available').onSnapshot(s=>{
+    try{ conn(true) }catch(_){}
     const all=s.docs.map(d=>({...d.data(), id:d.id}));
     const STALE=12*3600*1000; const nowT=Date.now();
     const fresh=o=>{ const t=Number(o.createdAt||0); return !t || (nowT-t)<STALE };
@@ -12009,7 +12021,7 @@ function listenDriver(){
     dofCheckGone();
     try{ drvStackRefresh() }catch(_){}   /* v631: الطلب الثاني */
     scheduleDriverRender();
-  },e=>{ toast('ما گدرنا نقرا الطلبات المتاحة:'+e.message) });
+  },e=>{ try{ conn(false) }catch(_){} });   /* v684: بدل توست يتكرر فوگ الأزرار — شريط «الإنترنت ضعيف» الهادئ */
 
   // هذا الاستعلام يجيب طلبات السائق نفسه فقط.
   db.collection('orders').where('driverUid','==',uid).where('createdAt','>=',sinceMs(DAYS_USER)).orderBy('createdAt','desc').limit(300).onSnapshot(s=>{
@@ -32338,7 +32350,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v683', seen={}, n=0, q=[], t=null;
+  var VER='v684', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32594,7 +32606,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v683', t0=Date.now();
+  var VER='v684', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
