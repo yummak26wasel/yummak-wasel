@@ -18515,12 +18515,16 @@ function paintCallDrv(){
 
 /* v288: استدعاء دلفيري لطلب خارجي — ينحفظ كطلب عادي (source=external) فالسائق والكاش والعمولة والفواتير كلها تمشي مثل طلبات التطبيق.
    الزبون يدفع للسائق: مبلغ الطلب + التوصيل (حسب المسافة). والمحل عليه أجرة ثابتة لكل استدعاء بفاتورته. */
-let _cdLoc=null, _cdFare=null;
+let _cdLoc=null, _cdFare=null, _cdBase=null;
+/* 3/12 عبد: بغداد ماركت (shops.ext_noloc) يكتب العنوان بس — الخريطة اختيارية، والتوصيل بدونها = سعر داخل المنطقة */
+function _cdNoLoc(){ return !!(myShopDoc && myShopDoc.ext_noloc) }
 async function openCallDrv(){
   if(!(await ordGate())) return;
   document.getElementById('cdSheet').classList.add('on');
   ['cdName','cdPhone','cdAddr','cdAmount','cdNote'].forEach(i=>{ const e=document.getElementById(i); if(e)e.value='' });
+  const ae=document.getElementById('cdAddr'); if(ae){ if(!ae.dataset.ph0) ae.dataset.ph0=ae.placeholder; ae.placeholder=_cdNoLoc()?'اكتب عنوان الزبون — مثال: حي الجمهوري، يم جامع الرحمن':ae.dataset.ph0 }
   _cdLoc=null; _cdFare=null; cdLocPaint(); cdCalc();
+  if(_cdNoLoc() && _cdBase==null && myShopDoc.loc && myShopDoc.loc.lat){ try{ _cdBase=Number(await rpc('calc_fare',{p_lat:myShopDoc.loc.lat,p_lng:myShopDoc.loc.lng}))||1000 }catch(e){ _cdBase=1000 } cdCalc() }
 }
 function closeCallDrv(){ document.getElementById('cdSheet').classList.remove('on') }
 function cdPickLoc(){
@@ -18531,7 +18535,7 @@ function cdPickLoc(){
 function cdLocPaint(){
   const b=document.getElementById('cdLocBtn'); if(!b) return;
   b.classList.toggle('on', !!_cdLoc);
-  b.querySelector('span').textContent = _cdLoc ? ('✓ انحدد البيت — '+(_cdLoc.zone||'')+' (اضغط للتعديل)') : 'حدد البيت على الخريطة';
+  b.querySelector('span').textContent = _cdLoc ? ('✓ انحدد البيت — '+(_cdLoc.zone||'')+' (اضغط للتعديل)') : (_cdNoLoc()?'حدد البيت على الخريطة (اختياري)':'حدد البيت على الخريطة');
 }
 async function cdFareLoad(){
   _cdFare=null; cdCalc();
@@ -18543,11 +18547,11 @@ function cdCalc(){
   const box=document.getElementById('cdCalc'); if(!box) return;
   const am=Number(String((document.getElementById('cdAmount')||{}).value||'').replace(/[^0-9]/g,''))||0;
   if(!am){ box.innerHTML=''; return }
-  const dlv=_cdFare, N=n=>Number(n).toLocaleString();
+  const nl=!_cdLoc && _cdNoLoc(), dlv=_cdFare||(nl?(_cdBase||1000):null), N=n=>Number(n).toLocaleString();
   const fee=Number(SET.extCallFee||500);
   box.innerHTML=`<div class="cd-sum">
     <div class="cd-r"><span>مبلغ الطلب</span><b>${N(am)} د.ع</b></div>
-    <div class="cd-r"><span>التوصيل</span><b>${dlv?N(dlv)+' د.ع':(_cdLoc?'… نحسب':'حدد البيت')}</b></div>
+    <div class="cd-r"><span>التوصيل${nl?' (داخل المنطقة)':''}</span><b>${dlv?N(dlv)+' د.ع':(_cdLoc?'… نحسب':'حدد البيت')}</b></div>
     <div class="cd-r cd-t"><span>السائق يستلم من الزبون</span><b>${dlv?N(am+dlv)+' د.ع':'—'}</b></div>
     <div class="cd-c">أجرة الاستدعاء عليك: ${N(fee)} د.ع — تنضاف لفاتورتك (بدون عمولة على الأكل)</div>
   </div>`;
@@ -18561,15 +18565,17 @@ async function sendCallDrv(){
   const nt=document.getElementById('cdNote').value.trim();
   if(!nm)  return toast('اكتب اسم الزبون');
   if(ph.length<10) return toast('اكتب رقم هاتف صحيح');
-  if(!_cdLoc) return toast('حدد بيت الزبون على الخريطة');
+  if(!_cdLoc && !_cdNoLoc()) return toast('حدد بيت الزبون على الخريطة');
+  if(!_cdLoc && ad.length<4) return toast('اكتب عنوان الزبون');
   if(am<=0) return toast('اكتب مبلغ الطلب');
   if(!myShopDoc||!myShopDoc.loc||!myShopDoc.loc.lat) return toast('حدد موقع محلك على الخريطة أولاً');
   const btn=document.getElementById('cdBtn');
   btn.disabled=true; btn.textContent='... جاري الإرسال';
   try{
-    const id=await rpc('shop_external_order',{p_name:nm, p_phone:ph, p_addr:(ad||_cdLoc.zone||''), p_lat:_cdLoc.lat, p_lng:_cdLoc.lng, p_amount:am, p_note:nt||null});
-    const sn=String(myShopDoc.name||'محل'), addr=String(ad||_cdLoc.zone||'');
-    pushDrivers('🛵 طلب جاهز للتوصيل', sn+' ← '+addr, {type:'ready', order_id:String(id||''), shop:sn, addr, total:String(_cdFare||SET.deliveryFee||0)});
+    const L=_cdLoc||{};
+    const id=await rpc('shop_external_order',{p_name:nm, p_phone:ph, p_addr:(ad||L.zone||''), p_lat:L.lat||null, p_lng:L.lng||null, p_amount:am, p_note:nt||null});
+    const sn=String(myShopDoc.name||'محل'), addr=String(ad||L.zone||'');
+    pushDrivers('🛵 طلب جاهز للتوصيل', sn+' ← '+addr, {type:'ready', order_id:String(id||''), shop:sn, addr, total:String(_cdFare||(_cdLoc?0:_cdBase)||SET.deliveryFee||0)});
     try{ window.__sbKick && window.__sbKick('orders') }catch(e){}
     toast('انرسل للسواق ✓ — تشوفه بطلباتك');
     closeCallDrv();
@@ -32688,7 +32694,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v694', seen={}, n=0, q=[], t=null;
+  var VER='v695', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32945,7 +32951,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v694', t0=Date.now();
+  var VER='v695', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
