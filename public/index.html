@@ -1120,13 +1120,10 @@ html[data-theme=dark] .fld .of-mi{border-color:#2c2542}
 .ext-fab .wic{width:20px;height:20px;color:#fff;stroke:#fff}
 .ext-fab:active{transform:scale(.96)}
 #sApp:has(#q_dash.on) .ext-fab,#sApp:has(#q_orders.on) .ext-fab{display:flex}
-.tp-2nd{display:flex;align-items:center;gap:11px;background:#F6F2FF;border:1px solid #E4DAFB;border-radius:16px;padding:10px 12px;margin:2px 0 12px}
-.tp-2nd .tp-2i{width:34px;height:34px;border-radius:50%;background:#5B2BC9;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex:none}
-.tp-2nd .tp-2t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.tp-2nd .tp-2t b{font-size:14px;font-weight:900;color:#1F1640}
-.tp-2nd .tp-2t span{font-size:12.5px;color:#6B6385;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tp-2nd .tp-2t em{font-style:normal;font-size:11.5px;font-weight:800;color:#B45A00;background:#FFF1E0;border-radius:8px;padding:2px 8px;margin-top:3px}
-.tp-2nd button{border:1.5px solid #CDBDF2;background:#fff;color:#5B2BC9;font:inherit;font-weight:900;font-size:13px;border-radius:12px;padding:7px 14px;flex:none}
+.tp-tabs{display:flex;gap:6px;margin:2px 0 12px}
+.tp-tab{flex:1;min-width:0;border:0;border-radius:12px;padding:10px 6px;font:inherit;font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tp-tab.c1{background:#EFE8FF;color:#5B2BC9}.tp-tab.c1.on{background:#5B2BC9;color:#fff}
+.tp-tab.c2{background:#FFF1E0;color:#C25E00}.tp-tab.c2.on{background:#FF7A00;color:#fff}
 .ext-drv{background:#EEF4FF;color:#1D4ED8;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;margin:6px 0 10px;line-height:1.6}
 .ext-drv.sm{font-size:12px;padding:6px 10px;margin:8px 0 0}
 .sch-soon{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px dashed #d9d3ea;border-radius:14px;padding:12px 14px;margin:10px 0;color:#8a84a0;font-weight:700;font-size:14px}.sch-soon span{background:#f1ecfb;color:#5b21b6;border-radius:99px;padding:3px 10px;font-size:12px}
@@ -20157,13 +20154,15 @@ let _tpSp=false;   /* شاشة الرحلة لطلب اشتريلي */
 /* 3/12 عبد (نبهان): أخذ طلبين من بريك كافيه، بس شاشة الرحلة تبيّن طلب واحد — الثاني ما شافه إلا بعد ما وصّل الأول، فما وصّلهن سوا.
    هسه فوق شاشة الرحلة: «عندك طلب ثاني» ويا زر يفتحه، وإذا الثنين بعدهم بالمحل: «استلم الطلبين سوا» */
 function _tp2ndHTML(o){
+  /* v705: عبد اختار «تبويبات فوق، وكل مربع لون» — الطلب الأول بنفسجي والثاني برتقالي، المفتوح مليان والثاني فاتح، وبضغطة يتبدّل */
   try{
     const act=['assigned','ontheway','arrived'];
-    const x=(myOrders||[]).find(y=>y && y.id!==o.id && act.includes(y.status) && (!y.driverUid || y.driverUid===uid)); if(!x) return '';
-    const both=o.status==='assigned' && x.status==='assigned';
-    const same=String(x.shopId||'')===String(o.shopId||'');
-    const tag= both ? (same?'استلمه ويا هذا من المحل':'استلمه هم من '+esc(x.shopName||'المحل')) : '';
-    return `<div class="tp-2nd"><span class="tp-2i">2</span><div class="tp-2t"><b>طلبك الثاني · #${ONO(x)}</b><span>${esc(x.customer||'زبون')}${x.addr?' — '+esc(x.addr):''}</span>${tag?`<em>${tag}</em>`:''}</div><button type="button" onclick="openTrip('${x.id}')">افتحه</button></div>`;
+    const L=(myOrders||[]).filter(y=>y && act.includes(y.status) && (!y.driverUid || y.driverUid===uid));
+    if(L.length<2 || !L.some(y=>y.id===o.id)) return '';
+    const T=y=>Date.parse(y.picked_at||y.pickedAt||'')||Number(y.createdAt)||Date.parse(y.created_at||'')||0;
+    L.sort((p,q)=>T(p)-T(q));
+    return `<div class="tp-tabs">${L.slice(0,2).map((y,k)=>{ const on=y.id===o.id, nm=String(y.customer||'زبون').trim().split(/\s+/)[0];
+      return `<button type="button" class="tp-tab c${k+1}${on?' on':''}"${on?'':` onclick="openTrip('${y.id}')"`}>طلب #${ONO(y)} · ${esc(nm)}</button>` }).join('')}</div>`;
   }catch(e){ return '' }
 }
 const _tpOrder = () => (_tpSp ? (mySpecialOrders||[]) : (myOrders||[])).find(x=>x.id===_tpId);
@@ -32824,7 +32823,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v704', seen={}, n=0, q=[], t=null;
+  var VER='v705', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33081,7 +33080,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v704', t0=Date.now();
+  var VER='v705', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
