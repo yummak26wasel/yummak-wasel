@@ -24276,7 +24276,7 @@ function aoOpen(id){
   const _aoDrv=(allUsers||[]).find(x=>String(x.id)===String(o.driverUid))||{};
   const items=Array.isArray(o.items)?o.items:[];
   const active=AO_ACTIVE.indexOf(o.status)>-1;
-  const canRel=o.status==='assigned' && !!o.driverUid;
+  const canRel=['assigned','ontheway','arrived'].includes(o.status) && !!o.driverUid;   /* v696: عبد — «زر أوخّر السائق وأخلي يتوزع» حتى لو استلم من المحل */
   const R=['المحل مسكّر','الزبون ما يرد','طلب مكرر','الزبون طلب الإلغاء','ماكو سائق'];
   document.getElementById('aoBox').innerHTML=`
     <div class="aoh"><div><b>طلب #${esc(ONO(o))}</b><span>${t?new Date(t).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''}</span></div>
@@ -24296,8 +24296,7 @@ function aoOpen(id){
     ${moneySplitHTML(o,'admin')}
     ${o.cancel_reason?`<div class="aoreason">سبب الإلغاء: ${esc(o.cancel_reason==='timeout'?'المحل ما رد خلال نص ساعة':o.cancel_reason)}</div>`:''}
     ${o.status==='ready' && !o.driverUid?`<button class="aobtn asg" onclick="aoAssign('${o.id}')">🎯 أعطيه لسائق معيّن</button>`:''}
-    ${canRel?`<button class="aobtn asg" onclick="aoAssign('${o.id}')">🔁 نقله لسائق ثاني</button><button class="aobtn rel" onclick="aoRelease('${o.id}')">↩️ سحب الطلب من السائق ورجّعه لكل السواق</button>`:''}
-    ${o.status==='ontheway'||o.status==='arrived'?`<div class="aonote">السائق استلم الأكل من المحل — ما ينسحب منه. اتصل بيه إذا اكو مشكلة.</div>`:''}
+    ${canRel?`${o.status==='assigned'?`<button class="aobtn asg" onclick="aoAssign('${o.id}')">🔁 نقله لسائق ثاني</button>`:`<div class="aonote">السائق مسجّل إنه استلم الطلب من المحل — إذا تشيله، اتصل بيه يرجّع الطلب للمحل.</div>`}<button class="aobtn rel" onclick="aoRelease('${o.id}')">↩️ شيل السائق وخلّي الطلب يتوزع</button>`:''}
     ${active?`<div class="aocan"><b>إلغاء الطلب</b>
       <div class="aochips">${R.map(r=>`<button type="button" onclick="document.getElementById('aoWhy').value='${r}'">${r}</button>`).join('')}</div>
       <input id="aoWhy" placeholder="سبب الإلغاء (يوصل للزبون والمحل)">
@@ -24322,7 +24321,8 @@ async function aoCancel(id){
 }
 async function aoRelease(id){
   const o=(allOrders||[]).find(x=>String(x.id)===String(id)); if(!o) return;
-  const yes=await askConfirm('تسحب طلب <b>#'+esc(ONO(o))+'</b> من <b>'+esc(o.driverName||'السائق')+'</b>؟<div style="margin-top:8px;font-size:12.5px">يرجع «جاهز» ويوصل لكل السواق الشغّالين حتى واحد ثاني ياخذه.</div>',{title:'سحب الطلب من السائق', ok:'إي، اسحبه'});
+  const _pk=o.status==='ontheway'||o.status==='arrived';
+  const yes=await askConfirm('تشيل <b>'+esc(o.driverName||'السائق')+'</b> من طلب <b>#'+esc(ONO(o))+'</b>؟<div style="margin-top:8px;font-size:12.5px">الطلب يرجع «جاهز» ويوصل لباقي السواق، و'+esc(o.driverName||'السائق')+' ما يگدر ياخذه مرة ثانية.'+(_pk?'<br><b style="color:#B42318">هو مسجّل إنه استلم الطلب — اتصل بيه يرجّعه للمحل.</b>':'')+'</div>',{title:'شيل السائق', ok:'إي، شيله'});
   if(!yes) return;
   try{
     await rpc('admin_release_order',{p_order:o.id});
@@ -32694,7 +32694,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v695', seen={}, n=0, q=[], t=null;
+  var VER='v696', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32951,7 +32951,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v695', t0=Date.now();
+  var VER='v696', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
