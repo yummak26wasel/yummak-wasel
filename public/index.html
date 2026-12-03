@@ -18061,6 +18061,8 @@ async function chatSend(oid,me2){
     setTimeout(()=>{ const i2=document.getElementById('och_'+oid); if(i2){ i2.value=''; i2.disabled=false; i2.focus() } },60);
   }catch(e){ toast(errMsg(e)); if(inp) inp.disabled=false }
 }
+/* 3/12 عبد: «خليني أشوف صور الأيتمات كمسؤول» — صورة كل مادة بتفاصيل الطلب عند الإدارة (اضغط تكبر). الإدارة عندها منيو كل المحلات (allShops) */
+function _aoItImg(o,i){ try{ const sid=o.shopId||o.shop_id; const sh=(allShops||[]).find(s=>s.id===sid)||(shops||[]).find(s=>s.id===sid); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImg(p,i) }catch(e){ return i.img||'' } }
 function _itImg(o,i){ try{ const sh=(shops||[]).find(s=>s.id===o.shopId); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImg(p,i) }catch(e){ return i.img||'' } }
 /* الزبون: ملخص «شنو تغيّر بطلبك» — v657: صف واحد لكل مادة، سطر حالة واحد، والفرق بالسعر يسار */
 /* v659: منيو المحل الكبير (مثل بغداد ماركت) ينحمّل بس لمن يحتاجه — نحمّله مرة وحدة حتى تطلع صور المواد */
@@ -24376,7 +24378,7 @@ function aoOpen(id){
     <div class="aorow">${_aoAv(_aoCus.photo,'user')}<div><b>${esc(o.customer||'زبون')}</b><span dir="ltr">${esc(o.phone||'')}</span></div>${tel(o.phone,'اتصل بالزبون')}</div>
     <div class="aorow">${_aoAv('','pin')}<div><b>${esc(o.addr||'—')}</b>${o.note?`<span>ملاحظة: ${esc(o.note)}</span>`:''}</div></div>
     ${o.driverName?`<div class="aorow">${_aoAv(o.driverPhoto||_aoDrv.photo,'bike')}<div><b>${esc(o.driverName)}</b><span dir="ltr">${esc(o.driverPhone||'')}</span></div>${tel(o.driverPhone,'اتصل بالسائق')}</div>`:''}
-    ${items.length?`<div class="aoitems">${items.map(it=>`<div><span>${itNmHTML(it)} <em>×${Number(it.qty||1)}</em>${itKgHTML(it)}</span><b>${n(itLine(it))}</b></div>`).join('')}</div>`:''}
+    ${items.length?`<div class="aoitems">${items.map(it=>{ const im=_aoItImg(o,it); return `<div><span class="aoit-l">${im?`<img class="aoit-im" src="${esc(im)}" alt="" loading="lazy" data-nm="${esc(it.name||'')}" onclick="imgView(this.src,this.dataset.nm)" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'aoit-im ph'}))">`:'<i class="aoit-im ph"></i>'}<span>${itNmHTML(it)} <em>×${Number(it.qty||1)}</em>${itKgHTML(it)}</span></span><b>${n(itLine(it))}</b></div>` }).join('')}</div>`:''}
     <div class="aosum">
       <div><span>المواد</span><b>${n(o.sub)}</b></div>
       <div><span>التوصيل</span><b>${n(o.deliveryFee)}</b></div>
@@ -32530,7 +32532,7 @@ html[data-theme=dark] .aoper button{background:#1c1730;color:#cfc2ff}
 #aoSheet .aorow .aoacts{display:flex;flex-direction:row;gap:8px;flex:none;margin:0}
 #aoSheet .aocall{width:38px;height:38px;border-radius:12px;background:#EEF9F1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:17px}
 #aoSheet .aoitems{margin:10px 0;background:#FAF9FD;border-radius:14px;padding:8px 12px}
-#aoSheet .aoitems div{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}#aoSheet .aoitems em{font-style:normal;color:#8a849c}
+#aoSheet .aoitems div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:13px}#aoSheet .aoit-l{display:flex;align-items:center;gap:9px;min-width:0}#aoSheet .aoit-im{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #EEE9F7;flex:none;cursor:zoom-in}#aoSheet .aoit-im.ph{display:inline-block;background:#F1EDF9;cursor:default}#aoSheet .aoitems em{font-style:normal;color:#8a849c}
 #aoSheet .aosum div{display:flex;justify-content:space-between;font-size:13px;padding:3px 2px;color:#5B5470}
 #aoSheet .aosum .tt{font-size:15px;font-weight:800;color:#140d24;border-top:1px dashed #E6E1F0;margin-top:5px;padding-top:8px}
 #aoSheet .aoreason{margin-top:10px;background:#FDECEA;color:#B42318;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
@@ -32785,7 +32787,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v699', seen={}, n=0, q=[], t=null;
+  var VER='v700', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33042,7 +33044,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v699', t0=Date.now();
+  var VER='v700', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
