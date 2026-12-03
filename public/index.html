@@ -4459,7 +4459,7 @@ html[data-theme=dark] .oa-r{background:#262036}html[data-theme=dark] .oa-r b,htm
 .cmv-c em{font:800 11px Cairo,sans-serif;font-style:normal;color:#fff;background:var(--g);border-radius:7px;padding:1px 7px}
 .cmv-c.at{background:#F1ECFC;border-color:#D9CCF5;cursor:default}.cmv-c:active:not(:disabled){border-color:var(--g);transform:scale(.98)}
 .cmv-back{background:none;border:0;padding:4px 2px;font:800 13.5px Cairo,sans-serif;color:var(--g);cursor:pointer}
-.cmv-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;border:1.5px dashed #B9A3F0;border-radius:14px;background:#F4EFFE;font:900 14.5px Cairo,sans-serif;color:#5B1FC8;cursor:pointer}.cmv-add svg{width:19px;height:19px;flex:none}.cmv-add:active{transform:scale(.99);background:#EDE5FD}.cmv-add+.cmv-rm{margin-top:8px}
+.cmv-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;border:1.5px dashed #B9A3F0;border-radius:14px;background:#F4EFFE;font:900 14.5px Cairo,sans-serif;color:#5B1FC8;cursor:pointer}.cmv-add svg{width:19px;height:19px;flex:none}.cmv-add:active{transform:scale(.99);background:#EDE5FD}.cmv-add+.cmv-rm{margin-top:8px}.cmv-add.two{margin-top:8px}.cmv-nt{margin:10px 4px 10px;font:900 16px/1.5 Cairo,sans-serif;color:#1B1533}
 .cmv-sheet.adding .cmv-q,.cmv-sheet.adding .cmv-now{display:none}
 .cmv-in{display:block;width:100%;box-sizing:border-box;height:52px;border:1.5px solid #E2DAF3;border-radius:14px;padding:0 14px;font:800 15.5px Cairo,sans-serif;background:#fff;color:#1B1533;outline:none}.cmv-in:focus{border-color:#5B1FC8;box-shadow:0 0 0 3px rgba(91,31,200,.12)}
 .cmv-pk{display:grid;gap:8px}
@@ -9724,39 +9724,34 @@ function cmvPaint(){
     if(near.length>1) html+='<div class="cmv-h">قريب منه</div><div class="cmv-g">'+near.map(c=>chip(c,c.id===top.id?c.name+' (الرئيسي)':c.name)).join('')+'</div>';
     html+='<div class="cmv-h">كل الأقسام</div><div class="cmv-g">'+_cTop(myCats).map(c=>chip(c)).join('')+'</div>';
   }
-  /* v689: عبد — «اهنا مفروض موجود زر طولاني اسمه اضافة قسم فرعي او رئيسي» */
-  html+=`<button type="button" class="cmv-add" onclick="cmvAddOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${q?'سوّي قسم «'+esc(_cmv.q)+'»':'إضافة قسم فرعي أو رئيسي'}</button>`;
+  /* v689: عبد — «اهنا مفروض موجود زر طولاني اسمه اضافة قسم فرعي او رئيسي».  v691: «هوسة» ← زرّين جاهزين، تختار وتكتب الاسم بس */
+  const PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const ap=_cmvAddPar(), apc=ap?myCats.find(c=>String(c.id)===String(ap)):null;
+  if(apc) html+=`<button type="button" class="cmv-add" onclick="cmvAddOpen('sub',${P(String(apc.id))})">${PL}قسم فرعي جديد داخل «${esc(apc.name)}»</button>`;
+  if(!_stfCats()) html+=`<button type="button" class="cmv-add${apc?' two':''}" onclick="cmvAddOpen('main','')">${PL}قسم رئيسي جديد</button>`;
   const curId=(_cpCat&&!_cpCat.virtual)?_cpCat.id:null;
   if(curId && !q) html+=`<button type="button" class="cmv-rm" onclick="cmvPick(${P(pid)},'')">شيله من «${esc(_cpCat.name)}»</button>`;
   box.innerHTML=html;
 }
 /* v689: قسم جديد من شاشة «وين تنقل» — ينضاف وتنتقل المادة له بنفس الضغطة */
 function _cmvTops(){ const S=_stfCats(); return _cTop(myCats).filter(c=>!c._ro && (!S||S.includes(String(c.id)))) }
-function cmvAddOpen(){
-  const pid=_cmv.pid, S=_stfCats();
-  const base=myCats.find(c=>(_catPids[c.id]||new Set()).has(pid));
-  let par=_cmv.view || (base?(base.parent_id||base.id):'');
-  const tops=_cmvTops();
-  if(par && !tops.some(c=>String(c.id)===String(par))) par='';
-  _cmv.add={name:_cmv.q||'', kind:(par||S)?'sub':'main', par:par||'', pick:!par&&!!S};
+/* القسم الرئيسي اللي ينضاف داخله الفرعي: اللي فاتحه هسه، لو قسم المنتج */
+function _cmvAddPar(){
+  const base=myCats.find(c=>(_catPids[c.id]||new Set()).has(_cmv.pid));
+  const par=_cmv.view || (base?(base.parent_id||base.id):'');
+  return (par && _cmvTops().some(c=>String(c.id)===String(par))) ? String(par) : '';
+}
+function cmvAddOpen(kind, par){
+  _cmv.add={name:_cmv.q||'', kind:kind==='sub'?'sub':'main', par:kind==='sub'?String(par||''):''};
   cmvPaint();
   setTimeout(()=>{ const i=document.getElementById('cmvNm'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length) }catch(e){} } },60);
 }
 function cmvAddHTML(){
-  const a=_cmv.add, S=_stfCats(), P=v=>JSON.stringify(v).replace(/"/g,'&quot;');
-  const par=a.par?myCats.find(c=>String(c.id)===String(a.par)):null;
-  const sub=a.kind==='sub';
-  let h=`<button type="button" class="cmv-back" onclick="_cmv.add=null;cmvPaint()">‹ رجوع</button>
-    <div class="cmv-h">اسم القسم الجديد</div>
-    <input id="cmvNm" class="cmv-in" type="text" maxlength="40" placeholder="مثلاً: حليب أطفال" value="${esc(a.name||'')}" oninput="_cmv.add.name=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();cmvAddSave()}">
-    <div class="cmv-h">وين يطلع؟</div><div class="cmv-pk">
-    <button type="button" class="cmv-o${sub?' on':''}" onclick="_cmv.add.kind='sub';if(!_cmv.add.par)_cmv.add.pick=true;cmvPaint()"><i></i><span><b>قسم فرعي</b><small>${par?'داخل «'+esc(par.name)+'»':'داخل قسم رئيسي تختاره'}</small></span>${sub&&par&&!a.pick?'<em onclick="event.stopPropagation();_cmv.add.pick=true;cmvPaint()">غيّر</em>':''}</button>`;
-  if(sub && a.pick){
-    h+='<div class="cmv-g cmv-pg">'+_cmvTops().map(c=>`<button type="button" class="cmv-c${String(c.id)===String(a.par)?' at':''}" onclick="_cmv.add.par=${P(c.id)};_cmv.add.pick=false;cmvPaint()"><span>${esc(c.name)}</span></button>`).join('')+'</div>';
-  }
-  if(!S) h+=`<button type="button" class="cmv-o${sub?'':' on'}" onclick="_cmv.add.kind='main';_cmv.add.pick=false;cmvPaint()"><i></i><span><b>قسم رئيسي</b><small>يطلع بالقائمة الرئيسية للأقسام</small></span></button>`;
-  h+=`</div><button type="button" class="cmv-go" id="cmvGo" onclick="cmvAddSave()">أضيفه وأنقل المنتج له</button>`;
-  return h;
+  const a=_cmv.add, par=a.par?myCats.find(c=>String(c.id)===String(a.par)):null;
+  return `<button type="button" class="cmv-back" onclick="_cmv.add=null;cmvPaint()">‹ رجوع</button>
+    <div class="cmv-nt">${a.kind==='sub'&&par?'قسم فرعي جديد داخل «'+esc(par.name)+'»':'قسم رئيسي جديد'}</div>
+    <input id="cmvNm" class="cmv-in" type="text" maxlength="40" placeholder="اكتب اسم القسم — مثلاً: حليب مجفف" value="${esc(a.name||'')}" oninput="_cmv.add.name=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();cmvAddSave()}">
+    <button type="button" class="cmv-go" id="cmvGo" onclick="cmvAddSave()">أضيفه وأنقل المنتج له</button>`;
 }
 async function cmvAddSave(){
   const a=_cmv.add; if(!a || !me || !me.shopId) return;
@@ -9764,7 +9759,7 @@ async function cmvAddSave(){
   const n=String(a.name||'').trim().replace(/\s+/g,' ');
   if(!n){ toast('اكتب اسم القسم'); if(nmEl) nmEl.focus(); return }
   const sub=a.kind==='sub';
-  if(sub && !a.par){ a.pick=true; cmvPaint(); toast('اختار القسم الرئيسي اللي يطلع داخله'); return }
+  if(sub && !a.par){ _cmv.add=null; cmvPaint(); return }
   const pid=_cmv.pid;
   const ex=myCats.find(x=>String(x.name||'').trim()===n);
   if(ex){ if(ex._ro){ toast('القسم «'+n+'» موجود'); return } _cmv.add=null; return cmvPick(pid, ex.id) }   /* موجود — ننقله له مباشرة */
@@ -32571,7 +32566,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v690', seen={}, n=0, q=[], t=null;
+  var VER='v691', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32828,7 +32823,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v690', t0=Date.now();
+  var VER='v691', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
