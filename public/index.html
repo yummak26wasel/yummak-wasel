@@ -368,6 +368,26 @@ html[data-theme=dark] .stm-p{background:#1f1a30}html[data-theme=dark] .stm-t td,
 .trk-pod b{display:block;font-size:34px;font-weight:900;letter-spacing:12px;direction:ltr;color:#4A11A6;margin:2px 0;font-variant-numeric:tabular-nums}
 .trk-pod small{display:block;font-size:11.5px;font-weight:700;color:#8B84A0}
 .iss-old{border:1.5px solid #EEE9F6;border-radius:14px;padding:9px 12px;margin-bottom:8px}
+/* v688: شاشة «مشكلة بطلب» الجديدة */
+.stm-p.is2{padding:0;overflow:hidden;background:#F6F3FC;border-radius:28px 28px 0 0}
+.is2-slab{position:relative;overflow:hidden;background:#2A0B6B;color:#fff;padding:18px 16px 20px}
+.is2-arc,.n2-arc{position:absolute;left:-60px;top:-90px;width:260px;height:200px;border-radius:50%;border:2px solid rgba(249,116,2,.55);pointer-events:none}
+.is2-arc::after,.n2-arc::after{content:'';position:absolute;inset:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12)}
+.is2-row{position:relative;display:flex;align-items:center;gap:12px}
+.is2-tk{position:relative;flex:none;background:#F97402;color:#fff;font-weight:900;font-size:21px;padding:7px 14px;border-radius:14px}
+.is2-tk::before,.is2-tk::after{content:'';position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#2A0B6B;transform:translateY(-50%)}.is2-tk::before{left:-5px}.is2-tk::after{right:-5px}
+.is2-t{flex:1;min-width:0}.is2-t b{display:block;font-size:19px;font-weight:900;line-height:1.35;color:#fff}.is2-t small{display:block;font-size:12.5px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is2-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.is2-x svg{width:16px;height:16px}
+.is2-b{padding:16px 16px 20px;overflow:auto}
+.is2-g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.is2-g button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 4px 12px;border-radius:18px;border:0;background:#fff;font:800 13px 'Cairo',sans-serif;color:#3A2E57;box-shadow:inset 0 0 0 1.5px #ECE6F7;cursor:pointer}
+.is2-g i svg{width:34px;height:34px;display:block}
+.is2-g button.on{background:#5B1FC8;color:#fff;box-shadow:0 10px 22px rgba(91,31,200,.32)}.is2-g button.on svg *{stroke:#fff}.is2-g button.on svg [fill="#5B1FC8"]{fill:#fff}
+.is2-fl{display:flex;align-items:baseline;gap:6px;margin:18px 4px 6px;font-size:14.5px;font-weight:800;color:#1A1033}.is2-fl small{font-size:12px;color:#9A91B4;font-weight:600}
+.is2 textarea{width:100%;box-sizing:border-box;border:0;border-bottom:2px solid #DCD3EF;background:transparent;padding:6px 4px 10px;font:600 14.5px 'Cairo',sans-serif;color:#1A1033;resize:none;outline:none}.is2 textarea:focus{border-bottom-color:#5B1FC8}
+.is2-go{width:100%;margin-top:18px;border:0;border-radius:18px;padding:15px;background:#F97402;color:#fff;font:900 16.5px 'Cairo',sans-serif;box-shadow:0 12px 24px rgba(249,116,2,.32);cursor:pointer}.is2-go:disabled{opacity:.6}
+.is2-wa{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;font-size:13.5px;font-weight:800;color:#0F8A4A;text-decoration:none}.is2-wa svg{width:18px;height:18px}
+html[data-theme=dark] .stm-p.is2{background:#1f1a30}html[data-theme=dark] .is2-g button{background:#2a2340;color:#eee;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}html[data-theme=dark] .is2-fl,html[data-theme=dark] .is2 textarea{color:#eee}
 .iss-old b{font-size:13.5px;font-weight:900;color:#140d24}
 .iss-old span{float:left;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 8px}
 .iss-old span.o{background:#FFF4EA;color:#C2410C}.iss-old span.c{background:#E9F8EF;color:#0E7A53}
@@ -416,6 +436,33 @@ html[data-theme=dark] .rf-acc{background:#1f1a30;border-color:rgba(255,255,255,.
 .hb2-ft{padding:10px 14px 14px;margin:0;font-size:12px;color:#8C86A0;font-weight:700}
 .hb2.late .hb2-ft{display:none}.hb2.late .hb2-st{padding-bottom:0}.hold-box.hb2.late .hb2-end{margin-bottom:14px}
 .hold-adm{margin:0 0 14px}
+/* v688: تنبيهات لوحتك الجديدة */
+.n2-ctr{position:relative;overflow:hidden;background:#2A0B6B;color:#fff;border-radius:26px;padding:16px 18px;margin:0 0 12px}
+.n2-ctr b{position:relative;display:block;font-size:14.5px;font-weight:700;opacity:.8}.n2-ctr span{position:relative;display:block;font-size:48px;font-weight:900;line-height:1.1}.n2-ctr small{position:relative;font-size:12.5px;font-weight:600;opacity:.78}
+.n2-sh{display:flex;align-items:center;gap:8px;margin:2px 4px 8px}.n2-sh em{font-style:normal;background:#E5383B;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:900}.n2-sh em.o{background:#F97402}
+.n2-tg{display:inline-block;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px}.n2-tg.r{background:#FDE8E8;color:#C21B1E}.n2-tg.o{background:#FFF0E0;color:#B85500}
+.n2-al{background:#fff;border:0;border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 #E6DFF3,0 10px 24px rgba(42,11,107,.06)}
+.n2-h{display:flex;align-items:center;gap:8px}.n2-h b{flex:1;font-size:17px;font-weight:900;color:#1A1033}.n2-h em{font-style:normal;font-size:12px;color:#9A91B4;font-weight:700}
+.n2-q{margin:10px 0 4px;padding:0 12px;border-right:3px solid #E5383B;font-size:14px;font-weight:700;color:#3A2E57;line-height:1.7}
+.n2-m{display:flex;align-items:center;gap:8px;padding:9px 0 0;margin-top:9px;border-top:1px dashed #E6DFF3}.n2-m span{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#6B6185}.n2-m b{color:#1A1033;font-weight:800}
+.n2-m a{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}.n2-m a svg{width:18px;height:18px}.n2-w{background:#E7F7EE;color:#0F8A4A}.n2-c{background:#F1ECFC;color:#5B1FC8}
+.n2-ok{width:100%;margin-top:12px;border:0;border-radius:14px;padding:11px;background:#12A150;color:#fff;font:900 14.5px 'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.n2-ok svg{width:18px;height:18px}
+.n2-live{display:flex;align-items:center;gap:10px}.n2-live>div:first-child{flex:1;min-width:0}.n2-live b{display:block;margin-top:6px;font-size:15.5px;font-weight:900;color:#1A1033}.n2-live small{display:block;font-size:12px;color:#8A80A6;font-weight:700}
+.n2-tm{text-align:center}.n2-tm b.hold-tm{display:block;font-size:30px;font-weight:900;color:#E06400;line-height:1;margin:0}.n2-tm small{font-size:11px;color:#9A91B4;font-weight:700}
+.n2-al.late .n2-tm b.hold-tm{color:#DC2626}.n2-al.late .n2-pr u{background:#DC2626}
+.n2-pr{height:6px;border-radius:9px;background:#FFF0E0;margin:12px 0 2px;overflow:hidden}.n2-pr u{display:block;height:100%;border-radius:9px;background:#F97402;transition:width .8s linear}
+.u2{background:#fff;border-radius:26px;overflow:hidden;margin:0 0 12px;box-shadow:0 1px 0 #E6DFF3,0 10px 24px rgba(42,11,107,.07)}
+.u2-s{position:relative;overflow:hidden;background:#2A0B6B;color:#fff;padding:16px 18px;display:flex;align-items:flex-end;justify-content:space-between;cursor:pointer}
+.u2-s>div:not(.n2-arc){position:relative}.u2-s small{display:block;font-size:12.5px;opacity:.7;font-weight:700}.u2-s b{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:900}.u2-s>span{position:relative;font-size:11.5px;opacity:.7;font-weight:600}
+.u2-pl{width:11px;height:11px;border-radius:50%;background:#3EE08A;box-shadow:0 0 0 6px rgba(62,224,138,.22)}.u2.warn .u2-pl{background:#FFB020;box-shadow:0 0 0 6px rgba(255,176,32,.25)}.u2.bad .u2-pl{background:#FF4D4F;box-shadow:0 0 0 6px rgba(255,77,79,.28)}
+.u2.bad .u2-s{background:#7A1020}
+.u2-rings{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:16px 8px 6px;cursor:pointer}.u2-rg{text-align:center}.u2-rw{position:relative;width:58px;height:58px;margin:0 auto}.u2-rw svg{width:58px;height:58px;display:block}
+.u2-rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;color:#1A1033}.u2-rw b.sm{font-size:10px}.u2-rg span{display:block;margin-top:5px;font-size:11.5px;font-weight:800;color:#6B6185}
+.u2-n{margin:4px 16px 0;padding:10px 0;border-top:1px dashed #E6DFF3;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer}.u2-n b{font-weight:900}
+.u2-a{display:flex;border-top:1px solid #EEE8F8}.u2-a button{flex:1;border:0;background:none;padding:13px 4px;font:800 13px 'Cairo',sans-serif;color:#5B1FC8;cursor:pointer}.u2-a button+button{border-right:1px solid #EEE8F8}
+html[data-theme=dark] .u2{background:#221c35;box-shadow:none}html[data-theme=dark] .u2-rw b{color:#eee}
+.n2-dec{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}.n2-dec button{border-radius:14px;padding:12px;font:900 14.5px 'Cairo',sans-serif;border:0;cursor:pointer}.n2-dec .p{background:#5B1FC8;color:#fff}.n2-dec .d{background:#fff;color:#C21B1E;box-shadow:inset 0 0 0 1.5px #F2C4C4}
+html[data-theme=dark] .n2-al{background:#221c35;box-shadow:none}html[data-theme=dark] .n2-h b,html[data-theme=dark] .n2-live b,html[data-theme=dark] .n2-m b{color:#eee}html[data-theme=dark] .n2-q{color:#d9d2ee}
 .ha-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:#9A3412;margin:2px 4px 8px}
 .ha-h i{font-style:normal;background:#EA580C;color:#fff;border-radius:10px;font-size:12px;padding:1px 8px}
 .ha-c{background:#fff;border:1.5px solid #FBD5A8;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 6px 18px rgba(234,88,12,.08)}
@@ -3930,6 +3977,22 @@ html[data-theme=dark] .dvb-tabs{background:#262036;box-shadow:0 0 0 6px #1f1a30}
 html[data-theme=dark] .dvb-qs div{background:#262036;border-color:#3a3150}html[data-theme=dark] .dvb-qs b{color:#fff}
 /* v486 — ألوان صفحة السايق */
 #dvbSheet .spds-in{background:#F6F4FA}
+/* v688: ملف السايق الجديد */
+#dvbSheet .dv2-hero{position:relative;overflow:hidden;margin:0 -16px;padding:16px 16px 14px;background:#2A0B6B;color:#fff;border-radius:22px 22px 0 0}
+.dv2-hr{position:relative;display:flex;align-items:center;gap:12px}
+.dv2-avr{position:relative;flex:none;width:64px;height:64px;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(#F97402 calc(var(--p,0)*1%),rgba(255,255,255,.18) 0)}
+.dv2-av{width:100%;height:100%;border-radius:50%;background:#4A1DB0;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;overflow:hidden}.dv2-av img{width:100%;height:100%;object-fit:cover}
+.dv2-avr>i{position:absolute;bottom:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#9A91B4;border:3px solid #2A0B6B}.dv2-avr>i.d-g,.dv2-avr>i.d-g2{background:#3EE08A}.dv2-avr>i.d-b{background:#5AA9FF}.dv2-avr>i.d-y{background:#FFB020}.dv2-avr>i.d-r{background:#FF4D4F}
+.dv2-hn{flex:1;min-width:0}.dv2-hn b{display:block;font-size:19px;font-weight:900;color:#fff}.dv2-hn span{display:block;font-size:12.5px;font-weight:700;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dv2-hn small{display:block;font-size:11.5px;opacity:.6;font-weight:600}
+.dv2-lv{flex:none;text-align:center}.dv2-lv svg{width:34px;height:34px;display:block;margin:0 auto}.dv2-lv span{font-size:11.5px;font-weight:800;color:#FFD27A}
+.dv2-hb{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dv2-hb a{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;padding:11px;font:800 14px 'Cairo',sans-serif;text-decoration:none}.dv2-hb svg{width:18px;height:18px}.dv2-hb .c{background:rgba(255,255,255,.12);color:#fff}.dv2-hb .w{background:#12A150;color:#fff}
+.dv2-strip{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:20px;padding:12px 2px;margin:12px 0 10px;box-shadow:0 1px 0 #E6DFF3}.dv2-strip>div{text-align:center;min-width:0}.dv2-strip>div+div{border-right:1px solid #EEE8F8}
+.dv2-strip b{display:block;font-size:18px;font-weight:900;color:#1A1033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dv2-strip span{font-size:10.5px;font-weight:700;color:#8A80A6}.dv2-strip .mn b{color:#E06400}.dv2-strip .zr b{color:#12A150}
+#dvbSheet .spds-in .dvb-tabs{background:#F6F4FA;box-shadow:0 0 0 6px #F6F4FA;border:0;border-radius:0;padding:0;gap:0;border-bottom:1px solid #E9E3F4}
+#dvbSheet .spds-in .dvb-tabs button{border-radius:0;border-bottom:2.5px solid transparent;margin-bottom:-1px}#dvbSheet .spds-in .dvb-tabs button.on{background:none;box-shadow:none;color:#2A0B6B;border-bottom-color:#F97402}
+#dvbSheet .dvb-st b i.dv2-si{background:none!important;width:30px;height:30px}#dvbSheet .dvb-st b i.dv2-si svg{width:28px;height:28px;display:block}
+.dv2-di svg{width:22px;height:22px;display:block}
+html[data-theme=dark] .dv2-strip{background:#221c35;box-shadow:none}html[data-theme=dark] .dv2-strip b{color:#eee}html[data-theme=dark] #dvbSheet .spds-in .dvb-tabs{background:#17131f;box-shadow:0 0 0 6px #17131f}html[data-theme=dark] #dvbSheet .spds-in .dvb-tabs button.on{color:#fff}
 #dvbSheet .dvb-hero{background:linear-gradient(135deg,#5B35D5 0%,#3F1FA8 100%);border-radius:22px;padding:16px 14px 14px;margin:4px 0 0;box-shadow:0 10px 24px rgba(75,43,176,.25);color:#fff}
 #dvbSheet .dvb-hero.lv-gold{background:linear-gradient(135deg,#6D3FE0 0%,#3F1FA8 60%,#7A5A12 140%)}
 #dvbSheet .dvb-hero .dvb-av{background:rgba(255,255,255,.18);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
@@ -10746,7 +10809,7 @@ function _bxWa(m,kind){
         :`هلا ${nm} 🌹 `;
   return 'https://wa.me/'+d+'?text='+encodeURIComponent(t);
 }
-async function boxReview(id,ok,btn){
+async function boxReview(id,ok,btn){ _p2BoxAt=0;
   if(btn) btn.disabled=true;
   try{ await rpc('admin_box_review',{p_id:id,p_ok:!!ok}); toast(ok?'✓ وافقت على الصورة':'✗ انرفضت — السائق يوصله إشعار يصوّر مرة ثانية');
     const card=btn&&btn.closest('.bx2-ph');
@@ -23687,6 +23750,22 @@ function pushBadge(id){
   const L=PB_L[PUSHST[String(id)]||'none']||PB_L.none;
   return `<span class="pbadge ${L[1]}">${L[0]}</span>`;
 }
+/* v688: شاشة السواق — مربعين بأرقام (مفعّلين الإشعارات · صور الصناديق) بدل سطرين نص */
+let _p2Box=null, _p2BoxAt=0;
+function p2TilesUpd(){
+  const pe=document.getElementById('p2Push');
+  if(pe && PUSHST){
+    const ids=pFil==='store'?(allShops||[]).filter(_notDeleted).map(sh=>sh.ownerUid||sh.owner_id).filter(Boolean)
+      :(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='driver'&&u.approved===true).map(u=>u.uid||u.id);
+    const on=ids.filter(id=>['on','native'].includes(PUSHST[String(id)])).length;
+    pe.innerHTML=on+'<small>/'+ids.length+'</small>';
+  }
+  const be=document.getElementById('p2Box');
+  if(be && pFil==='driver'){
+    if(_p2Box){ const pn=_p2Box.pend, ms=_p2Box.miss; be.textContent=String(pn||ms||0); const l=document.getElementById('p2BoxL'); if(l) l.textContent=pn?'صور صناديق تنتظرك':(ms?'سواق ما صوّروا بعد':'كل الصور راجعتها') }
+    if(Date.now()-_p2BoxAt>60000){ _p2BoxAt=Date.now(); rpc('admin_box_list',{}).then(r=>{ _p2Box={pend:((r&&r.checks)||[]).filter(c=>c.status==='pending').length, miss:((r&&r.missing)||[]).length}; p2TilesUpd() }).catch(()=>{}) }
+  }
+}
 function renderPeople2(fromQ){
   const box=document.getElementById('aPeople'); if(!box) return;
   const drv=(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='driver'), shp=(allShops||[]).filter(_notDeleted), cus=(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='customer');
@@ -23694,9 +23773,10 @@ function renderPeople2(fromQ){
   const pf=document.getElementById('pFilter');
   if(pf && !fromQ) pf.innerHTML=`<div class="seg">${T.map(([v,l,n])=>`<button class="${pFil===v?'on':''}" onclick="if(pFil!=='${v}')pQ='';pFil='${v}';renderAdmin()">${l}<i>${n}</i></button>`).join('')}</div>
     <div class="osrch"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pSrch" placeholder="ابحث بالاسم أو الرقم…" value="${esc(pQ)}" oninput="pQ=this.value;renderPeople2(1)"></div>`
-    + (pFil!=='customer'?`<button type="button" class="tm-view pb-btn" onclick="openPushAdmin('${pFil==='store'?'store':'driver'}')">🔔 منو مفعّل الإشعارات ومنو لا ›</button>`:'')
-    + (pFil==='driver'?`<button type="button" class="tm-view pb-btn" onclick="openBoxAdmin()">📦 صور صناديق السواق اليوم ›</button>`:'');
+    + (pFil!=='customer'?`<div class="p2-sc${pFil==='driver'?'':' one'}"><button type="button" class="p2-s" onclick="openPushAdmin('${pFil==='store'?'store':'driver'}')"><i>${DU.bell}</i><b id="p2Push">—</b><span>مفعّلين الإشعارات</span></button>`
+      +(pFil==='driver'?`<button type="button" class="p2-s o" onclick="openBoxAdmin()"><i>${DU.box}</i><b id="p2Box">—</b><span id="p2BoxL">صور الصناديق اليوم</span></button>`:'')+`</div>`:'');
   if(pFil!=='customer') pushStLoad();
+  try{ p2TilesUpd() }catch(e){}
   const q=pQ.trim().toLowerCase(), m=x=>!q||String(x.name||'').toLowerCase().includes(q)||String(x.phone||'').includes(q)||_phMatch(x.phone,q);
   const row=o=>`<div class="pr2 ${o.cls||''}">
       ${_av(o.img,o.name)}
@@ -24692,7 +24772,7 @@ function dvbDetail(x){
   if(st==='shift'||st==='break'){ const t=x.today_shift; if(t){ return 'شفت '+(t.name||({am:'صباحي',pm:'مسائي',full:'كامل'})[t.shift]||t.shift)+' لحد '+shClock(t.ends_at) } }
   if(st==='online') return 'التطبيق مفتوح · آخر ظهور '+dvbAgo(x.live_at);
   const t=x.today_shift; if(t && t.status==='booked') return 'عنده شفت اليوم '+shClock(t.starts_at)+' · آخر ظهور '+dvbAgo(x.live_at);
-  return 'آخر ظهور '+dvbAgo(x.live_at);
+  return x.live_at?'آخر ظهور '+dvbAgo(x.live_at):'ما فتح التطبيق بعد';
 }
 async function dvbLoad(force){
   if(force || !_dvb || Date.now()-_dvbAt>20000){
@@ -24745,7 +24825,7 @@ async function dvbOpen(id){
   const today=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
   const shifts=(D.shifts||[]).slice().sort((a,b)=>a.day<b.day?-1:1);
   const up=shifts.filter(s=>s.day>=today), past=shifts.filter(s=>s.day<today).reverse();
-  const shRow=s=>{ const d=shDef(s.shift,src); let st=s.status==='started'?'شغّال هسه':s.status==='done'?'خلص'+(s.early>10?' · طلع بدري '+shDur(s.early):''):s.status==='absent'?'غياب ❌':'محجوز'+(s.by_admin?' (إنت)':'');
+  const shRow=s=>{ const d=shDef(s.shift,src); let st=s.status==='started'?'شغّال هسه':s.status==='done'?'خلص'+(s.early>10?' · طلع بدري '+shDur(s.early):''):s.status==='absent'?'غياب':'محجوز'+(s.by_admin?' (إنت)':'');
     if(s.late>0) st+=' · تأخر '+shDur(s.late); if(s.note) st+=' · '+esc(s.note);
     return `<div class="dvb-sr ${s.status==='absent'?'bad':''}"><b>${shDayLbl(s.day,today)}</b><span>${esc(d.name||s.shift)} ${shRange(d)}</span><em>${st}</em></div>` };
   const bal=D.balance||[], rem=bal.reduce((t,b)=>t+Number(b.rem||0),0), due=bal.reduce((t,b)=>t+Number(b.due||0),0), paid=bal.reduce((t,b)=>t+Number(b.paid||0),0);
@@ -24757,39 +24837,41 @@ async function dvbOpen(id){
   const pend=(D.leaves||[]).some(l=>l.status==='pending');
   const SEC_C={'📝':'ye','⚙️':'re','⭐':'pu','🗓️':'bl','🏖️':'te','💰':'gr','✏️':'in','📄':'or'};
   const tip=t=>`<p class="dvb-tip">${t}</p>`;
+  const SEC_I={'📝':'note','⚙️':'gear','⭐':'star','🗓️':'cal','🏖️':'leave','💰':'money','✏️':'edit','📄':'doc'};   /* v688: أيقونات بلونين بدل الإيموجي */
   const sec=(tab,title,right,tp,body)=>{ const m=String(title).match(/^(\S+)\s+(.*)$/)||['', '•', title], c=SEC_C[m[1]]||'pu';
-    return `<div class="dvb-sec c-${c}" data-t="${tab}"><div class="dvb-st"><b><i>${m[1]}</i>${m[2]}</b>${right||''}</div>${tp?tip(tp):''}${body}</div>` };
+    return `<div class="dvb-sec c-${c}" data-t="${tab}"><div class="dvb-st"><b><i class="dv2-si">${DU[SEC_I[m[1]]]||DU.note}</i>${m[2]}</b>${right||''}</div>${tp?tip(tp):''}${body}</div>` };
   const TABS=[['main','عام',''],['perf','الأداء',''],['shift','الشفتات',pend?'<u></u>':''],['money','الفلوس',rem>0?'<u></u>':''],['file','الملف','']];
   sh.innerHTML=`<div class="spds-in"><div class="spds-grab"></div>
-    <div class="dvb-hero lv-${esc(k.level||x.level||'silver')}"><div class="dvb-ph"><div class="dvb-av big">${D.photo?`<img src="${esc(D.photo)}" alt="">`:esc((D.name||'؟').trim().charAt(0))}<i class="d-${S.c}"></i></div>
-      <div><b>${esc(D.name||'سائق')}</b><span class="t-${S.c}">${S.e} ${S.t}</span><span>${esc(dvbDetail(x))}</span>
-        <small>${esc(D.vehicle||'')}${D.plate?' · '+esc(D.plate):''} · وياك من ${dvbDate(D.joined)}</small></div></div>
-    ${ph?`<div class="dvb-act"><a href="tel:${esc(ph)}">📞 اتصال</a><a href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener">💬 واتساب</a></div>`:''}</div>
+    <div class="dv2-hero"><div class="n2-arc"></div>
+      <div class="dv2-hr"><div class="dv2-avr" style="--p:${Math.max(0,Math.min(100,Number(D.points)||0))}"><div class="dv2-av">${D.photo?`<img src="${esc(D.photo)}" alt="">`:esc((D.name||'؟').trim().charAt(0))}</div><i class="d-${S.c}"></i></div>
+        <div class="dv2-hn"><b>${esc(D.name||'سائق')}</b><span>${S.t}${dvbDetail(x)?' · '+esc(dvbDetail(x)):''}</span>
+          <small>${esc(String(D.vehicle||'').replace(/^🛵\s*/,''))}${D.plate?' · '+esc(D.plate):''} · وياك من ${dvbDate(D.joined)}</small></div>
+        <div class="dv2-lv lv-${esc(k.level||x.level||'silver')}">${DU.medal}<span>${lv.n}</span></div></div>
+      ${ph?`<div class="dv2-hb"><a class="c" href="tel:${esc(ph)}">${DU_LN.ph}اتصال</a><a class="w" href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener">${DU_LN.wa}واتساب</a></div>`:''}</div>
     <div class="dvb-tabs">${TABS.map(([t,n,dot])=>`<button type="button" data-k="${t}" class="${t===T?'on':''}" onclick="dvbTab('${t}')">${n}${dot}</button>`).join('')}</div>
-    <div class="dvb-qs" data-t="main"><div class="q-lv lv-${esc(k.level||'silver')}"><i>${lv.e}</i><b>${lv.n}</b><span>المستوى</span></div><div class="q-pt"><i>🎯</i><b>${D.points}</b><span>النقاط</span></div>
-      <div class="q-ra"><i>⭐</i><b>${k.rate==null||!k.rcnt?'—':Number(k.rate).toFixed(1)}</b><span>التقييم</span></div><div class="q-or"><i>🛵</i><b>${Number(D.week_deliv||0)}</b><span>طلب · 7 أيام</span></div></div>
+    <div class="dv2-strip" data-t="main"><div><b>${D.points}</b><span>نقطة</span></div><div><b>${k.rate==null||!k.rcnt?'—':Number(k.rate).toFixed(1)}</b><span>تقييم</span></div><div><b>${Number(D.week_deliv||0)}</b><span>طلب بالأسبوع</span></div><div class="${rem>0?'mn':'zr'}"><b>${rem.toLocaleString("en-US")}</b><span>باقي عليه</span></div></div>
     ${sec('main','📝 ملاحظتك الخاصة',`<button type="button" onclick="dvbNoteEdit()">${D.note?'تعديل':'＋ اكتب'}</button>`,'تكتبها إنت حتى تتذكر — السايق ما يشوفها.',
       `<div id="dvbNoteBox">${D.note?`<div class="dvb-note">${esc(D.note)}<small>آخر تعديل ${dvbDate(D.note_at)}</small></div>`:'<div class="dvb-none">ما كتبت شي بعد</div>'}</div>`)}
     ${sec('main','⚙️ التحكم','','الإيقاف يرجع وحده بعد المدة · الفصل يبقى لحد ما ترجّعه.',
-      D.blocked?`<button type="button" class="dvb-btn ok" onclick="dvbUnblock('${id}')">✅ رجّعه يشتغل</button>`
-        :`<div class="dvb-susp"><span>⛔ إيقاف:</span><button type="button" onclick="dvbSusp('${id}',1)">يوم</button><button type="button" onclick="dvbSusp('${id}',2)">يومين</button><button type="button" onclick="dvbSusp('${id}',7)">أسبوع</button></div>
-          <button type="button" class="dvb-btn bad" onclick="dvbDismiss('${id}')">🚫 فصل</button>`)}
+      D.blocked?`<button type="button" class="dvb-btn ok" onclick="dvbUnblock('${id}')">رجّعه يشتغل</button>`
+        :`<div class="dvb-susp"><span>إيقاف مؤقت:</span><button type="button" onclick="dvbSusp('${id}',1)">يوم</button><button type="button" onclick="dvbSusp('${id}',2)">يومين</button><button type="button" onclick="dvbSusp('${id}',7)">أسبوع</button></div>
+          <button type="button" class="dvb-btn bad" onclick="dvbDismiss('${id}')">فصل السايق</button>`)}
     <div data-t="perf" class="dvb-pf">${shKpiBox(D.kpi,false)}${tip('المستوى يتحدد من النقاط والتقييم وكم طلب كمّل. الأعلى يحجز أيام أكثر.')}</div>
     ${sec('perf','⭐ النقاط: '+D.points,'<span>هذا الشهر</span>','تبدي 100 كل شهر · تحت 70 تحذير · تحت 50 إيقاف يومين وحده.',
       `<div id="dvbPtsBox"><div class="sa-q"><button type="button" onclick="dvbAdj('${id}',-15,'شكوى زبون')">شكوى زبون −15</button><button type="button" onclick="dvbAdj('${id}',-5,'تأخير بالتوصيل')">تأخير −5</button><button type="button" class="pos" onclick="dvbAdj('${id}',5,'مكافأة')">مكافأة +5</button></div>
-        <button type="button" class="dvb-cus" onclick="dvbPtsForm()">✏️ رقم ثاني وسبب تكتبه إنت</button></div>
+        <button type="button" class="dvb-cus" onclick="dvbPtsForm()">رقم ثاني وسبب تكتبه إنت</button></div>
       ${(D.log||[]).slice(0,8).map(l=>`<div class="dvb-sr"><b class="${Number(l.d)<0?'neg':'pos'}">${Number(l.d)>0?'+':''}${l.d}</b><span>${esc(l.r)}</span><em>${dvbDate(l.at)}</em></div>`).join('')||'<div class="dvb-none">ما انخصم منه شي هذا الشهر 👏</div>'}`)}
     ${sec('shift','🗓️ الشفتات',`<button type="button" onclick="_shClose('dvbSheet');shAdmOpen()">الجدول ›</button>`,'الجاية، وآخر أسبوع: حضر، تأخر، غاب.',
       (up.length?up.map(shRow).join(''):'<div class="dvb-none">ما عنده شفتات جاية</div>')+(past.length?'<div class="dvb-sub">آخر أسبوع</div>'+past.map(shRow).join(''):''))}
     ${sec('shift','🏖️ الإجازات','','5 بالشهر · الطوارئ ما تنحسب منها.',
-      (D.leaves||[]).length?D.leaves.map(l=>`<div class="dvb-sr"><b>${shDayLbl(l.day,today)}</b><span>${l.kind==='emergency'?'🤒 طارئ':'🏖️ إجازة'}${l.note?' · '+esc(l.note):''}</span><em>${l.status==='pending'?'تنتظر موافقتك':'مقبولة'}</em></div>`).join(''):'<div class="dvb-none">ما عنده إجازات</div>')}
+      (D.leaves||[]).length?D.leaves.map(l=>`<div class="dvb-sr"><b>${shDayLbl(l.day,today)}</b><span>${l.kind==='emergency'?'طارئ':'إجازة'}${l.note?' · '+esc(l.note):''}</span><em>${l.status==='pending'?'تنتظر موافقتك':'مقبولة'}</em></div>`).join(''):'<div class="dvb-none">ما عنده إجازات</div>')}
     ${sec('money','💰 الفلوس',`<button type="button" onclick="_shClose('dvbSheet');window._dvbFrom=true;openDrOne('${id}')">دفعاته ›</button>`,'شكد عليه للتطبيق، شكد دفع، وشكد باقي.',
       `<div class="dvb-money"><div><span>المطلوب</span><b>${due.toLocaleString()}</b></div><div class="g"><span>اندفع</span><b>${paid.toLocaleString()}</b></div><div class="${rem>0?'r':'g'}"><span>الباقي</span><b>${rem.toLocaleString()}</b></div></div>`)}
     ${sec('file','✏️ معلوماته','<button type="button" onclick="dvbInfoEdit()">تعديل</button>','إذا بدّل رقمه أو مركبته صلّحها هنا · رقم الدخول ما يتغيّر.',
       `<div id="dvbInfoBox"><div class="dvb-info"><div><span>الاسم</span><b>${esc(D.name||'—')}</b></div><div><span>الرقم</span><b dir="ltr">${esc(ph||'—')}</b></div>
         <div><span>المركبة</span><b>${esc(String(D.vehicle||'—').replace(/^🛵\s*/,''))}</b></div><div><span>رقم اللوحة</span><b>${esc(D.plate||'—')}</b></div></div></div>`)}
     ${sec('file','📄 الوثائق',age>=0?`<span>العمر ${age} سنة</span>`:'','اللي دزّها وقت التسجيل · اضغط عليها تنفتح.',
-      DOCS.length||(D.docs&&D.docs.vehImg)?`<div class="dvb-docs">${DOCS.map(([kk,e,t])=>`<button type="button" onclick="viewDoc('${esc(D.docs[kk])}')"><i>${e}</i>${t}</button>`).join('')}${D.docs&&D.docs.vehImg?`<button type="button" onclick="viewPhoto('${esc(D.docs.vehImg)}')"><i>${/سيارة/.test(D.vehicle||'')?'🚗':'🛵'}</i>صورة المركبة</button>`:''}</div>`:'<div class="dvb-none">ما دزّ وثائق وقت التسجيل</div>')}
+      DOCS.length||(D.docs&&D.docs.vehImg)?`<div class="dvb-docs">${DOCS.map(([kk,e,t])=>`<button type="button" onclick="viewDoc('${esc(D.docs[kk])}')"><i class="dv2-di">${DU.doc}</i>${t}</button>`).join('')}${D.docs&&D.docs.vehImg?`<button type="button" onclick="viewPhoto('${esc(D.docs.vehImg)}')"><i>${/سيارة/.test(D.vehicle||'')?'🚗':'🛵'}</i>صورة المركبة</button>`:''}</div>`:'<div class="dvb-none">ما دزّ وثائق وقت التسجيل</div>')}
     <button type="button" class="rs-later" onclick="_shClose('dvbSheet')">سكّر</button></div>`;
   dvbTab(T,true);
 }
@@ -26517,16 +26599,29 @@ function holdAdmPaint(){
   if(_holdSeen && ids.some(x=>!_holdSeen.has(x))){ try{ beep() }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([250,120,250]) }catch(e){} toast('⏳ طلب معلّق — السائق ينتظر قرارك') }
   _holdSeen=new Set(ids);
   let el=document.getElementById('holdAdm');
-  if(!L.length){ if(el) el.remove(); return }
+  if(!L.length){ if(el) el.remove(); try{ needAdmPaint() }catch(e){} return }
   if(!el){ const ref=document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='holdAdm'; el.className='hold-adm'; ref.insertAdjacentElement('beforebegin',el) }
-  el.innerHTML=`<div class="ha-h">⏳ طلبات معلّقة — السائق ينتظر <i>${L.length}</i></div>`+L.map(o=>{ const at=holdMs(o); return `<div class="ha-c${Date.now()-at>=HOLD_MAX?' late':''}" data-hold-at="${at}">
-    <div class="ha-top"><b>طلب #${esc(String(holdNo(o)))} · ${esc(o.shopName||'')}</b><b class="hold-tm" data-hold-tm>${holdFmt(Date.now()-at)}</b></div>
-    <div class="ha-r">${esc(o.hold_reason||'الزبون ما استلم')}</div>
-    <div class="ha-p"><span>الزبون</span><b>${esc(o.customer||'—')}</b>${o.phone?`<a href="https://wa.me/${dvbWa(o.phone)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a href="tel:${esc(o.phone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
-    <div class="ha-p"><span>السائق</span><b>${esc(o.driverName||'—')}</b>${o.driverPhone?`<a href="https://wa.me/${dvbWa(o.driverPhone)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a href="tel:${esc(o.driverPhone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
-    ${o.hold_paid!=null?`<div class="ha-p"><span>دفع للمطعم؟</span><b>${o.hold_paid?'إي، دفع':'لا'}</b></div>`:''}
-    <div class="ha-acts"><button class="ub ub-p" onclick="holdDeliver('${o.id}')">يكمّل التوصيل</button><button class="ub ub-d" onclick="holdCancel('${o.id}')">ينلغي</button></div>
+  const _wa=ph=>{ const d=dvbWa(ph); return d&&d.length>=11?`<a class="n2-w" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="واتساب">${DU_LN.wa}</a>`:'' };
+  const _tl=ph=>ph?`<a class="n2-c" href="tel:${esc(ph)}" aria-label="اتصل">${DU_LN.ph}</a>`:'';
+  el.innerHTML=`<div class="n2-sh"><span class="n2-tg o">سواق ينتظرون قرارك</span><em class="o">${L.length}</em></div>`+L.map(o=>{ const at=holdMs(o), el2=Date.now()-at; return `<div class="n2-al${el2>=HOLD_MAX?' late':''}" data-hold-at="${at}">
+    <div class="n2-live"><div><span class="n2-tg o">سايق واكف</span><b>${esc(o.hold_reason||'الزبون ما استلم')}</b><small>طلب #${esc(String(holdNo(o)))} · ${esc(o.shopName||'')}</small></div><div class="n2-tm"><b class="hold-tm" data-hold-tm>${holdFmt(el2)}</b><small>من 10:00</small></div></div>
+    <div class="n2-pr"><u data-hold-prog style="width:${Math.min(100,el2/HOLD_MAX*100).toFixed(1)}%"></u></div>
+    <div class="n2-m"><span>الزبون <b>${esc(o.customer||'—')}</b></span>${_wa(o.phone)}${_tl(o.phone)}</div>
+    <div class="n2-m"><span>السايق <b>${esc(o.driverName||'—')}</b>${o.hold_paid!=null?` · ${o.hold_paid?'دفع للمطعم':'ما دفع للمطعم'}`:''}</span>${_wa(o.driverPhone)}${_tl(o.driverPhone)}</div>
+    <div class="n2-dec"><button class="p" onclick="holdDeliver('${o.id}')">يكمّل التوصيل</button><button class="d" onclick="holdCancel('${o.id}')">ينلغي</button></div>
   </div>` }).join('');
+  try{ needAdmPaint() }catch(e){}
+}
+/* v688: «يحتاجك هسه» — رقم جبير فوك التنبيهات (بلاغات الزبائن + السواق اللي ينتظرون) */
+function needAdmPaint(){
+  const nI=(_issL||[]).filter(i=>i&&i.status==='open').length, nH=(allOrders||[]).filter(holdOn).length, n=nI+nH;
+  let el=document.getElementById('needAdm');
+  if(!n){ if(el) el.remove(); return }
+  const first=document.getElementById('issAdm')||document.getElementById('holdAdm'); if(!first) return;
+  if(!el){ el=document.createElement('div'); el.id='needAdm'; el.className='n2-ctr' }
+  if(el.nextSibling!==first) first.insertAdjacentElement('beforebegin',el);
+  const parts=[]; if(nI) parts.push(nI===1?'بلاغ زبون واحد':nI+' بلاغات زبائن'); if(nH) parts.push(nH===1?'سايق ينتظر قرارك':nH+' سواق ينتظرون قرارك');
+  el.innerHTML=`<div class="n2-arc"></div><b>يحتاجك هسه</b><span>${n}</span><small>${parts.join(' · ')}</small>`;
 }
 async function holdDeliver(id){
   const o=(allOrders||[]).find(x=>x.id===id); if(!o) return;
@@ -26561,6 +26656,7 @@ setInterval(()=>{
   bs.forEach(b=>{ const el=now-Number(b.dataset.holdAt||now);
     const tm=b.querySelector('[data-hold-tm]'); if(tm) tm.textContent=holdFmt(el);
     const lf=b.querySelector('[data-hold-left]'); if(lf) lf.textContent=holdFmt(HOLD_MAX-el);
+    const pg=b.querySelector('[data-hold-prog]'); if(pg) pg.style.width=Math.min(100,el/HOLD_MAX*100).toFixed(1)+'%';
     if(el>=HOLD_MAX) b.classList.add('late');
   });
 },1000);
@@ -26893,6 +26989,32 @@ async function custCancelOrd(id,btn){
 
 /* الزبون: «عندي مشكلة بالطلب» */
 const ISS_K={missing:'ناقص شي',wrong:'غلط بالطلب',late:'تأخر',driver:'السايق',damaged:'تالف أو بارد',other:'غيره'};
+/* v688: عبد 3/12 — «أي» على الشكل الأرقى: أيقونات بلونين (بنفسجي + برتقالي) بدل الإيموجي، وشريط بنفسجي غامق فوك */
+const DU=(()=>{ const P='#5B1FC8', O='#F97402', S=(b)=>`<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+  return {
+  missing:S(`<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="M9 12h6" stroke="${O}" stroke-width="2.4"/>`),
+  wrong:S(`<rect x="3" y="3" width="18" height="18" rx="5" fill="${P}" fill-opacity=".14"/><path d="M7.5 9h9l-2.5-2.5" stroke="${P}" stroke-width="1.9"/><path d="M16.5 15h-9l2.5 2.5" stroke="${O}" stroke-width="1.9"/>`),
+  late:S(`<circle cx="12" cy="12" r="9" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="M12 7.5V12l3.2 2" stroke="${O}" stroke-width="2.2"/>`),
+  damaged:S(`<circle cx="12" cy="12" r="9" fill="${P}" fill-opacity=".14"/><path d="M12 5v14M6 8.5l12 7M6 15.5l12-7" stroke="${P}" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="${O}"/>`),
+  driver:S(`<circle cx="6" cy="16.5" r="3" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><circle cx="18" cy="16.5" r="3" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="M9 16.5h6.5l-3-7.5h-2.5M15.5 9h3l1 3.5" stroke="${P}" stroke-width="1.8"/><rect x="4" y="7" width="5" height="4" rx="1" fill="${O}"/>`),
+  other:S(`<rect x="3" y="3" width="18" height="18" rx="9" fill="${P}" fill-opacity=".14"/><circle cx="7.5" cy="12" r="1.5" fill="${P}"/><circle cx="12" cy="12" r="1.5" fill="${P}"/><circle cx="16.5" cy="12" r="1.5" fill="${O}"/>`),
+  bell:S(`<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="${P}" fill-opacity=".16" stroke="${P}" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="3" fill="${O}"/><path d="M10 20.5a2 2 0 0 0 4 0" stroke="${P}" stroke-width="1.8"/>`),
+  box:S(`<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z" fill="${O}" fill-opacity=".16" stroke="${O}" stroke-width="1.8"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8" stroke="${O}" stroke-width="1.8"/>`),
+  medal:S(`<path d="M8.5 9.8 6 3.5h4l2 4 2-4h4l-2.5 6.3" fill="${O}" fill-opacity=".25" stroke="${O}" stroke-width="1.7"/><circle cx="12" cy="14.5" r="5.5" fill="#FFD27A" stroke="#C98A00" stroke-width="1.7"/>`),
+  gear:S(`<circle cx="12" cy="12" r="8.5" fill="${P}" fill-opacity=".14"/><circle cx="12" cy="12" r="3" stroke="${P}" stroke-width="1.9"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6 6l1.8 1.8M16.2 16.2 18 18M18 6l-1.8 1.8M7.8 16.2 6 18" stroke="${P}" stroke-width="1.9"/>`),
+  note:S(`<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="M8.5 13h7" stroke="${O}" stroke-width="2"/><path d="M8.5 16.5h4" stroke="${P}" stroke-width="1.8"/>`),
+  star:S(`<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z" fill="${O}" fill-opacity=".2" stroke="${O}" stroke-width="1.8"/>`),
+  cal:S(`<rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="M3.5 10h17" stroke="${P}" stroke-width="1.8"/><path d="M8 3v4M16 3v4" stroke="${O}" stroke-width="2"/>`),
+  leave:S(`<circle cx="12" cy="12" r="9" fill="${O}" fill-opacity=".16"/><path d="M12 3a9 9 0 0 0 0 18" stroke="${O}" stroke-width="1.8"/><path d="M8 12h8M12 8v8" stroke="${P}" stroke-width="1.8"/>`),
+  money:S(`<rect x="3" y="6.5" width="18" height="11" rx="2.5" fill="#12A150" fill-opacity=".14" stroke="#12A150" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" stroke="${O}" stroke-width="1.9"/>`),
+  edit:S(`<path d="M4 20h4L19 9l-4-4L4 16z" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><path d="m13.5 6.5 4 4" stroke="${O}" stroke-width="1.9"/>`),
+  doc:S(`<rect x="4" y="5" width="16" height="14" rx="2.5" fill="${P}" fill-opacity=".14" stroke="${P}" stroke-width="1.8"/><circle cx="9" cy="11" r="2" stroke="${O}" stroke-width="1.8"/><path d="M13 10h4M13 13.5h4M7 15.5h4" stroke="${P}" stroke-width="1.6"/>`)
+}})();
+const DU_LN={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg>',
+  ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg>'};
 let _isx=null;
 async function issOpen(id){
   const o=(myOrders||[]).find(x=>x.id===id); if(!o) return;
@@ -26906,15 +27028,17 @@ async function issOpen(id){
 function issPaint(){
   const sh=document.getElementById('issSheet'); if(!sh||!_isx) return;
   const note=(document.getElementById('isNote')||{}).value||'';
-  const L=Array.isArray(_isx.list)?_isx.list:[];
-  sh.innerHTML=`<div class="stm-p"><div class="stm-h"><b>⚠️ مشكلة بطلب #${esc(String(ONO(_isx.o)))}</b><button onclick="issClose()" aria-label="سكّر">×</button></div>
-   <div class="ret-b">
+  const L=Array.isArray(_isx.list)?_isx.list:[], o=_isx.o;
+  const ts=Number(o.createdAt)||Date.parse(o.created_at||'')||0;
+  const when=ts?new Date(ts).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}):'';
+  sh.innerHTML=`<div class="stm-p is2"><div class="is2-slab"><div class="is2-arc"></div><div class="is2-row"><div class="is2-tk">#${esc(String(ONO(o)))}</div><div class="is2-t"><b>شنو صار بطلبك؟</b><small>${esc(o.shopName||'')}${when?' · '+when:''}</small></div><button class="is2-x" onclick="issClose()" aria-label="سكّر">${DU_LN.x}</button></div></div>
+   <div class="is2-b">
     ${L.length?`<div class="ret-l">بلاغاتك على هذا الطلب</div>`+L.map(i=>`<div class="iss-old"><b>${esc(ISS_K[i.kind]||i.kind||'')}</b><span class="${i.status==='open'?'o':'c'}">${i.status==='open'?'بانتظار الإدارة':'انحلّت ✓'}</span>${i.note?`<p>${esc(i.note)}</p>`:''}${i.admin_note?`<p class="a">الإدارة: ${esc(i.admin_note)}</p>`:''}</div>`).join(''):''}
-    <div class="ret-l">شنو المشكلة؟</div>
-    <div class="ret-why">${Object.entries(ISS_K).map(([k,l])=>`<button class="${_isx.kind===k?'on':''}" onclick="issKind('${k}')">${l}</button>`).join('')}</div>
-    <textarea id="isNote" rows="3" maxlength="500" placeholder="اكتب التفاصيل (مثلاً: ناقص بيبسي وحدة)">${esc(note)}</textarea>
-    <button class="odt-btn ret go" id="isGoBt" onclick="issSave()">أرسل للإدارة</button>
-    <div class="ret-h">الإدارة تشوف بلاغك وتتواصل وياك. إذا مستعجل: <a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">واتساب الدعم</a></div>
+    <div class="is2-g">${Object.entries(ISS_K).map(([k,l])=>`<button type="button" class="${_isx.kind===k?'on':''}" onclick="issKind('${k}')"><i>${DU[k]||DU.other}</i><span>${l}</span></button>`).join('')}</div>
+    <label class="is2-fl" for="isNote">اكتب التفاصيل <small>${_isx.kind==='other'?'لازم':'اختياري'}</small></label>
+    <textarea id="isNote" rows="2" maxlength="500" placeholder="مثلاً: ناقص بيبسي وحدة">${esc(note)}</textarea>
+    <button class="is2-go" id="isGoBt" onclick="issSave()">أرسل للإدارة</button>
+    <a class="is2-wa" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">${DU_LN.wa}مستعجل؟ راسلنا واتساب</a>
    </div></div>`;
 }
 function issKind(k){ if(_isx){ _isx.kind=k; issPaint() } }
@@ -26959,16 +27083,20 @@ function issAdmPaint(){
   if(_issSeen && ids.some(x=>!_issSeen.has(x))){ try{ beep() }catch(e){} toast('⚠️ زبون بلّغ عن مشكلة بطلب') }
   _issSeen=new Set(ids);
   let el=document.getElementById('issAdm');
-  if(!L.length){ if(el) el.remove(); return }
+  if(!L.length){ if(el) el.remove(); try{ needAdmPaint() }catch(e){} return }
   if(!el){ const ref=document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='issAdm'; el.className='hold-adm iss-adm'; ref.insertAdjacentElement('beforebegin',el) }
-  el.innerHTML=`<div class="ha-h">⚠️ مشاكل الطلبات <i>${L.length}</i></div>`+L.map(i=>`<div class="ha-c">
-    <div class="ha-top"><b>طلب #${esc(String(i.shop_no||i.order_no||''))} · ${esc(i.shop_name||'')}</b><b>${esc(issAgo(i.created_at))}</b></div>
-    <div class="ha-r"><b>${esc(ISS_K[i.kind]||i.kind||'')}</b>${i.note?' — '+esc(i.note):''}</div>
-    <div class="ha-p"><span>الزبون</span><b>${esc(i.customer||'—')}</b>${i.phone?`<a href="tel:${esc(i.phone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>
-    ${i.driver_name?`<div class="ha-p"><span>السائق</span><b>${esc(i.driver_name)}</b>${i.driver_phone?`<a href="tel:${esc(i.driver_phone)}" aria-label="اتصل">${HOLD_PH}</a>`:''}</div>`:''}
-    ${i.pod_method?`<div class="ha-p"><span>التسليم</span><b>${i.pod_method==='code'?'برمز الزبون ✓':'بصورة'}</b>${i.pod_photo?`<button class="iss-ph" onclick="issPhoto('${esc(String(i.id))}')">شوف الصورة</button>`:''}</div>`:''}
-    <div class="ha-acts"><button class="ub ub-p" onclick="issDone('${esc(String(i.id))}')">انحلّت ✓</button></div>
+  const _wa=ph=>{ const d=dvbWa(ph); return d&&d.length>=11?`<a class="n2-w" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="واتساب">${DU_LN.wa}</a>`:'' };
+  const _tl=ph=>ph?`<a class="n2-c" href="tel:${esc(ph)}" aria-label="اتصل">${DU_LN.ph}</a>`:'';
+  el.innerHTML=`<div class="n2-sh"><span class="n2-tg r">بلاغات الزبائن</span><em>${L.length}</em></div>`+L.map(i=>`<div class="n2-al">
+    <div class="n2-h"><span class="n2-tg r">بلاغ زبون</span><b>${esc(ISS_K[i.kind]||i.kind||'')}</b><em>${esc(issAgo(i.created_at))}</em></div>
+    ${i.note?`<div class="n2-q">«${esc(i.note)}»</div>`:''}
+    <div class="n2-m"><span>طلب <b>#${esc(String(i.shop_no||i.order_no||''))}</b> · ${esc(i.shop_name||'')}</span></div>
+    <div class="n2-m"><span>الزبون <b>${esc(i.customer||'—')}</b></span>${_wa(i.phone)}${_tl(i.phone)}</div>
+    ${i.driver_name?`<div class="n2-m"><span>السايق <b>${esc(i.driver_name)}</b></span>${_wa(i.driver_phone)}${_tl(i.driver_phone)}</div>`:''}
+    ${i.pod_method?`<div class="n2-m"><span>التسليم <b>${i.pod_method==='code'?'برمز الزبون ✓':'بصورة'}</b></span>${i.pod_photo?`<button class="iss-ph" onclick="issPhoto('${esc(String(i.id))}')">شوف الصورة</button>`:''}</div>`:''}
+    <button class="n2-ok" onclick="issDone('${esc(String(i.id))}')">${DU_LN.ok}انحلّت</button>
   </div>`).join('');
+  try{ needAdmPaint() }catch(e){}
 }
 /* v427: صور التسليم تنمسح بعد 30 يوم — يمسحها تلفون الإدارة وحده (مرة باليوم) */
 async function podPurgeOld(){
@@ -28570,6 +28698,11 @@ html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-
 .pbadge{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#F3F0F8;color:#5B5470}
 .pbadge.ok{background:#E8F7EE;color:#15803D}.pbadge.late{background:#FDECEC;color:#B42318}.pbadge.part{background:#EEF2FF;color:#3B4FC4}.pbadge.wait{background:#FFF4E5;color:#B45309}
 .pb-btn{margin:0 0 10px}
+#pFilter .seg{background:#2A0B6B;border-radius:16px;padding:5px;gap:4px}#pFilter .seg button{color:rgba(255,255,255,.7);border-radius:12px}#pFilter .seg button.on{background:#fff;color:#2A0B6B;box-shadow:none}#pFilter .seg button i{background:rgba(255,255,255,.14);color:inherit}#pFilter .seg button.on i{background:#F1ECFC}
+.p2-sc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.p2-sc.one{grid-template-columns:1fr}
+.p2-sc .p2-s{display:block;white-space:normal;flex-shrink:1;min-width:0;width:auto;color:inherit;text-align:right;border:1.5px solid #ECE8F4;background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 0 #E6DFF3;font-family:'Cairo',sans-serif;cursor:pointer}
+.p2-s i svg{width:32px;height:32px;display:block}.p2-s b{display:block;margin-top:8px;font-size:28px;font-weight:900;line-height:1.05;color:#1A1033}.p2-s b small{font-size:14px;color:#9A91B4;font-weight:800}.p2-s span{font-size:12.5px;font-weight:700;color:#6B6185}.p2-s.o b{color:#E06400}
+html[data-theme=dark] .p2-sc .p2-s{background:#221c35;box-shadow:none}html[data-theme=dark] .p2-s b{color:#eee}
 /* v366: تبويب طلبات الانضمام */
 #aPending .jseg{margin:0 0 12px}
 /* v363: شريط «فعّل الإشعارات» للسائق والمحل والإدارة */
@@ -31450,8 +31583,9 @@ html[data-theme=dark] #rateSheet #rateBtn{background:#7B4AE2}
 html[data-theme=dark] #rateSheet #rateBtn.dis{background:#2b2447!important;color:#6b6480!important}
 
 /* v158 الرئيسية الجديدة للمؤسس */
-#a_over.v2>*:not(#aHome):not(#aSetls):not(#aDiscOwed):not(#aCompOwed):not(#holdAdm):not(#issAdm):not(#rfAdm):not(#aUsage){display:none!important}
+#a_over.v2>*:not(#aHome):not(#aSetls):not(#aDiscOwed):not(#aCompOwed):not(#holdAdm):not(#issAdm):not(#needAdm):not(#rfAdm):not(#aUsage){display:none!important}
 #a_over.v2>#holdAdm,#a_over.v2>#issAdm{margin:12px 14px 14px}#a_over.v2>#rfAdm{margin:14px}#a_over.v2>#aUsage{margin:4px 14px 18px;position:relative;z-index:2}
+#a_over.v2>#needAdm{margin:12px 14px 0}
 #a_over.v2{padding-top:0}
 .ah-warn{margin:10px 0 14px;background:#FFF7E6;border:1px solid #F5D08A;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;color:#7A4A00;line-height:1.8}
 .ah-warn small{display:block;font-size:11px;color:#9a7a4a;font-weight:600;direction:ltr;text-align:right}
@@ -32372,7 +32506,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v687', seen={}, n=0, q=[], t=null;
+  var VER='v688', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32516,18 +32650,19 @@ function renderUsage(){
   /* فوك الصفحة الرئيسية للإدارة (نفس مكان «طلبات معلّقة») */
   if(!el){ var ref=document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='aUsage'; ref.insertAdjacentElement('beforebegin',el) }
   var top=_usg.reduce(function(a,x){ return Math.max(a,Number(x.pct)||0) },0);
-  el.innerHTML='<div class="usg'+(top>=85?' bad':(top>=70?' warn':''))+'" onclick="openUsageAdmin()">'+
-    '<div class="usg-h"><b>'+(top>=85?'⚠️ انتبه — شي قرب يخلص':(top>=70?'🔔 انتبه':'السيرفر ✓'))+'</b><span>يتحدّث كل 3 دقايق ›</span></div>'+
-    '<div class="usg-g">'+_usg.map(function(x){ var p=Number(x.pct)||0, w=Math.min(100,p);
-      var v=(x.k==='otp')?Number(x.used||0).toLocaleString('en-US'):(p+'%');   /* v324: رصيد الرسائل بالدينار */
-      return '<div><span>'+esc(x.short||x.label||'')+'</span><i><em style="width:'+w+'%;background:'+_usgCol(p)+'"></em></i><b style="color:'+_usgCol(p)+'">'+v+'</b></div>' }).join('')+'</div>'+
-    (function(){ var all=(_subs||[]).map(function(x){ return [x,_subDays(x)] }).sort(function(a,b){ return a[1]-b[1] });
+  /* v688: بطاقة السيرفر الجديدة — شريط غامق «كلشي تمام» + دوائر */
+  var st=top>=85?['bad','شي قرب يخلص']:(top>=70?['warn','انتبه']:['ok','كلشي تمام']);
+  var R=22, C=2*Math.PI*R;
+  var rings=_usg.map(function(x){ var p=Number(x.pct)||0, w=Math.min(100,Math.max(0,p)), col=_usgCol(p);
+      var v=(x.k==='otp')?Number(x.used||0).toLocaleString('en-US'):(p+'%');
+      return '<div class="u2-rg"><div class="u2-rw"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="'+R+'" stroke="#EDE7F8" stroke-width="6.5" fill="none"/><circle cx="28" cy="28" r="'+R+'" stroke="'+col+'" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-w/100)).toFixed(1)+'" transform="rotate(-90 28 28)"/></svg><b class="'+(v.length>4?'sm':'')+'">'+v+'</b></div><span>'+esc(x.short||x.label||'')+'</span></div>' }).join('');
+  var sub=(function(){ var all=(_subs||[]).map(function(x){ return [x,_subDays(x)] }).sort(function(a,b){ return a[1]-b[1] });
       if(!all.length) return '';
       var soon=all.filter(function(a){ return a[1]<=7 }).length, f=all[0];
-      return '<div class="usg-sub" style="color:'+_subCol(f[1])+'" onclick="event.stopPropagation();openSubsAdmin()">'+(f[1]<=7?'🔔':'📅')+' أقرب تجديد: '+esc(f[0].name)+' — '+_subTxt(f[1])+(soon>1?' (+'+(soon-1)+' قريبين)':'')+'</div>' })()+
-    /* v324: روابط سريعة — الاشتراكات والتقارير ما جانت تبين بالصفحة الرئيسية الجديدة */
-    '<div class="usg-ft"><span onclick="event.stopPropagation();openSubsAdmin()">📅 الاشتراكات</span><span onclick="event.stopPropagation();openReports()">📊 التقارير</span><span onclick="event.stopPropagation();openBackup()">💾 نسخ القوائم</span></div>'+
-    '</div>';
+      return '<div class="u2-n" style="color:'+_subCol(f[1])+'" onclick="event.stopPropagation();openSubsAdmin()"><b>'+esc(f[0].name)+'</b> يتجدد '+_subTxt(f[1])+(soon>1?' (+'+(soon-1)+' قريبين)':'')+'</div>' })();
+  el.innerHTML='<div class="u2 '+st[0]+'"><div class="u2-s" onclick="openUsageAdmin()"><div class="n2-arc"></div><div><small>السيرفر</small><b><i class="u2-pl"></i>'+st[1]+'</b></div><span>يتحدّث كل 3 دقايق</span></div>'+
+    '<div class="u2-rings" onclick="openUsageAdmin()">'+rings+'</div>'+sub+
+    '<div class="u2-a"><button onclick="openSubsAdmin()">الاشتراكات</button><button onclick="openReports()">التقارير</button><button onclick="openBackup()">نسخ القوائم</button></div></div>';
   if(top>=85 && Date.now()-_usgWarned>30*60000){ _usgWarned=Date.now(); try{ toast('⚠️ شي قرب يخلص — شوف شريط السيرفر'); beep() }catch(e){} }
 }
 async function openUsageAdmin(){
@@ -32628,7 +32763,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v687', t0=Date.now();
+  var VER='v688', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
