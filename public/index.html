@@ -1122,7 +1122,7 @@ html[data-theme=dark] .fld .of-mi{border-color:#2c2542}
 #sApp:has(#q_dash.on) .ext-fab,#sApp:has(#q_orders.on) .ext-fab{display:flex}
 .tp-tabs{display:flex;gap:6px;margin:2px 0 12px}
 .tp-tab{flex:1;min-width:0;border:0;border-radius:12px;padding:10px 6px;font:inherit;font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.tp-tab.c1{background:#BBF7D0;color:#14532D}.tp-tab.c1.on{background:#15803D;color:#fff}
+.tp-tab.c1{background:#DDD0FA;color:#3B1A8C}.tp-tab.c1.on{background:#5B2BC9;color:#fff}
 .tp-tab.c2{background:#FED7AA;color:#9A3412}.tp-tab.c2.on{background:#EA580C;color:#fff}
 .ext-drv{background:#EEF4FF;color:#1D4ED8;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;margin:6px 0 10px;line-height:1.6}
 .ext-drv.sm{font-size:12px;padding:6px 10px;margin:8px 0 0}
@@ -32834,7 +32834,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v709', seen={}, n=0, q=[], t=null;
+  var VER='v710', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33091,7 +33091,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v709', t0=Date.now();
+  var VER='v710', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
