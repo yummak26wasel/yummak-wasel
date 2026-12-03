@@ -2968,6 +2968,16 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
 /* v391: أزرار المنتج بصفحة التصنيف */
 .cp-row.cp-r2{flex-wrap:wrap}
 .cp-row.cp-r2.out .cp-th{opacity:.5}
+.cpv{flex-basis:100%;display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px;background:#F7F4FE;border:0;border-radius:14px;cursor:pointer;overflow:hidden;font-family:Cairo,sans-serif;text-align:right}
+.cpv:active{background:#EFE8FD}
+.cpv-st{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden}
+.cpv-st i{flex:none;position:relative;width:42px;height:42px;border-radius:11px;background:#fff;border:1.5px solid #ECE5FA;display:grid;place-items:center;overflow:hidden}
+.cpv-st i img{width:36px;height:36px;object-fit:contain}
+.cpv-st i.t{width:auto;max-width:96px;padding:0 9px}.cpv-st i.t span{font:800 11.5px Cairo,sans-serif;color:#2A0B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpv-st i.o img,.cpv-st i.o span{opacity:.35}
+.cpv-st i.o::after{content:'خلص';position:absolute;bottom:0;left:0;right:0;text-align:center;font:900 8.5px/1.5 Cairo,sans-serif;color:#fff;background:#E06400}
+.cpv>b{flex:none;font:900 12.5px Cairo,sans-serif;color:#5B1FC8;white-space:nowrap;padding:0 2px}.cpv>b em{font-style:normal;color:#E06400}
+html[data-theme=dark] .cpv{background:#221c35}html[data-theme=dark] .cpv-st i{background:#2a2340;border-color:#3a3158}
 .cp-act{flex-basis:100%;display:flex;gap:7px;margin-top:9px;padding-top:9px;border-top:1px dashed #EFECF7}
 .cp-b{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:8px 6px;min-height:38px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .cp-b .wic{width:15px;height:15px}
@@ -9484,6 +9494,16 @@ document.addEventListener('error',e=>{ const t=e.target; if(!t||t.tagName!=='IMG
   if(m && !t.dataset.sbf){ t.dataset.sbf='1'; t.dataset.tf='1'; t.dataset.sbrel=m[1]; const a=sbAltUrl(t.src,m[1]); if(t.dataset.lz) t.dataset.lz=a; t.src=a; return }   /* v515: ما الها نسخة بعد ← v591: نسخة صغيرة من Supabase */
   if(t.dataset.sbrel && !t.dataset.sbo && (t.src||'').indexOf(SB_RND)===0){ t.dataset.sbo='1'; const o=SB_PIMG+t.dataset.sbrel; if(t.dataset.lz) t.dataset.lz=o; t.src=o; return }   /* v591: الصغيرة فشلت ← الأصل */
   if(/\.t\.webp$/.test(t.src)&&!t.dataset.tf){ t.dataset.tf='1'; t.src=t.src.replace(/\.t\.webp$/,'.webp') } },true);
+/* v692: عبد — «من اقلب ماكو الانواع، مفروض تطلع هلكد بي انواع… شي مرتب» ← شريط صور الأنواع (اللي خلص أول وعليه «خلص») + «كل الأنواع N». تضغطه ← قائمة الأنواع بزر متوفر/خلص */
+function _cpVarStrip(p){
+  const z=pSizes(p); if(!z.length) return '';
+  const qi=JSON.stringify(p.id).replace(/"/g,'&quot;'), nOut=z.filter(x=>x.out===true).length;
+  const ord=z.filter(x=>x.out===true).concat(z.filter(x=>x.out!==true)).slice(0,5);
+  const th=ord.map(x=>x.img
+    ? `<i class="${x.out===true?'o':''}"><img loading="lazy" src="${esc(tImg(x.img))}" alt="" onerror="this.style.visibility='hidden'"></i>`
+    : `<i class="t${x.out===true?' o':''}"><span>${esc(x.n)}</span></i>`).join('');
+  return `<button type="button" class="cpv" onclick="szqOpen(${qi})"><span class="cpv-st">${th}</span><b>كل ${esc(p.sizeLabel==='النوع'||!p.sizeLabel?'الأنواع':p.sizeLabel)} ${z.length}${nOut?` · <em>${nOut} خلص</em>`:''} ‹</b></button>`;
+}
 function _cpThumb(p){
   return p.img
     ? `<img src="${tImg(p.img)}" alt="" onerror="this.style.display='none'">`
@@ -9544,6 +9564,7 @@ function cpPaintList(){
         <div class="cp-row cp-r2${on?'':' out'}">
           <div class="cp-th">${_cpThumb(p)}</div>
           <div class="cp-nm" onclick="prodFormOpen(${q})" style="cursor:pointer"><b>${esc(p.name||'')}${on?'':` <em class="cp-out">${OUT}</em>`}</b><span>${pPriceLbl(p)}</span>${sub?`<i class="cp-in">${esc(sub)}</i>`:''}</div>
+          ${_cpVarStrip(p)}
           <div class="cp-act">
             <button type="button" class="cp-b ed" onclick="prodFormOpen(${q})"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20h4l10-10a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6z"/><path d="M14 6.6 17.4 10"/></svg> تعديل</button>
             <button type="button" class="cp-b av ${on?'on':'off'}" onclick="cpAvail(${q})" aria-pressed="${on}"><span class="tg${on?' on':''}" aria-hidden="true"></span> ${on?'متوفر':OUT}</button>
@@ -18670,7 +18691,7 @@ async function toggleSizeOut(id,name){
   const p=(myShopDoc && myShopDoc.products||[]).find(x=>x.id===id); if(!p||!Array.isArray(p.sizes)) return;
   const sizes=p.sizes.map(z=>{ if(z.n!==name) return z; const o={...z}; if(o.out) delete o.out; else o.out=true; return o });
   if(sizes.every(z=>z.out)){ const ok=await askConfirm('كل خيارات <b>'+esc(p.name)+'</b> راح تصير «خلص» — المنتج يطلع للزبون «نفذ».',{title:'كلها خلصت؟',ok:'إي'}); if(!ok) return }
-  const old=p.sizes; p.sizes=sizes; try{ renderStore() }catch(_){} try{ const q=document.getElementById('szqSheet'); if(q&&q.classList.contains('on')) szqOpen(id) }catch(_){}
+  const old=p.sizes; p.sizes=sizes; try{ renderStore() }catch(_){} try{ const cp=document.getElementById('q_catprods'); if(cp&&cp.classList.contains('on')) catProdsRender() }catch(_){} try{ const q=document.getElementById('szqSheet'); if(q&&q.classList.contains('on')) szqOpen(id) }catch(_){}
   try{ await rpc('shop_product_upsert',{p_shop:me.shopId, p_item:{...p, sizes}}); const z=sizes.find(x=>x.n===name); toast('«'+name+'» '+(z&&z.out?'خلص':'رجع متوفر')) }
   catch(e){ p.sizes=old; try{ renderStore() }catch(_){} try{ const q=document.getElementById('szqSheet'); if(q&&q.classList.contains('on')) szqOpen(id) }catch(_){} toast('ما انحفظ: '+e.message) }
 }
@@ -32566,7 +32587,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v691', seen={}, n=0, q=[], t=null;
+  var VER='v692', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32823,7 +32844,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v691', t0=Date.now();
+  var VER='v692', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
