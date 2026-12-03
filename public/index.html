@@ -12468,14 +12468,23 @@ function dofCheckGone(){
     if(!f && (availOrders||[]).length) f=availOrders[0];
     if(!f && (specialAvailOrders||[]).length){ f=specialAvailOrders[0]; sp=true }
     if(dofActive()) return;   /* عنده طلب شغّال — الطلب الثاني (إذا مسموح) يطلعله بالقائمة وحده */
-    if(f){ if(!exact && /^[0-9a-f-]{36}$/i.test(w)) toast('ذاك الطلب انأخذ — هذا طلب ثاني متاح'); dofShow(f,sp) }
-    else if(/^[0-9a-f-]{36}$/i.test(w)) toast('الطلب أخذه سائق ثاني');
+    /* 3/12: نبهان مرة ثانية — قبل طلبين، وبعدين ضغط إشعارهم فانفتح التطبيق من جديد، وطلباته بعدها ما تحمّلت، فطلعت «أخذه سائق ثاني».
+       هسه قبل ما نگول «سائق ثاني» نسأل السيرفر: الطلب عنده هو؟ */
+    if(f){ if(!exact && /^[0-9a-f-]{36}$/i.test(w)) _dofWhose(w).then(m=>toast(m?'✓ ذاك الطلب عندك — شوفه بطلباتك':'ذاك الطلب انأخذ — هذا طلب ثاني متاح')); dofShow(f,sp) }
+    else if(/^[0-9a-f-]{36}$/i.test(w)) _dofWhose(w).then(m=>toast(m?'✓ هذا الطلب عندك — شوفه بطلباتك':'الطلب أخذه سائق ثاني'));
     else toast('ماكو طلب متاح هسه');
     return;
   }
   if(!dofCur) return;
   const L=dofCur.sp?(specialAvailOrders||[]):(availOrders||[]);
-  if(!L.some(x=>x.id===dofCur.o.id)){ const _m=_dofMine(dofCur.o.id); dofClose(false); if(!_m) toast('الطلب أخذه سائق ثاني') }
+  if(!L.some(x=>x.id===dofCur.o.id)){ const _id=dofCur.o.id, _m=_dofMine(_id); dofClose(false); if(!_m) _dofWhose(_id).then(m=>{ if(!m) toast('الطلب أخذه سائق ثاني') }) }
+}
+/* الطلب عند هذا السائق؟ — من القائمة إذا تحمّلت، وإلا نسأل السيرفر (السائق يشوف بس طلباته) */
+async function _dofWhose(id){
+  if(_dofMine(id)) return true;
+  try{ const r=await sbGet('orders?select=driver_id&id=eq.'+encodeURIComponent(id)); if(Array.isArray(r)&&r[0]&&String(r[0].driver_id)===String(uid)) return true }catch(e){}
+  try{ const r=await sbGet('special_orders?select=driverUid&id=eq.'+encodeURIComponent(id)); if(Array.isArray(r)&&r[0]&&String(r[0].driverUid)===String(uid)) return true }catch(e){}
+  return false;
 }
 function _dofMine(id){
   if(!id) return false;
@@ -32795,7 +32804,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v701', seen={}, n=0, q=[], t=null;
+  var VER='v702', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33052,7 +33061,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v701', t0=Date.now();
+  var VER='v702', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
