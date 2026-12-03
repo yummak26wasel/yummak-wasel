@@ -1003,7 +1003,44 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .dw-terms{margin:16px 2px 4px!important;background:#F7F5FC;border-radius:14px;padding:12px;display:flex!important}
 .mo-need{display:flex;align-items:center;gap:8px;margin-top:12px;background:#FFF5EA;border:1px solid #FFD9B3;color:#9A4B00;border-radius:14px;padding:11px 12px;font-size:13.5px;font-weight:700;line-height:1.6}
 .mo-need b{color:#E26A00}
-.big-btn.mo-off{opacity:.55}
+.big-btn.mo-off{opacity:1;background:#F1ECFC;color:#4A1FA8;border:1.5px solid #D9CCF6;box-shadow:0 6px 18px rgba(74,31,168,.12)}
+/* v698: زر «متابعة» بالسلة چان يلزگ ورا الشريط اللي جوه (bottom:6px) وما يبين إلا لمن تنزل لآخر الصفحة */
+#cApp .stickybtn{bottom:calc(86px + env(safe-area-inset-bottom));z-index:5}
+#cApp .stickybtn::after{content:'';position:absolute;left:-16px;right:-16px;top:100%;height:12px;background:#fff;pointer-events:none}
+html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
+#cApp.mkmode .stickybtn::after{display:none}
+#cApp.mkmode .stickybtn{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* v698: شريط «ناقصك …» فوق بالسلة */
+.mo5{background:#fff;border:1px solid #ECE5FA;border-radius:18px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 4px 16px rgba(74,31,168,.06)}
+.mo5-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.mo5-top b{font-size:16px;font-weight:900;color:#1B1533;line-height:1.5}
+.mo5-top span{font-size:12.5px;font-weight:700;color:#7A7390;white-space:nowrap}
+.mo5-bar{height:8px;border-radius:8px;background:#F1ECFC;margin:9px 0 7px;overflow:hidden}
+.mo5-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#FFB24D,#F97402)}
+.mo5-why{margin:0;font-size:12.5px;font-weight:600;color:#7A7390;line-height:1.6}
+.mo5-h{margin:12px 0 8px;font-size:13.5px;font-weight:800;color:#1B1533}
+.mo5-l{display:grid;gap:8px}
+.mo5-it{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid #EEEAF5;border-radius:14px;background:#FBFAFE;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.mo5-it:active{transform:scale(.985)}
+.mo5-im{flex:0 0 46px;width:46px;height:46px;border-radius:11px;background:#fff;border:1px solid #F0ECF7;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8A80A8}
+.mo5-im img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;mix-blend-mode:multiply}
+.mo5-im svg{width:24px;height:24px;opacity:.5}
+.mo5-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.mo5-t b{flex:1 0 100%;font-size:13.5px;font-weight:800;color:#1B1533;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo5-t em{font-style:normal;font-size:12.5px;font-weight:700;color:#7A7390}
+.mo5-ok{font-style:normal;font-size:11px;font-weight:800;color:#0E7A53;background:#E4F7EA;border-radius:20px;padding:1px 8px}
+.mo5-add{flex:0 0 auto;padding:8px 14px;border-radius:11px;background:#5B2BC9;color:#fff;font-size:13px;font-weight:800}
+html[data-theme=dark] .mo5{background:#1f1a30;border-color:#332b4d;box-shadow:none}
+html[data-theme=dark] .mo5-top b,html[data-theme=dark] .mo5-h,html[data-theme=dark] .mo5-t b{color:#ece8f7}
+html[data-theme=dark] .mo5-top span,html[data-theme=dark] .mo5-why,html[data-theme=dark] .mo5-t em{color:#a9a1c4}
+html[data-theme=dark] .mo5-bar{background:#2b2447}
+html[data-theme=dark] .mo5-it{background:#262040;border-color:#332b4d}
+html[data-theme=dark] .mo5-ok{background:#16301f;color:#7ee0a4}
+html[data-theme=dark] .big-btn.mo-off{background:#2b2447;color:#d9cdfa;border-color:#40366a;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  .mo5.hit{animation:mo5hit .9s ease}
+  @keyframes mo5hit{0%{box-shadow:0 0 0 0 rgba(249,116,2,.45)}60%{box-shadow:0 0 0 10px rgba(249,116,2,0)}100%{box-shadow:0 4px 16px rgba(74,31,168,.06)}}
+}
 .free-ban{display:flex;flex-direction:column;gap:2px;background:linear-gradient(135deg,#FFF4E5,#FDEBD3);border:1px solid #F6D3A6;border-radius:16px;padding:12px 14px;margin:0 0 14px}.free-ban b{color:#B45309;font-size:15px;font-weight:800}.free-ban span{color:#92400E;font-size:12.5px;font-weight:600}
 .leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.7)!important;padding:0 4px!important;border-radius:6px 0 0 0}
 .msearch{position:absolute;top:10px;left:10px;right:10px;z-index:1200}
@@ -14604,12 +14641,14 @@ function minOrderVal(){ const v=Number(SET&&SET.minOrder); return (SET&&SET.minO
 /* v334: أقل طلب نفسه لكل المحلات (الدليل الموحّد) */
 /* v595: أقل طلب حسب نوع المحل (settings.minOrderSec — نفس اللي يفحصه السيرفر بـ fix_order):
    مطاعم وحلويات 5,000 · كافيه 3,500 · سوبر ماركت 2,500 · صيدلية وباقي المحلات 2,000 */
-const MO_DEF={restaurant:5000,sweet:5000,cafe:3500,market:2500,pharmacy:2000,default:2000};
+/* v698: عبد 3/12 — المطاعم 3,000 (قبل 5,000؛ أغلب الأكلات 3,000 والزبون چان يحط بالسلة ويطلع) */
+const MO_DEF={restaurant:3000,sweet:5000,cafe:3500,market:2500,pharmacy:2000,default:2000};
 function minOrderTbl(){ const t=SET&&SET.minOrderSec; return (t&&typeof t==='object')?t:MO_DEF }
 function minOrderFor(sec){ const t=minOrderTbl(), v=Number(t[sec]); return (t[sec]!=null&&!isNaN(v)) ? v : (Number(t.default)||minOrderVal()) }
 function minOrderShop(sh){ try{ return minOrderFor(shopSec(sh)) }catch(e){ return minOrderVal() } }
 function minOrderTxt(){ const t=minOrderTbl(), f=k=>Number(t[k]!=null?t[k]:t.default||2000).toLocaleString();
-  return 'المطاعم والحلويات '+f('restaurant')+' · الكافيه '+f('cafe')+' · السوبر ماركت '+f('market')+' · باقي المحلات '+f('default') }
+  const rs=f('restaurant')===f('sweet')?'المطاعم والحلويات '+f('restaurant'):'المطاعم '+f('restaurant')+' · الحلويات '+f('sweet');
+  return rs+' · الكافيه '+f('cafe')+' · السوبر ماركت '+f('market')+' · باقي المحلات '+f('default') }
 function minOrderNeed(){
   if(!cart.length) return 0;
   const sh=(shops||[]).find(x=>x.id===cart[0].shopId);
@@ -15041,12 +15080,13 @@ function renderCart(){
       <div class="ch-txt"><h2>سلة التسوق</h2><p>${esc(cart[0].shopName)} · ${cart.reduce((a,c)=>a+Number(c.qty||0),0)} قطعة</p></div>
       <button class="ch-del" onclick="clearCart()" title="تفريغ السلة"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7 7.4 20a1.4 1.4 0 0 0 1.4 1.3h6.4A1.4 1.4 0 0 0 16.6 20L17.5 7"/></svg></button>
     </div>
+    ${moBarHTML()}
     ${cart.map((c,i)=>`<div class="citem">
       ${c.img?`<img class="pimg" src="${c.img}">`:'<div class="px"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3v8.5a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21"/><path d="M17 3c-1.6 1.4-2.4 3.4-2.4 5.6 0 1.6.8 2.6 2.4 2.9V21"/></svg></div>'}
       <div class="ci"> <div class="cn">${esc(c.name)}</div>
         ${c.desc?`<div class="cd">${esc(c.desc)}</div>`:''}
         <div class="cp">${c.kg?'≈ ':''}${(c.price*c.qty).toLocaleString()} د.ع</div>${c.kg?`<div class="kgl">⚖️ تقريباً ${kgTxt(Number(c.w||0)*c.qty)} كغم — السعر النهائي حسب الوزن</div>`:''} </div> <div class="stepper"> <button onclick="cartQty(${i},1)">+</button> <span>${c.qty}</span> <button onclick="cartQty(${i},-1)">−</button> </div></div>`).join('')}
-    ${upsellHTML()}
+    ${_moFillOn?'':upsellHTML()}
     ${_cartMk()?(()=>{ const v=((cart[0]&&cart[0].sub)||_subDef())==='remove'?'remove':'similar'; return `<div class="oos-ask"><b>إذا شي خلص بالمحل؟</b><div class="oos-seg">
       <button type="button" class="${v==='similar'?'on':''}" onclick="cartSubAll('similar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5M9 3 5 7l4 4"/><path d="M4 17h15M15 13l4 4-4 4"/></svg>بدّلوه بشي قريب</button>
       <button type="button" class="${v==='remove'?'on':''}" onclick="cartSubAll('remove')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>شيلوه</button></div>
@@ -15054,9 +15094,42 @@ function renderCart(){
     <div class="seclbl">ملاحظات للمحل</div> <textarea class="notes" id="ck_note" placeholder="مثال: بدون بصل، الجرس خربان دگ تلفون..."
       oninput="orderNote=this.value">${orderNote||''}</textarea> ${cart.some(c=>c.kg)?KG_BILL_NOTE:''}<div class="bill">${billHTML(sub)}</div>
     ${hasLoc()?'':'<div class="locset no" style="margin-top:12px"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3.6 2.8 19.4h18.4z"/><path d="M12 9.5v4.2M12 16.6v.1"/></svg> <b>موقعك مو محدّد</b><br>ما تكدر تكمّل الطلب قبل ما تحدده على الخريطة.</div>'}
-    ${minOrderNeed()>0?`<div class="mo-need"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.1"/></svg><span>أقل طلب من ${(t=>t==='restaurant'||t==='sweet'?'المطعم':(t==='cafe'?'الكافيه':'المحل'))(_moShopType())} <b>${minOrderFor(_moShopType()).toLocaleString()} د.ع</b> — أضف <b>${minOrderNeed().toLocaleString()} د.ع</b> بعد</span></div>`:''}
-    <button class="big-btn stickybtn ${hasLoc()?'':'needloc'} ${minOrderNeed()>0?'mo-off':''}" onclick="${hasLoc()?'goCheckout()':"openMap('delivery')"}">
-      ${hasLoc()?'متابعة <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقعك أول'}</button>`;
+    ${hasLoc()&&minOrderNeed()>0?`<button type="button" class="big-btn stickybtn mo-off" onclick="moJump()">أضف ${minOrderNeed().toLocaleString()} د.ع حتى تگدر تطلب</button>`:`<button class="big-btn stickybtn ${hasLoc()?'':'needloc'}" onclick="${hasLoc()?'goCheckout()':"openMap('delivery')"}">
+      ${hasLoc()?'متابعة <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقعك أول'}</button>`}`;
+}
+/* v698: عبد 3/12 — «ليش يخلون بالسلة ويطلعون؟»: أقل طلب چان مخفي جوه، والزبون يعرفه بس من يضغط «متابعة».
+   هسه يطلع فوق بالسلة: شگد ناقصه + أكلات من نفس المحل تكمّله بضغطة */
+let _moFillOn=false;
+function _moFill(need){
+  const g=upsellGroups(), seen=new Set(), L=[];
+  g.dr.concat(g.ot).forEach(p=>{ const k=String(p.id); if(!seen.has(k)){ seen.add(k); L.push(p) } });
+  const pr=p=>Number(pBase(p))||0;
+  const done=L.filter(p=>pr(p)>=need).sort((a,b)=>pr(a)-pr(b));      /* أرخص شي يكمّل الطلب وحده */
+  const less=L.filter(p=>pr(p)<need).sort((a,b)=>pr(b)-pr(a));       /* وبعدين الأقرب للمبلغ */
+  return done.slice(0,3).concat(less).slice(0,3);
+}
+function moBarHTML(){
+  _moFillOn=false;
+  const need=minOrderNeed(); if(need<=0) return '';
+  const t=_moShopType(), min=minOrderFor(t), sub=cartSub(), pct=Math.max(6,Math.min(100,Math.round(sub/min*100)));
+  const who=t==='restaurant'||t==='sweet'?'المطعم':(t==='cafe'?'الكافيه':'المحل');
+  let L=[]; try{ L=_moFill(need) }catch(e){}
+  _moFillOn=L.length>0;
+  return `<div class="mo5" id="moBar">
+    <div class="mo5-top"><b>ناقصك ${need.toLocaleString()} د.ع حتى تطلب</b><span>${sub.toLocaleString()} من ${min.toLocaleString()}</span></div>
+    <div class="mo5-bar"><i style="width:${pct}%"></i></div>
+    <p class="mo5-why">أقل طلب من ${who} ${min.toLocaleString()} د.ع (سعر الأكل بدون التوصيل)</p>
+    ${L.length?`<div class="mo5-h">كمّل طلبك بوحدة من هذني</div><div class="mo5-l">${L.map(p=>{ const v=Number(pBase(p))||0;
+      return `<button type="button" class="mo5-it" data-pid="${esc(String(p.id))}" onclick="upsAdd(this.dataset.pid)">
+        <span class="mo5-im">${p.img?`<img src="${esc(tImg(pImgNow(p)))}" alt="" loading="lazy" onerror="this.remove()">`:prodPH()}</span>
+        <span class="mo5-t"><b>${esc(p.name)}</b><em>${pKgW(p)?'≈ ':''}${v.toLocaleString()} د.ع</em>${v>=need?'<i class="mo5-ok">يكمّل طلبك</i>':''}</span>
+        <span class="mo5-add">أضف</span></button>` }).join('')}</div>`:''}
+  </div>`;
+}
+function moJump(){
+  const b=document.getElementById('moBar'); if(!b){ toast(minOrderMsg(minOrderNeed())); return }
+  b.scrollIntoView({behavior:'smooth',block:'center'});
+  b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
 }
 /* v328: «أضف إلى طلبك» بالسلة — المشروبات دايماً بالبداية، والأصناف تتبدّل كل 5 ثواني (مثل التطبيقات العالمية) */
 let _upsOffD=0, _upsOffO=0, _upsTimer=null, _upsPauseAt=0;
@@ -32711,7 +32784,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v697', seen={}, n=0, q=[], t=null;
+  var VER='v698', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32968,7 +33041,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v697', t0=Date.now();
+  var VER='v698', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
