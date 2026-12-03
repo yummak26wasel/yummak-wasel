@@ -17656,10 +17656,18 @@ function _prodImg(pid){
 }
 /* v673: عبد — «الناس تطلب شي والصورة غير شي». شاشة المحل جانت تجيب الصورة الرئيسية للمنتج (برنكلز كاتشب)
    حتى لو الزبون اختار نوع ثاني (ملح وخل / بابريكا). هسه: صورة النوع اللي انطلب بالضبط */
+/* 3/12 عبد: «إذا أنواع مو تطلع الرئيسي مثل بارحة وتفشلنا» — عند المحل والإدارة: المادة اللي إلها نوع (نكهة/لون) تطلع صورة نوعها بس.
+   إذا نوعها ما إله صورة والأنواع الثانية إلها صور = بلا صورة (الرئيسية تبيّن نوع ثاني فيتجهز غلط). إذا الأنواع كلها بلا صور (كيلو/نص) = الرئيسية عادي */
+function _varImgOps(p,i){
+  if(!i) return '';
+  let zs=[]; try{ zs=p?pSizes(p):[] }catch(e){}
+  if(i.size && zs.length){ const z=zs.find(x=>x.n===i.size); if(z&&z.img) return z.img; return zs.some(x=>x.img)?'':((p&&p.img)||'') }
+  return (p&&p.img)||i.img||'';
+}
 function _shopItImg(i){
   if(!i) return '';
   const ps=(myShopDoc&&myShopDoc.products)||[];
-  return _varImg(ps.find(x=>String(x.id)===String(i.pid)), i);
+  return _varImgOps(ps.find(x=>String(x.id)===String(i.pid)), i);
 }
 /* v675: صورة النوع بالضبط. إذا النوع ما عنده صورة والصورة الرئيسية هي صورة نوع ثاني (مثل تمن كلبهار 900غم
    وصورته صورة الـ4500) → ما نطلّع صورة، أحسن من صورة غلط */
@@ -18062,7 +18070,7 @@ async function chatSend(oid,me2){
   }catch(e){ toast(errMsg(e)); if(inp) inp.disabled=false }
 }
 /* 3/12 عبد: «خليني أشوف صور الأيتمات كمسؤول» — صورة كل مادة بتفاصيل الطلب عند الإدارة (اضغط تكبر). الإدارة عندها منيو كل المحلات (allShops) */
-function _aoItImg(o,i){ try{ const sid=o.shopId||o.shop_id; const sh=(allShops||[]).find(s=>s.id===sid)||(shops||[]).find(s=>s.id===sid); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImg(p,i) }catch(e){ return i.img||'' } }
+function _aoItImg(o,i){ try{ const sid=o.shopId||o.shop_id; const sh=(allShops||[]).find(s=>s.id===sid)||(shops||[]).find(s=>s.id===sid); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImgOps(p,i) }catch(e){ return i.img||'' } }
 function _itImg(o,i){ try{ const sh=(shops||[]).find(s=>s.id===o.shopId); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImg(p,i) }catch(e){ return i.img||'' } }
 /* الزبون: ملخص «شنو تغيّر بطلبك» — v657: صف واحد لكل مادة، سطر حالة واحد، والفرق بالسعر يسار */
 /* v659: منيو المحل الكبير (مثل بغداد ماركت) ينحمّل بس لمن يحتاجه — نحمّله مرة وحدة حتى تطلع صور المواد */
@@ -18234,7 +18242,7 @@ function ioPaint(){
   const o=(myOrders||[]).find(x=>x&&_io&&x.id===_io.oid); if(!o) return; const i=(o.items||[])[_io.ix]; if(!i) return;
   const k=i.sub==='remove'?'remove':(i.sub==='call'?'call':'similar'), q=Math.max(1,Number(i.qty||1));
   const ph=String(o.phone||o.custPhone||'').replace(/[^\d+]/g,'');
-  const im=(()=>{ const pp=((myShopDoc&&myShopDoc.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!pp) return ''; const z=pSizes(pp).find(z=>z.n===i.size); return (z&&z.img)||pp.img||'' })();
+  const im=(()=>{ const pp=((myShopDoc&&myShopDoc.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!pp) return ''; return _varImgOps(pp,i) })();
   let all=(k!=='remove'&&!i.kg)?_ioRows(o,i):[];
   const nq=_normAr(_io.q||''); if(nq) all=all.filter(r=>_normAr(r.name).includes(nq));
   const rows=all.slice(0,(_io.more||nq)?30:4); _io.rows=rows;
@@ -32787,7 +32795,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v700', seen={}, n=0, q=[], t=null;
+  var VER='v701', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33044,7 +33052,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v700', t0=Date.now();
+  var VER='v701', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
