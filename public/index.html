@@ -457,7 +457,7 @@ html[data-theme=dark] .rf-acc{background:#1f1a30;border-color:rgba(255,255,255,.
 .u2-pl{width:11px;height:11px;border-radius:50%;background:#3EE08A;box-shadow:0 0 0 6px rgba(62,224,138,.22)}.u2.warn .u2-pl{background:#FFB020;box-shadow:0 0 0 6px rgba(255,176,32,.25)}.u2.bad .u2-pl{background:#FF4D4F;box-shadow:0 0 0 6px rgba(255,77,79,.28)}
 .u2.bad .u2-s{background:#7A1020}
 .u2-rings{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:16px 8px 6px;cursor:pointer}.u2-rg{text-align:center}.u2-rw{position:relative;width:58px;height:58px;margin:0 auto}.u2-rw svg{width:58px;height:58px;display:block}
-.u2-rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;color:#1A1033}.u2-rw b.sm{font-size:10px}.u2-rg span{display:block;margin-top:5px;font-size:11.5px;font-weight:800;color:#6B6185}
+.u2-rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;color:#1A1033}.u2-rw b.sm{font-size:10px}.u2-rings.n5{gap:2px;padding:16px 4px 6px}.u2-rings.n5 .u2-rw,.u2-rings.n5 .u2-rw svg{width:50px;height:50px}.u2-rings.n5 .u2-rw b{font-size:12px}.u2-rings.n5 .u2-rw b.sm{font-size:8.5px}.u2-rings.n5 .u2-rg span{font-size:10.5px;white-space:nowrap}.u2-rg span{display:block;margin-top:5px;font-size:11.5px;font-weight:800;color:#6B6185}
 .u2-n{margin:4px 16px 0;padding:10px 0;border-top:1px dashed #E6DFF3;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer}.u2-n b{font-weight:900}
 .u2-a{display:flex;border-top:1px solid #EEE8F8}.u2-a button{flex:1;border:0;background:none;padding:13px 4px;font:800 13px 'Cairo',sans-serif;color:#5B1FC8;cursor:pointer}.u2-a button+button{border-right:1px solid #EEE8F8}
 html[data-theme=dark] .u2{background:#221c35;box-shadow:none}html[data-theme=dark] .u2-rw b{color:#eee}
@@ -24843,7 +24843,7 @@ async function dvbOpen(id){
   const TABS=[['main','عام',''],['perf','الأداء',''],['shift','الشفتات',pend?'<u></u>':''],['money','الفلوس',rem>0?'<u></u>':''],['file','الملف','']];
   sh.innerHTML=`<div class="spds-in"><div class="spds-grab"></div>
     <div class="dv2-hero"><div class="n2-arc"></div>
-      <div class="dv2-hr"><div class="dv2-avr" style="--p:${Math.max(0,Math.min(100,Number(D.points)||0))}"><div class="dv2-av">${D.photo?`<img src="${esc(D.photo)}" alt="">`:esc((D.name||'؟').trim().charAt(0))}</div><i class="d-${S.c}"></i></div>
+      <div class="dv2-hr"><div class="dv2-avr" style="--p:${Math.max(0,Math.min(100,Number(D.points)||0))}"><div class="dv2-av">${D.photo?`<img src="${esc(D.photo)}" alt="" data-i="${esc((D.name||'؟').trim().charAt(0))}" onerror="if(this.parentNode)this.parentNode.textContent=this.dataset.i">`:esc((D.name||'؟').trim().charAt(0))}</div><i class="d-${S.c}"></i></div>
         <div class="dv2-hn"><b>${esc(D.name||'سائق')}</b><span>${S.t}${dvbDetail(x)?' · '+esc(dvbDetail(x)):''}</span>
           <small>${esc(String(D.vehicle||'').replace(/^🛵\s*/,''))}${D.plate?' · '+esc(D.plate):''} · وياك من ${dvbDate(D.joined)}</small></div>
         <div class="dv2-lv lv-${esc(k.level||x.level||'silver')}">${DU.medal}<span>${lv.n}</span></div></div>
@@ -26600,7 +26600,7 @@ function holdAdmPaint(){
   _holdSeen=new Set(ids);
   let el=document.getElementById('holdAdm');
   if(!L.length){ if(el) el.remove(); try{ needAdmPaint() }catch(e){} return }
-  if(!el){ const ref=document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='holdAdm'; el.className='hold-adm'; ref.insertAdjacentElement('beforebegin',el) }
+  if(!el){ const ref=document.getElementById('aUsage')||document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='holdAdm'; el.className='hold-adm'; ref.insertAdjacentElement('beforebegin',el) }
   const _wa=ph=>{ const d=dvbWa(ph); return d&&d.length>=11?`<a class="n2-w" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="واتساب">${DU_LN.wa}</a>`:'' };
   const _tl=ph=>ph?`<a class="n2-c" href="tel:${esc(ph)}" aria-label="اتصل">${DU_LN.ph}</a>`:'';
   el.innerHTML=`<div class="n2-sh"><span class="n2-tg o">سواق ينتظرون قرارك</span><em class="o">${L.length}</em></div>`+L.map(o=>{ const at=holdMs(o), el2=Date.now()-at; return `<div class="n2-al${el2>=HOLD_MAX?' late':''}" data-hold-at="${at}">
@@ -27084,7 +27084,7 @@ function issAdmPaint(){
   _issSeen=new Set(ids);
   let el=document.getElementById('issAdm');
   if(!L.length){ if(el) el.remove(); try{ needAdmPaint() }catch(e){} return }
-  if(!el){ const ref=document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='issAdm'; el.className='hold-adm iss-adm'; ref.insertAdjacentElement('beforebegin',el) }
+  if(!el){ const ref=document.getElementById('aUsage')||document.getElementById('aHome'); if(!ref) return; el=document.createElement('div'); el.id='issAdm'; el.className='hold-adm iss-adm'; ref.insertAdjacentElement('beforebegin',el) }
   const _wa=ph=>{ const d=dvbWa(ph); return d&&d.length>=11?`<a class="n2-w" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="واتساب">${DU_LN.wa}</a>`:'' };
   const _tl=ph=>ph?`<a class="n2-c" href="tel:${esc(ph)}" aria-label="اتصل">${DU_LN.ph}</a>`:'';
   el.innerHTML=`<div class="n2-sh"><span class="n2-tg r">بلاغات الزبائن</span><em>${L.length}</em></div>`+L.map(i=>`<div class="n2-al">
@@ -27093,7 +27093,7 @@ function issAdmPaint(){
     <div class="n2-m"><span>طلب <b>#${esc(String(i.shop_no||i.order_no||''))}</b> · ${esc(i.shop_name||'')}</span></div>
     <div class="n2-m"><span>الزبون <b>${esc(i.customer||'—')}</b></span>${_wa(i.phone)}${_tl(i.phone)}</div>
     ${i.driver_name?`<div class="n2-m"><span>السايق <b>${esc(i.driver_name)}</b></span>${_wa(i.driver_phone)}${_tl(i.driver_phone)}</div>`:''}
-    ${i.pod_method?`<div class="n2-m"><span>التسليم <b>${i.pod_method==='code'?'برمز الزبون ✓':'بصورة'}</b></span>${i.pod_photo?`<button class="iss-ph" onclick="issPhoto('${esc(String(i.id))}')">شوف الصورة</button>`:''}</div>`:''}
+    ${(i.pod_method&&i.pod_method!=='none')?`<div class="n2-m"><span>التسليم <b>${i.pod_method==='code'?'برمز الزبون ✓':'بصورة'}</b></span>${i.pod_photo?`<button class="iss-ph" onclick="issPhoto('${esc(String(i.id))}')">شوف الصورة</button>`:''}</div>`:''}
     <button class="n2-ok" onclick="issDone('${esc(String(i.id))}')">${DU_LN.ok}انحلّت</button>
   </div>`).join('');
   try{ needAdmPaint() }catch(e){}
@@ -32506,7 +32506,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v688', seen={}, n=0, q=[], t=null;
+  var VER='v689', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -32661,7 +32661,7 @@ function renderUsage(){
       var soon=all.filter(function(a){ return a[1]<=7 }).length, f=all[0];
       return '<div class="u2-n" style="color:'+_subCol(f[1])+'" onclick="event.stopPropagation();openSubsAdmin()"><b>'+esc(f[0].name)+'</b> يتجدد '+_subTxt(f[1])+(soon>1?' (+'+(soon-1)+' قريبين)':'')+'</div>' })();
   el.innerHTML='<div class="u2 '+st[0]+'"><div class="u2-s" onclick="openUsageAdmin()"><div class="n2-arc"></div><div><small>السيرفر</small><b><i class="u2-pl"></i>'+st[1]+'</b></div><span>يتحدّث كل 3 دقايق</span></div>'+
-    '<div class="u2-rings" onclick="openUsageAdmin()">'+rings+'</div>'+sub+
+    '<div class="u2-rings'+(_usg.length>4?' n5':'')+'" style="grid-template-columns:repeat('+Math.max(1,_usg.length)+',1fr)" onclick="openUsageAdmin()">'+rings+'</div>'+sub+
     '<div class="u2-a"><button onclick="openSubsAdmin()">الاشتراكات</button><button onclick="openReports()">التقارير</button><button onclick="openBackup()">نسخ القوائم</button></div></div>';
   if(top>=85 && Date.now()-_usgWarned>30*60000){ _usgWarned=Date.now(); try{ toast('⚠️ شي قرب يخلص — شوف شريط السيرفر'); beep() }catch(e){} }
 }
@@ -32763,7 +32763,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v688', t0=Date.now();
+  var VER='v689', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
