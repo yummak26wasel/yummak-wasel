@@ -42,6 +42,7 @@
 .io5-e{text-align:center;padding:14px 8px;font:700 13px Cairo,sans-serif;color:#7A7194}
 .io5-more{display:block;width:100%;border:0;background:none;padding:6px;font:800 13px Cairo,sans-serif;color:#5B1FC8;cursor:pointer}
 .io5-rm{display:block;width:100%;margin-top:8px;border:1.5px dashed #F2B8B5;background:#fff;color:#B42318;border-radius:14px;padding:12px;font:900 14px Cairo,sans-serif;cursor:pointer}
+.io5-pr{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 14px;border:1.5px solid #CDBDF2;background:#F6F2FF;border-radius:16px;font:inherit;color:#4A1FB8;text-align:start;cursor:pointer}.io5-pr svg{width:22px;height:22px;flex:none}.io5-pr span{display:flex;flex-direction:column;gap:2px}.io5-pr b{font-size:15px;font-weight:900}.io5-pr small{font-size:12px;font-weight:600;color:#7A6AA8}
 .io5-rm.main{border:0;background:#B42318;color:#fff;padding:14px;font-size:15px}
 .io5-c{display:flex;gap:8px;margin-top:10px}.io5-c a,.io5-c button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#4A4360;font:800 13px Cairo,sans-serif;text-decoration:none;cursor:pointer}.io5-c svg{width:16px;height:16px}
 .sb5-hi.oc-hi{background:#FFF1E4;color:#E06400}.sb5-hd small{font:700 12.5px Cairo,sans-serif;color:#7A7194}
@@ -18286,6 +18287,7 @@ function ioPaint(){
         ||`<div class="io5-e">${nq?'ما لگينا بديل بهذا الاسم':'ماكو بديل بسعر قريب بقائمتك'}</div>`}
       ${(!_io.more&&!nq&&all.length>4)?`<button type="button" class="io5-more" onclick="_io.more=true;ioPaint()">بدائل أكثر (${all.length-4})</button>`:''}`:''}
     <button type="button" class="io5-rm${k==='remove'?' main':''}" onclick="ioDo('remove')">${k==='remove'?'شيلها من الطلب':'ما عندي بديل — شيلها'}</button>
+    ${(k!=='similar'&&!i.kg)?`<button type="button" class="io5-pr" onclick="_io.q='';ioPick()">${_PCI.swap}<span><b>اقترح عليه بديل</b><small>يوصله يوافق أو يرفض خلال 5 دقايق</small></span></button>`:''}
     <div class="io5-c">${ph?`<a href="tel:${esc(ph)}">${_PCI2.phone}اتصل بالزبون</a>`:''}<button type="button" onclick="ioClose();chatOpen('${o.id}','shop')">${_PCI2.chat}اكتب له</button></div>
   </div>`;
 }
@@ -32871,7 +32873,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v718', seen={}, n=0, q=[], t=null;
+  var VER='v719', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33128,7 +33130,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v718', t0=Date.now();
+  var VER='v719', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
