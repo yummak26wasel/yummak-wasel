@@ -20727,7 +20727,7 @@ function closeShopping(){
    ═════════════════════════════════════════ */
 const GEO = {
   anah:      [34.3684, 41.9829],   // مركز مدينة عانة
-  rayhana:   [34.4020, 42.0450],   // منطقة الريحانة
+  rayhana:   [34.3390, 42.0256],   // منطقة الريحانة — v717: عبد 4/12 صحّحناها (قبل [34.4020, 42.0450] شمال شرق — غلط؛ الريحانة جنوب شرق عانة حسب بيوت زبائنها المحفوظة)
   bounds:    [[34.1000, 41.5000],[34.7000, 42.5000]],
   zoneMin:   [34.2900, 41.8300],
   zoneMax:   [34.4800, 42.1800]
@@ -32869,7 +32869,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v716', seen={}, n=0, q=[], t=null;
+  var VER='v717', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33126,7 +33126,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v716', t0=Date.now();
+  var VER='v717', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
