@@ -24461,9 +24461,10 @@ function _aoCnLocal(o){
           shop:L.filter(x=>String(x.shopId||'')===String(o.shopId)).length};
 }
 function _aoCnHTML(c){
-  const nT=n=>n===1?'طلب واحد':n===2?'طلبين':n<=10?n+' طلبات':n+' طلب';
-  if(c.all<=1) return '<i class="aocn-new">أول طلب إله بالتطبيق</i>';
-  return `<i>طالب ${nT(c.all)} بالتطبيق</i>${c.shop>1?`<i class="aocn-sh">${nT(c.shop)} من هذا المحل</i>`:''}`;
+  /* 4/12 عبد: «رقم» — العدد بالأرقام */
+  const a=Math.max(1,Number(c.all)||0), sh=Number(c.shop)||0;
+  if(a<=1) return '<i class="aocn-new">عدد طلباته: 1 · أول طلب</i>';
+  return `<i>عدد طلباته: ${a}</i>${sh>1?`<i class="aocn-sh">من هذا المحل: ${sh}</i>`:''}`;
 }
 async function aoCancel(id){
   const o=(allOrders||[]).find(x=>String(x.id)===String(id)); if(!o) return;
@@ -32863,7 +32864,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v714', seen={}, n=0, q=[], t=null;
+  var VER='v715', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33120,7 +33121,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v714', t0=Date.now();
+  var VER='v715', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
