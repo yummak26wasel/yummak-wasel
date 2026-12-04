@@ -18111,7 +18111,8 @@ document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='pfPrice'
 
 /* ═══ v492: اقتراح بديل (الزبون يوافق أو يرفض) + رسائل بين المحل والزبون ═══ */
 function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat); return Array.isArray(c)?c:[] }
-function _chatOpen(o){ return o && ['pending','accepted','ready'].includes(o.status) && !o.picked_at && !o.pickedAt }
+/* 4/12 عبد: «خلي مسموح» بعد ما السايق يقبل — تنقفل بس من يطلع بالطلب */
+function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
 const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',cancel:''};
@@ -33034,7 +33035,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v724', seen={}, n=0, q=[], t=null;
+  var VER='v725', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33291,7 +33292,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v724', t0=Date.now();
+  var VER='v725', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
