@@ -18409,7 +18409,7 @@ function ioPaint(){
   const pst=i.prop&&i.prop.status, hd=`<button class="wgx" onclick="ioClose()" aria-label="سكّر">×</button><div class="io5-h"><span class="sb5-th">${im?`<img src="${esc(im)}" alt="">`:_PCI.bag}</span><span><b>${esc(i.name||'')}${q>1?' ×'+q:''}</b></span></div>`;
   if(pst==='replied') return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
     <div class="io8-l">الزبون رد:</div><div class="io8-bub">${esc(i.prop.reply||'')}</div>
-    ${(q>1&&!i.kg)?`<button type="button" class="sb5-ok" onclick="ioQtyEd()">غيّر العدد <small class="io8-h">(مثلاً من ${q} لـ ${q-1})</small></button>`:''}
+    ${(q>1&&!i.kg)?_ioQtyBtns(i,q):''}
     <div class="sb6-ab"><button type="button" class="no red" onclick="ioDo('remove')">شيلها من الطلب</button><button type="button" class="no" onclick="ioClose();chatOpen('${o.id}','shop')">اكتب له</button></div></div>`);
   if(pst==='pending') return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
     <div class="io8-w">${_PCI2.clock}<b>ننتظر جواب الزبون</b><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
@@ -18424,9 +18424,17 @@ function ioPaint(){
     ${sel?`<div class="io7-sel">${_ioTh(sel.img?tImg(sel.img):'')}<span><small>البديل</small><b>${esc(sel.name)}</b><em>${(sel.price*q).toLocaleString()} د.ع ${d===0?'':`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toLocaleString()}</i>`}</em></span><button type="button" onclick="_io.sel=null;ioPaint()" aria-label="شيل البديل">×</button></div>`
       :(!i.kg?`<button type="button" class="io7-add" onclick="_io.q='';ioPick()">＋ ضيف بديل <small>(إذا عندك)</small></button>`:'')}
     <button type="button" id="ioSend" class="sb5-ok" onclick="ioSend(this)"${(!sel&&!msg.trim())?' disabled':''}>دز للزبون</button>
-    <div class="io7-ln"><button type="button" class="red" onclick="ioDo('remove')">شيلها من الطلب</button>${(q>1&&!i.kg)?`<button type="button" onclick="ioQtyEd()">غيّر العدد</button>`:''}</div>
+    <div class="io7-ln"><button type="button" class="red" onclick="ioDo('remove')">شيلها من الطلب</button>${(q>1&&!i.kg)?`<button type="button" onclick="ioQtyEd()">نقّص العدد</button>`:''}</div>
   </div>`;
 }
+/* 4/12 عبد: «غيّر العدد ممفهومة» — زر يگول بالضبط شنو يصير: «خلّيها 1 بدل 2» (الرقم من رد الزبون إذا كتبه) */
+function _ioQtyBtns(i,q){
+  const rp=String((i.prop&&i.prop.reply)||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)), m=rp.match(/\d+/), g0=m?Number(m[0]):0;
+  const g=(g0>=1&&g0<q)?g0:(q===2?1:0), rest=Array.from({length:Math.min(q-1,5)},(_,k)=>k+1).filter(n=>n!==g);
+  return `${g?`<button type="button" class="sb5-ok" onclick="ioQtySet(${g},this)">خلّيها ${g} بدل ${q}</button>`:''}
+    ${rest.length?`<div class="io8-l">${g?'لو يريد عدد ثاني:':'شكد يريد؟'}</div><div class="io6-ch">${rest.map(n=>`<button type="button" onclick="ioQtySet(${n},this)">${n}</button>`).join('')}${q-1>5?`<button type="button" onclick="ioQtyEd()">أكثر…</button>`:''}</div>`:''}`;
+}
+function ioQtySet(n,btn){ if(!_io) return; _io.n=n; ioQtySave(btn) }
 function _ioSendSt(){ const b=document.getElementById('ioSend'); if(b) b.disabled=!(_io&&(_io.sel||String(_io.msg||'').trim())) }
 function ioPickSet(k){ const r=_io&&_io.rows&&_io.rows[k]; if(!r) return; _io.sel={...r}; ioPaint() }
 async function ioSend(btn){
@@ -18462,13 +18470,13 @@ function ioQtyEd(){
 }
 async function ioQtySave(btn){
   const o=(myOrders||[]).find(x=>x&&_io&&x.id===_io.oid); const i=o&&(o.items||[])[_io.ix]; if(!i||_io.busy) return;
-  const n=_io.n; _io.busy=true; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
+  const n=_io.n, t0=btn?btn.textContent:''; _io.busy=true; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
   try{
     const r=await rpc('shop_item_qty',{p_order:o.id,p_idx:_io.ix,p_qty:n})||{};
     if(o.customerUid) pushTo(o.customerUid,'تحديث على طلبك','«'+(i.name||'')+'» صار '+n+' بدل '+Math.max(1,Number(i.qty||1))+(r.total?' · المبلغ '+Number(r.total).toLocaleString()+' د.ع':''),{type:'status', order_id:String(o.id)});
     i.qty_from=i.qty_from||i.qty; i.qty=n; if(r.total!=null) o.total=Number(r.total); if(i.prop&&['replied','expired'].includes(i.prop.status)) i.prop={...i.prop,status:'handled'};
     toast('تمام ✓'); ioClose(); try{ renderOrdDet() }catch(_){}
-  }catch(e){ toast(errMsg(e)); if(_io) _io.busy=false; if(btn){ btn.disabled=false; btn.textContent='احفظ' } }
+  }catch(e){ toast(errMsg(e)); if(_io) _io.busy=false; if(btn){ btn.disabled=false; btn.textContent=t0||'احفظ' } }
 }
 async function ioSwap(n,btn){
   const r=_io&&_io.rows&&_io.rows[n]; if(!r||_io.busy) return; const o=(myOrders||[]).find(x=>x.id===_io.oid); const i=o&&(o.items||[])[_io.ix]; if(!i) return;
@@ -33078,7 +33086,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v728', seen={}, n=0, q=[], t=null;
+  var VER='v729', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33335,7 +33343,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v728', t0=Date.now();
+  var VER='v729', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
