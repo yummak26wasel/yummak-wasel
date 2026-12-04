@@ -108,6 +108,13 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .sb7-msg.big{font-size:16px;font-weight:900;border-top-right-radius:4px}
 .sb6-ab .pk{flex:1.3;border:1.5px solid #CDBDF2;background:#F6F2FF;color:#5B1FC8}
 .sb7-rp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:6px;border:0;background:none;color:#5B1FC8;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.sb7-rp svg{width:16px;height:16px}
+.sb7-rep{flex:1 0 100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:14px;background:#F3EEFF;border:1.5px solid #CDBDF2}
+.sb7-rq{font-size:12px;font-weight:700;color:#7A7392}
+.sb7-ra{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:14.5px;font-weight:800;color:#1F1640;line-height:1.5}.sb7-ra svg{flex:none;width:18px;height:18px;color:#5B1FC8;margin-top:3px}.sb7-ra b{color:#5B1FC8}
+.sb7-ra.in{margin-top:8px;padding-top:8px;border-top:1px dashed #D9CEF5;font-size:13.5px}
+.sb7-rb{display:flex;gap:8px;margin-top:10px}.sb7-rb button{flex:1;height:40px;border-radius:12px;border:0;background:#5B1FC8;color:#fff;font:900 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}
+.sb7-rb button.red{background:#fff;color:#B42318;border:1.5px solid #F5C2BD}.sb7-rb button.ln{flex:.8;background:#fff;color:#5B1FC8;border:1.5px solid #CDBDF2}
+html[data-theme=dark] .sb7-rep{background:rgba(109,58,224,.12);border-color:rgba(155,127,230,.4)}html[data-theme=dark] .sb7-ra{color:#eee}
 html[data-theme=dark] .io6-ch>button,html[data-theme=dark] .sb6-ab .no,html[data-theme=dark] .io6-rm2{background:#1f1a30;color:#eee}html[data-theme=dark] .sb6-it{background:rgba(255,255,255,.04)}html[data-theme=dark] .sb6-h b,html[data-theme=dark] .sb6-it b,html[data-theme=dark] .io6-q>b{color:#eee}
 .oc-gn.oc-qt b{text-decoration:none;opacity:1}.oc-gn.oc-qt em{color:#C2410C}.trk-mk.no{background:#D92D20}
 .trk-ck{display:inline-block;margin-inline-start:6px;font-size:11.5px;font-weight:900;color:#5B1FC8;background:#F1ECFC;border-radius:8px;padding:1px 8px;white-space:nowrap}
@@ -12278,6 +12285,19 @@ function listenCustomerOrders(){
 const DAYS_SHOP=60, DAYS_USER=90;
 const sinceMs = d => Date.now() - d*24*3600*1000;
 
+/* 4/12 عبد: «ويرن إشعار» — المحل فاتح التطبيق: صوت + تنبيه من يكتب الزبون */
+const _ccN=new Map(); let _ccFirst=true;
+function _custChatWatch(arr){
+  let hit=null;
+  (arr||[]).forEach(o=>{ if(!['pending','accepted','ready','assigned'].includes(o.status)) return; const n=_chatOf(o).filter(m=>m&&m.f==='cust').length, was=_ccN.get(o.id);
+    if(!_ccFirst && n>(was||0)) hit=o; _ccN.set(o.id,n) });
+  _ccFirst=false;
+  if(!hit) return;
+  try{ beep() }catch(e){} try{ navigator.vibrate&&navigator.vibrate([120,80,120]) }catch(e){}
+  const L=_chatOf(hit).filter(m=>m&&m.f==='cust'), last=L[L.length-1]||{};
+  toast('💬 الزبون رد'+(hit.order_no?' (طلب #'+hit.order_no+')':'')+': «'+String(last.t||'').slice(0,60)+'»');
+  try{ if(typeof _odId!=='undefined'&&String(_odId)===String(hit.id)) setTimeout(()=>{ try{ renderOrdDet() }catch(_){} },0) }catch(e){}
+}
 function listenStoreOrders(){
   /* الموظف يقرا بـ shopId، وصاحب المحل بـ shopOwnerUid */
   const base = me.staff
@@ -12288,6 +12308,7 @@ function listenStoreOrders(){
     const _arr=s.docs.map(d=>({...d.data(), id:d.id})).sort((a,b)=>b.createdAt-a.createdAt);
     if(me && me.staff){ _stfShopOrders=_arr; if(!_inStaffPanel()) return }   /* v445: الموظف بحساب الزبون — ما نخربط طلباته */
     myOrders=_arr;
+    try{ _custChatWatch(_arr) }catch(e){}
     const pend=myOrders.filter(o=>o.status==='pending');
     if(!firstLoad){ pend.forEach(o=>{ if(!seenPending.has(o.id)){seenPending.add(o.id);alarm('store',o)} }) }
     else{ pend.forEach(o=>seenPending.add(o.id)); firstLoad=false; nofOpenPending() }
@@ -17947,7 +17968,7 @@ function renderOrdDet(){
             :`<b${i.gone?' class="sb5-gn"':''}>${esc(i.size?_bn:(i.name||''))}</b>${_ops}`}
           <div class="pr">${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()} د.ع</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()} د.ع`}</div>
           <span class="un">${i.kg?(Number(i.ppk||0).toLocaleString()+' د.ع للكيلو'):(pr.toLocaleString()+' د.ع للسعر الواحد')}</span>${i.kg&&!i.gone?wgRowHTML(o,ix,i):''}${ioRowHTML(o,ix,i)}</div>
-        ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i)}
+        ${im?`<img src="${im}" alt="" data-nm="${esc(i.name||'')}" onclick="imgView(this.src,this.dataset.nm)">`:`<div class="ix">${_IXSVG}</div>`}${ioBtnHTML(o,ix,i)}${ioWaitHTML(ix,i,o)}
       </div>`;
     }).join('')}
 
@@ -18115,7 +18136,7 @@ function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat); return Array.isArray(
 function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
-const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',cancel:''};
+const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',replied:'الزبون رد برسالة',handled:'المحل رتّبها',cancel:''};
 function chatHTML(o,me2){
   const L=_chatOf(o), open=_chatOpen(o); if(!L.length && !open) return '';
   return `<div class="och">
@@ -18160,7 +18181,7 @@ async function chatSend(oid,me2){
     if(L){ const c=_chatOf(L).slice(); c.push({f:me2,t,at:new Date().toISOString()}); L.shop_chat=c }
     const no=r.order_no?(' #'+r.order_no):'';
     if(me2==='shop'){ if(r.customer) pushTo(r.customer,'💬 رسالة من المحل'+no, t, {type:'status', order_id:String(oid)}) }
-    else { const d={type:'status', order_id:String(oid)}; try{ if(r.owner) __sendPush({user_id:r.owner},'💬 رسالة من الزبون'+no,t,d); if(r.shop) __sendPush({shop_staff:r.shop},'💬 رسالة من الزبون'+no,t,d) }catch(e){} }
+    else { const d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no); try{ if(r.owner) __sendPush({user_id:r.owner},tt,t,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,t,d) }catch(e){} }
     try{ chatPaint(oid,me2) }catch(_){}
     if(me2==='shop'){ try{ renderOrdDet() }catch(_){} } else { try{ renderTrack() }catch(_){} }
     setTimeout(()=>{ const i2=document.getElementById('och_'+oid); if(i2){ i2.value=''; i2.disabled=false; i2.focus() } },60);
@@ -18310,10 +18331,18 @@ async function propAnswer(oid,ix,ok){
 /* 4/12 عبد: بغداد ماركت ضغط «جاهز» وأخذه سائق وهم بعدهم يجهزون (69 مادة) — زر «خلصت؟» جان يختفي أول ما يقبل السائق (picked_at = وقت القبول).
    هسه يبقى لحد ما السائق يطلع من المحل (assigned)، والسيرفر هم صار يقبل (shop_item_propose/item_apply_internal/shop_set_weight/cust_item_pick/cust_sub_reject/item_props_due) */
 function _ioCan(o){ return _oosShop(myShopDoc) && ['pending','accepted','ready','assigned'].includes(o.status) }
-function ioWaitHTML(ix,i){
-  if(!(i.prop&&i.prop.status==='pending')) return '';
+/* 4/12 عبد: «رد الزبون يطلع للماركت جوّا المادة نفسها» */
+function _ioCustReply(o,i){ try{ const t0=Date.parse(i.prop.at||'')||0; const L=_chatOf(o).filter(m=>m&&m.f==='cust'&&(Date.parse(m.at||'')||0)>=t0); return L.length?L[L.length-1].t:'' }catch(e){ return '' } }
+function ioWaitHTML(ix,i,o){
+  const pst=i.prop&&i.prop.status;
+  if(pst==='replied'&&!i.gone&&o){ const q=Math.max(1,Number(i.qty||1)), can=_ioCan(o);
+    return `<div class="sb7-rep"><div class="sb7-rq">رسالتك: «${esc(i.prop.msg||'')}»</div>
+      <div class="sb7-ra">${_PCI2.chat}<span><b>الزبون رد:</b> «${esc(i.prop.reply||'')}»</span></div>
+      <div class="sb7-rb">${(can&&q>1&&!i.kg)?`<button type="button" onclick="ioOpen(${ix});ioQtyEd()">غيّر العدد</button>`:''}${can?`<button type="button" class="red" onclick="ioOpen(${ix});ioDo('remove')">شيلها</button>`:''}<button type="button" class="ln" onclick="chatOpen('${o.id}','shop')">رد عليه</button></div></div>` }
+  if(pst!=='pending') return '';
+  const act=o?(o.items||[]).filter(x=>x&&!x.gone&&x.prop&&['pending','replied'].includes(x.prop.status)).length:0, cr=(o&&act===1)?_ioCustReply(o,i):'';   /* رسالة الزبون تطلع تحت المادة بس إذا هي الوحيدة اللي ننتظر عليها */
   return `<div class="sb5-wait"><div class="sb5-wt"><span>${_PCI2.clock}<b>${i.prop.kind==='msg'?'ننتظر جواب الزبون':'ننتظر موافقة الزبون'}</b></span><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
-    <div class="sb5-wb"><span>${i.prop.kind==='msg'?`رسالتك: <b>«${esc(i.prop.msg||'')}»</b>`:i.prop.kind==='qty'?`اقترحت: <b>${Number(i.prop.qty)} بدل ${Number(i.prop.from||i.qty)}</b> · ${(Number(i.price||0)*Number(i.prop.qty||1)).toLocaleString()} د.ع`:`البديل: <b>${esc(i.prop.name||'')}</b> · ${(Number(i.prop.price||0)*Math.max(1,Number(i.qty||1))).toLocaleString()} د.ع`}</span><button type="button" onclick="ioCancel(${ix})">إلغاء</button></div></div>`;
+    <div class="sb5-wb"><span>${i.prop.kind==='msg'?`رسالتك: <b>«${esc(i.prop.msg||'')}»</b>`:i.prop.kind==='qty'?`اقترحت: <b>${Number(i.prop.qty)} بدل ${Number(i.prop.from||i.qty)}</b> · ${(Number(i.price||0)*Number(i.prop.qty||1)).toLocaleString()} د.ع`:`البديل: <b>${esc(i.prop.name||'')}</b> · ${(Number(i.prop.price||0)*Math.max(1,Number(i.qty||1))).toLocaleString()} د.ع`}</span><button type="button" onclick="ioCancel(${ix})">إلغاء</button></div>${cr?`<div class="sb7-ra in">${_PCI2.chat}<span><b>الزبون كتب:</b> «${esc(cr)}»</span></div>`:''}</div>`;
 }
 function ioRowHTML(o,ix,i){
   const pst=i.prop&&i.prop.status;
@@ -33035,7 +33064,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v725', seen={}, n=0, q=[], t=null;
+  var VER='v726', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33292,7 +33321,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v725', t0=Date.now();
+  var VER='v726', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
