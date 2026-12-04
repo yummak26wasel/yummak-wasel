@@ -18163,7 +18163,7 @@ function propCardsHTML(o){
       <div class="sb5-ft">إذا ما جاوبت: ${pref==='similar'?'يتبدّل وحده':'تنشال من طلبك'}</div></div>` }).join('');
 }
 /* v623: عبد 30/11 — الزبون يختار بديل بنفسه من منيو المحل (للمادة اللي خلصت، أو بدل اقتراح المحل). السيرفر: cust_item_pick */
-function _pickCan(o){ return !!o && ['pending','accepted','ready'].includes(o.status) && !(o.driver_id||o.driverUid||o.picked_at||o.pickedAt) }
+function _pickCan(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }
 let _spk=null;
 async function subPickOpen(oid,ix){
   const o=(myOrders||[]).find(x=>String(x.id)===String(oid)); const it=o&&(o.items||[])[ix]; if(!it) return;
@@ -18222,7 +18222,9 @@ async function propAnswer(oid,ix,ok){
   }catch(e){ toast(errMsg(e)) }
 }
 /* ═══ v491: مادة خلصت وقت التجهيز — تنشال أو تتبدّل حسب اختيار الزبون (سوبرماركت وكوزمتك) ═══ */
-function _ioCan(o){ return _oosShop(myShopDoc) && ['pending','accepted','ready'].includes(o.status) && !o.picked_at }
+/* 4/12 عبد: بغداد ماركت ضغط «جاهز» وأخذه سائق وهم بعدهم يجهزون (69 مادة) — زر «خلصت؟» جان يختفي أول ما يقبل السائق (picked_at = وقت القبول).
+   هسه يبقى لحد ما السائق يطلع من المحل (assigned)، والسيرفر هم صار يقبل (shop_item_propose/item_apply_internal/shop_set_weight/cust_item_pick/cust_sub_reject/item_props_due) */
+function _ioCan(o){ return _oosShop(myShopDoc) && ['pending','accepted','ready','assigned'].includes(o.status) }
 function ioWaitHTML(ix,i){
   if(!(i.prop&&i.prop.status==='pending')) return '';
   return `<div class="sb5-wait"><div class="sb5-wt"><span>${_PCI2.clock}<b>ننتظر موافقة الزبون</b></span><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
@@ -18351,7 +18353,7 @@ let _wg=null;
 function _wgEst(i){ return Number(i.w||0)*Number(i.qty||1) }
 function _wgRange(i){ const e=_wgEst(i); return [Math.round(e*0.8*100)/100, Math.round(e*1.2*100)/100] }
 function _wgLine(i,kg){ return r250(Number(i.ppk||0)*kg)+Number(i.optp||0)*Number(i.qty||1) }
-function _wgCan(o){ return (o.status==='accepted'||o.status==='ready') && !o.picked_at }
+function _wgCan(o){ return o.status==='accepted'||o.status==='ready'||o.status==='assigned' }
 function wgRowHTML(o,ix,i){
   const can=_wgCan(o), est=_wgEst(i);
   if(itWeighed(i)) return `<div class="wg-row ok"><span>⚖️ <b>${kgTxt(i.aw)} كغم</b></span>${_wImgOk(i.wimg)?`<img src="${i.wimg}" onclick="viewPhoto('${i.wimg}')" alt="">`:''}${can?`<button type="button" onclick="wgOpen(${ix})">تعديل</button>`:''}</div>`;
@@ -32869,7 +32871,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v717', seen={}, n=0, q=[], t=null;
+  var VER='v718', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33126,7 +33128,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v717', t0=Date.now();
+  var VER='v718', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
