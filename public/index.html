@@ -18697,6 +18697,11 @@ async function sendCallDrv(){
   if(!_cdLoc && ad.length<4) return toast('اكتب عنوان الزبون');
   if(am<=0) return toast('اكتب مبلغ الطلب');
   if(!myShopDoc||!myShopDoc.loc||!myShopDoc.loc.lat) return toast('حدد موقع محلك على الخريطة أولاً');
+  /* v716: عبد 4/12 — محل كتب «الريحانه» بس حدد البيت بطرف عانة فانحسب التوصيل 1,250 (الريحانة ٧ كيلو، وإذا البيت محدد صح تنحسب 3,000) */
+  if(_cdLoc && /ريحان/.test(ad) && Number(_cdFare||0)>0 && Number(_cdFare)<3000){
+    const fix=await askConfirm('كتبت <b>الريحانة</b> بالعنوان، بس البيت اللي حددته على الخريطة <b>بعانة</b> — فالتوصيل طلع <bdi>'+Number(_cdFare).toLocaleString('en-US')+'</bdi> بس.<div style="margin-top:8px">الريحانة توصيلها <b>3,000</b>. حدد البيت بالريحانة نفسها حتى ينحسب صح.</div>',{title:'تأكد من مكان الزبون', ok:'أعدّل مكان البيت', no:'أرسل مثل ما هو'});
+    if(fix){ cdPickLoc(); return }
+  }
   const btn=document.getElementById('cdBtn');
   btn.disabled=true; btn.textContent='... جاري الإرسال';
   try{
@@ -32864,7 +32869,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v715', seen={}, n=0, q=[], t=null;
+  var VER='v716', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33121,7 +33126,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v715', t0=Date.now();
+  var VER='v716', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
