@@ -67,7 +67,8 @@
 .sb5-qx i{font-style:normal;font-size:12.5px;font-weight:700;color:#7A7392}
 .trk-it .ig{position:relative}
 .trk-mk{position:absolute;bottom:1px;left:1px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 11px/1 Cairo,sans-serif;font-style:normal;color:#fff;border:2px solid #fff;box-sizing:border-box}
-.trk-mk.ok{background:#5B1FC8}.trk-mk.no{background:#D92D20}
+.trk-mk.ok{background:#5B1FC8}
+.oc-gn.oc-qt b{text-decoration:none;opacity:1}.oc-gn.oc-qt em{color:#C2410C}.trk-mk.no{background:#D92D20}
 .trk-ck{display:inline-block;margin-inline-start:6px;font-size:11.5px;font-weight:900;color:#5B1FC8;background:#F1ECFC;border-radius:8px;padding:1px 8px;white-space:nowrap}
 .io5-rm.main{border:0;background:#B42318;color:#fff;padding:14px;font-size:15px}
 .io5-c{display:flex;gap:8px;margin-top:10px}.io5-c a,.io5-c button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#4A4360;font:800 13px Cairo,sans-serif;text-decoration:none;cursor:pointer}.io5-c svg{width:16px;height:16px}
@@ -18141,7 +18142,7 @@ function changesHTML(o){
     if(i.gone){ const a=Number(i.price||0)*Number(i.qty_from||i.qty||1); net-=a;
       return `<div class="oc-gn">${th(_itImg(o,i),'off')}<span><b>${esc(i.name||'')}</b><em>${i.sub_no?'رفضت البديل — انشال':'خلص بالمحل — انشال'}</em></span><u>−${a.toLocaleString()}</u></div>` }
     if(!i.sub_from){ const a=Number(i.price||0)*(Number(i.qty_from)-Number(i.qty||0)); net-=a;
-      return `<div class="oc-gn">${th(_itImg(o,i))}<span><b>${esc(i.name||'')}</b><em>طلبت ${Number(i.qty_from)} — المحل عنده ${Number(i.qty)}</em></span><u>−${a.toLocaleString()}</u></div>` }
+      return `<div class="oc-gn oc-qt">${th(_itImg(o,i))}<span><b>${esc(i.name||'')} ×${Number(i.qty)}</b><em>طلبت ${Number(i.qty_from)} — المحل عنده ${Number(i.qty)}</em></span><u>−${a.toLocaleString()}</u></div>` }
     const q=Math.max(1,Number(i.qty||1)), sf=i.sub_from||{}, d=(Number(i.price||0)-Number(sf.price||0))*q; net+=d;
     const oim=sf.img||_itImg(o,{pid:sf.pid||'',size:sf.size||'',img:''})||'', nim=i.img||_itImg(o,i);
     return `<div class="oc-sb"><div class="oc-vs"><div class="oc-p old">${th(oim)}<b>${esc(sf.name||'')}</b></div>
@@ -32964,7 +32965,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v720', seen={}, n=0, q=[], t=null;
+  var VER='v721', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33221,7 +33222,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v720', t0=Date.now();
+  var VER='v721', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
