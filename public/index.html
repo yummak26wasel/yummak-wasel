@@ -108,6 +108,15 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .sb7-msg.big{font-size:16px;font-weight:900;border-top-right-radius:4px}
 .sb6-ab .pk{flex:1.3;border:1.5px solid #CDBDF2;background:#F6F2FF;color:#5B1FC8}
 .sb7-rp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:6px;border:0;background:none;color:#5B1FC8;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.sb7-rp svg{width:16px;height:16px}
+.odt-it:has(>.io8){flex-wrap:wrap}
+.io8{flex:1 0 100%;display:flex;align-items:center;gap:7px;margin-top:4px;padding:9px 12px;border-radius:12px;border:0;font:800 13.5px Cairo,Tahoma,sans-serif;text-align:start;cursor:pointer;box-sizing:border-box;min-width:0}
+.io8 svg{flex:none;width:17px;height:17px}.io8 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.io8 i{font-style:normal;font-size:18px;opacity:.6}.io8 u{text-decoration:none;font-weight:900}
+.io8.wt{background:#F6F2FF;color:#5B1FC8}.io8.rp{background:#5B1FC8;color:#fff}.io8.rp svg{color:#fff}
+.io8-l{margin-top:14px;font-size:13px;font-weight:800;color:#7A7392}.io8-bub{margin-top:6px;padding:12px 14px;border-radius:16px;border-top-right-radius:4px;background:#F3EEFF;color:#1F1640;font-size:18px;font-weight:900;line-height:1.5}
+.io8-h{font-size:12px;font-weight:700;opacity:.85}
+.io6 .sb6-ab .no.red{color:#B42318;border-color:#F5C2BD}
+.io8-w{display:flex;align-items:center;gap:8px;margin-top:16px;color:#5B1FC8;font-size:15px}.io8-w svg{width:20px;height:20px}.io8-w u{margin-inline-start:auto;text-decoration:none;font-weight:900;background:#F6F2FF;padding:2px 10px;border-radius:10px}
+.io8-mine{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FAF9FC;color:#4A4360;font-size:14px;font-weight:700}
 .sb7-rep{flex:1 0 100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:14px;background:#F3EEFF;border:1.5px solid #CDBDF2}
 .sb7-rq{font-size:12px;font-weight:700;color:#7A7392}
 .sb7-ra{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:14.5px;font-weight:800;color:#1F1640;line-height:1.5}.sb7-ra svg{flex:none;width:18px;height:18px;color:#5B1FC8;margin-top:3px}.sb7-ra b{color:#5B1FC8}
@@ -18333,16 +18342,12 @@ async function propAnswer(oid,ix,ok){
 function _ioCan(o){ return _oosShop(myShopDoc) && ['pending','accepted','ready','assigned'].includes(o.status) }
 /* 4/12 عبد: «رد الزبون يطلع للماركت جوّا المادة نفسها» */
 function _ioCustReply(o,i){ try{ const t0=Date.parse(i.prop.at||'')||0; const L=_chatOf(o).filter(m=>m&&m.f==='cust'&&(Date.parse(m.at||'')||0)>=t0); return L.length?L[L.length-1].t:'' }catch(e){ return '' } }
+/* 4/12 عبد: «هوسة وممفهوم منها شي» — جوّا المادة سطر واحد قصير بس، والأزرار تطلع من تضغطه */
 function ioWaitHTML(ix,i,o){
-  const pst=i.prop&&i.prop.status;
-  if(pst==='replied'&&!i.gone&&o){ const q=Math.max(1,Number(i.qty||1)), can=_ioCan(o);
-    return `<div class="sb7-rep"><div class="sb7-rq">رسالتك: «${esc(i.prop.msg||'')}»</div>
-      <div class="sb7-ra">${_PCI2.chat}<span><b>الزبون رد:</b> «${esc(i.prop.reply||'')}»</span></div>
-      <div class="sb7-rb">${(can&&q>1&&!i.kg)?`<button type="button" onclick="ioOpen(${ix});ioQtyEd()">غيّر العدد</button>`:''}${can?`<button type="button" class="red" onclick="ioOpen(${ix});ioDo('remove')">شيلها</button>`:''}<button type="button" class="ln" onclick="chatOpen('${o.id}','shop')">رد عليه</button></div></div>` }
-  if(pst!=='pending') return '';
-  const act=o?(o.items||[]).filter(x=>x&&!x.gone&&x.prop&&['pending','replied'].includes(x.prop.status)).length:0, cr=(o&&act===1)?_ioCustReply(o,i):'';   /* رسالة الزبون تطلع تحت المادة بس إذا هي الوحيدة اللي ننتظر عليها */
-  return `<div class="sb5-wait"><div class="sb5-wt"><span>${_PCI2.clock}<b>${i.prop.kind==='msg'?'ننتظر جواب الزبون':'ننتظر موافقة الزبون'}</b></span><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
-    <div class="sb5-wb"><span>${i.prop.kind==='msg'?`رسالتك: <b>«${esc(i.prop.msg||'')}»</b>`:i.prop.kind==='qty'?`اقترحت: <b>${Number(i.prop.qty)} بدل ${Number(i.prop.from||i.qty)}</b> · ${(Number(i.price||0)*Number(i.prop.qty||1)).toLocaleString()} د.ع`:`البديل: <b>${esc(i.prop.name||'')}</b> · ${(Number(i.prop.price||0)*Math.max(1,Number(i.qty||1))).toLocaleString()} د.ع`}</span><button type="button" onclick="ioCancel(${ix})">إلغاء</button></div>${cr?`<div class="sb7-ra in">${_PCI2.chat}<span><b>الزبون كتب:</b> «${esc(cr)}»</span></div>`:''}</div>`;
+  const pst=i.prop&&i.prop.status; if(i.gone||!o) return '';
+  if(pst==='replied') return `<button type="button" class="io8 rp" onclick="ioOpen(${ix})">${_PCI2.chat}<span>الزبون: «${esc(i.prop.reply||'')}»</span><i>‹</i></button>`;
+  if(pst==='pending') return `<button type="button" class="io8 wt" onclick="ioOpen(${ix})">${_PCI2.clock}<span>ننتظر الزبون</span><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u><i>‹</i></button>`;
+  return '';
 }
 function ioRowHTML(o,ix,i){
   const pst=i.prop&&i.prop.status;
@@ -18401,6 +18406,15 @@ function ioPaint(){
   const o=(myOrders||[]).find(x=>x&&_io&&x.id===_io.oid); if(!o) return; const i=(o.items||[])[_io.ix]; if(!i) return;
   const k=i.sub==='remove'?'remove':(i.sub==='call'?'call':'similar'), q=Math.max(1,Number(i.qty||1));
   const im=(()=>{ const pp=((myShopDoc&&myShopDoc.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!pp) return ''; return _varImgOps(pp,i) })();
+  const pst=i.prop&&i.prop.status, hd=`<button class="wgx" onclick="ioClose()" aria-label="سكّر">×</button><div class="io5-h"><span class="sb5-th">${im?`<img src="${esc(im)}" alt="">`:_PCI.bag}</span><span><b>${esc(i.name||'')}${q>1?' ×'+q:''}</b></span></div>`;
+  if(pst==='replied') return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
+    <div class="io8-l">الزبون رد:</div><div class="io8-bub">${esc(i.prop.reply||'')}</div>
+    ${(q>1&&!i.kg)?`<button type="button" class="sb5-ok" onclick="ioQtyEd()">غيّر العدد <small class="io8-h">(مثلاً من ${q} لـ ${q-1})</small></button>`:''}
+    <div class="sb6-ab"><button type="button" class="no red" onclick="ioDo('remove')">شيلها من الطلب</button><button type="button" class="no" onclick="ioClose();chatOpen('${o.id}','shop')">اكتب له</button></div></div>`);
+  if(pst==='pending') return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
+    <div class="io8-w">${_PCI2.clock}<b>ننتظر جواب الزبون</b><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
+    <div class="io8-mine">${i.prop.kind==='msg'?`رسالتك: «${esc(i.prop.msg||'')}»`:i.prop.kind==='qty'?`اقترحت عليه ${Number(i.prop.qty)} بدل ${Number(i.prop.from||q)}`:`اقترحت بديل: «${esc(i.prop.name||'')}»`}</div>
+    <button type="button" class="io6-rm2" onclick="ioCancel(${_io.ix});ioClose()">ألغي</button></div>`);
   const PREF={similar:'بدّلوه',remove:'شيلوه',call:'اتصلوا بيّ'}[k], sel=_io.sel, msg=String(_io.msg||'');
   const d=sel?(sel.price-Number(i.price||0))*q:0;
   _ioSheet().innerHTML=`<div class="wgcard io5 io6"><button class="wgx" onclick="ioClose()" aria-label="سكّر">×</button>
@@ -33064,7 +33078,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v726', seen={}, n=0, q=[], t=null;
+  var VER='v727', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33321,7 +33335,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v726', t0=Date.now();
+  var VER='v727', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
