@@ -18466,7 +18466,7 @@ async function ioQtySave(btn){
   try{
     const r=await rpc('shop_item_qty',{p_order:o.id,p_idx:_io.ix,p_qty:n})||{};
     if(o.customerUid) pushTo(o.customerUid,'تحديث على طلبك','«'+(i.name||'')+'» صار '+n+' بدل '+Math.max(1,Number(i.qty||1))+(r.total?' · المبلغ '+Number(r.total).toLocaleString()+' د.ع':''),{type:'status', order_id:String(o.id)});
-    i.qty_from=i.qty_from||i.qty; i.qty=n; if(r.total!=null) o.total=Number(r.total);
+    i.qty_from=i.qty_from||i.qty; i.qty=n; if(r.total!=null) o.total=Number(r.total); if(i.prop&&['replied','expired'].includes(i.prop.status)) i.prop={...i.prop,status:'handled'};
     toast('تمام ✓'); ioClose(); try{ renderOrdDet() }catch(_){}
   }catch(e){ toast(errMsg(e)); if(_io) _io.busy=false; if(btn){ btn.disabled=false; btn.textContent='احفظ' } }
 }
@@ -33078,7 +33078,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v727', seen={}, n=0, q=[], t=null;
+  var VER='v728', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33335,7 +33335,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v727', t0=Date.now();
+  var VER='v728', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
