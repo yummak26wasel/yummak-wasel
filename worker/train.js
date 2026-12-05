@@ -155,6 +155,17 @@ export async function train(req, env, path) {
       } catch (e) { isAdmin = false; }
     }
     if (!isAdmin) return J({ error: 'forbidden' }, 403);
+    /* v737: المؤسس يعتبر سائق ناجح بالاختبار (بدون ما يعيده) */
+    if (b && typeof b.pass === 'string') {
+      const id = b.pass.toLowerCase();
+      if (!/^[0-9a-f-]{36}$/.test(id)) return J({ error: 'bad id' }, 400);
+      const s = await load(env, id);
+      const total = Object.keys(FINAL).length;
+      s.results = (s.results || []).concat([{ score: total, total, passed: true, wrong_lessons: [], by_admin: true, at: Date.now() }]).slice(-20);
+      s.role = s.role || 'driver'; s.at = Date.now();
+      await env.PUSH.put('tr:' + id, JSON.stringify(s), { metadata: { r: 'train' } });
+      return J({ ok: true, passed: true });
+    }
     /* تدريب كل واحد (من KV) */
     const tr = new Map(); let cursor;
     do {

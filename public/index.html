@@ -990,6 +990,7 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .dep-bt{width:100%;height:48px;border:0;border-radius:14px;background:#4A1FA8;color:#fff;font:inherit;font-size:15px;font-weight:800}
 .dep-bt:disabled{opacity:.5}
 .tr-adm{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#F3F0F8;font-size:13px;font-weight:800;color:#3b3450}.tr-adm.ok{background:#E8F7EE;color:#15803D}.tr-adm.no{background:#FDECEC;color:#B42318}.tr-adm.wt{background:#FFF7E6;color:#8a5a00}   /* v530 */
+.tr-adm{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.tr-adm .tr-pass{border:0;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:800;background:#0E8A5F;color:#fff}   /* v737 */
 .dep-adm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:#F3F2F6;font-size:12.5px;font-weight:800;color:#5E5674}
 .dep-adm span{flex:1;min-width:140px}
 .dep-adm.ok{background:#EAF8EF;color:#0E7A53}
@@ -28678,14 +28679,28 @@ async function trLoad(force){
   }catch(e){ trMap={__err:1} }
   try{ renderJoin2() }catch(e){}
 }
+/* v737: المؤسس يعتبر السائق ناجح بالاختبار */
+async function trPass(id){
+  const u=(allUsers||[]).find(x=>(x.uid||x.id)===id)||{};
+  const yes=await askConfirm('تعتبر '+esc(u.name||'السائق')+' ناجح بالاختبار؟ شاشة التدريب ما تطلعله بعد.',{title:'اختبار التدريب', ok:'إي، ناجح'});
+  if(!yes) return;
+  try{
+    const tk=(window.__waselToken&&window.__waselToken())||'';
+    const r=await fetch('/_train/admin',{method:'POST',headers:{'Authorization':'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({pass:id})});
+    const j=r.ok?await r.json():null;
+    if(!j||!j.ok) throw 0;
+    toast('صار ناجح ✓'); trLoad(true);
+  }catch(e){ toast('ما صار — جرّب مرة ثانية') }
+}
 function trNote(id){
   if(!trMap){ setTimeout(()=>trLoad(),0); return '<div class="tr-adm"><span>الاختبار: جاري التحميل…</span></div>' }
   if(trMap.__err) return '<div class="tr-adm"><span>الاختبار: ما گدرنا نجيب النتيجة</span></div>';
   const x=trMap[id], T=_trTot||30;
-  if(!x || !x.started) return '<div class="tr-adm no"><span>الاختبار: بعده ما بدأ التدريب</span></div>';
+  if(!x || !x.started) return `<div class="tr-adm no"><span>الاختبار: بعده ما بدأ التدريب</span><button class="tr-pass" onclick="trPass('${id}')">اعتبره ناجح</button></div>`;
   if(x.passed) return `<div class="tr-adm ok"><span>الاختبار: نجح ✓ — أعلى درجة ${x.best} من ${T}</span></div>`;
-  if(x.attempts>0) return `<div class="tr-adm no"><span>الاختبار: ما نجح — أعلى درجة ${x.best} من ${T} (النجاح من ${_trMin||27}) · ${x.attempts} ${x.attempts===1?'محاولة':'محاولات'}</span></div>`;
-  return `<div class="tr-adm wt"><span>الاختبار: بالتدريب — جاوب ${x.checks} من 12 سؤال، وبعده ما سوّى الاختبار</span></div>`;
+  const pb=`<button class="tr-pass" onclick="trPass('${id}')">اعتبره ناجح</button>`;   /* v737 */
+  if(x.attempts>0) return `<div class="tr-adm no"><span>الاختبار: ما نجح — أعلى درجة ${x.best} من ${T} (النجاح من ${_trMin||27}) · ${x.attempts} ${x.attempts===1?'محاولة':'محاولات'}</span>${pb}</div>`;
+  return `<div class="tr-adm wt"><span>الاختبار: بالتدريب — جاوب ${x.checks} من 12 سؤال، وبعده ما سوّى الاختبار</span>${pb}</div>`;
 }
 /* لوحة المؤسس */
 async function depLoad(force){
@@ -33494,7 +33509,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v736', seen={}, n=0, q=[], t=null;
+  var VER='v737', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33751,7 +33766,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v736', t0=Date.now();
+  var VER='v737', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
