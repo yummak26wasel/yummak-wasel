@@ -1106,6 +1106,96 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 #cApp.mkmode .stickybtn::after{display:none}
 #cApp.mkmode .stickybtn{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* v735: الطلب المكتوب للصيدلية */
+.rx-card{display:flex;align-items:center;gap:12px;margin:12px 14px 4px;padding:14px;border-radius:18px;background:#fff;border:1px solid #DDEFE9;box-shadow:0 6px 18px rgba(15,118,110,.07)}
+.rx-ic{flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#E6F6F1;color:#0F766E;display:flex;align-items:center;justify-content:center}
+.rx-ic svg{width:24px;height:24px}
+.rx-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rx-tx b{font-size:15px;font-weight:900;color:#1B1533}
+.rx-tx span{font-size:12.5px;font-weight:600;color:#6B6185;line-height:1.55}
+.rx-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;background:#0F766E;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:10px 13px;cursor:pointer}
+.rx-go svg{width:17px;height:17px}
+.rx-go.wide{margin:14px auto 0;display:flex;justify-content:center;max-width:320px;width:calc(100% - 28px)}
+.rx-mini{display:flex;align-items:center;gap:8px;width:calc(100% - 28px);margin:6px 14px 0;padding:10px 12px;border-radius:12px;border:1px solid #FDE7C2;background:#FFF8EC;color:#8A4B00;font:inherit;font-size:13px;font-weight:800;text-align:start;cursor:pointer}
+.rx-mini i{width:8px;height:8px;border-radius:50%;background:#F59E0B;flex:none}
+.rx-mini.g{border-color:#BFE8D4;background:#EEFAF4;color:#0E7A53}.rx-mini.g i{background:#10B981}
+/* الورقة */
+.rx-sh{position:fixed;inset:0;z-index:9000;background:rgba(20,10,40,0);display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transition:background .2s}
+.rx-sh.on{background:rgba(20,10,40,.45);pointer-events:auto}
+.rx-in{width:100%;max-width:520px;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;box-sizing:border-box;max-height:92vh;overflow:auto}
+.rx-sh.on .rx-in{transform:none}
+.rx-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rx-hd small{display:block;font-size:12.5px;font-weight:700;color:#0F766E}
+.rx-hd h3{margin:0;font-size:20px;font-weight:900;color:#1B1533}
+.rx-x{width:38px;height:38px;border-radius:12px;border:0;background:#F3F1F8;color:#4B4463;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rx-x svg{width:18px;height:18px}
+.rx-sub{margin:6px 0 12px;font-size:13.5px;font-weight:600;color:#6B6185;line-height:1.7}
+#rxBody{width:100%;box-sizing:border-box;border:1.5px solid #E4DEF2;border-radius:14px;padding:12px;font:inherit;font-size:15px;line-height:1.7;resize:vertical;min-height:110px;color:#1B1533;background:#FCFBFF}
+#rxBody:focus{outline:none;border-color:#0F766E;background:#fff}
+.rx-phl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.rx-t{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;background:#F3F1F8;flex:none}
+.rx-t img{width:100%;height:100%;object-fit:cover}
+.rx-t button{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,10,40,.65);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.rx-t button svg{width:13px;height:13px}
+.rx-t.add{border:1.5px dashed #B9AEDA;background:#FAF8FF;color:#5B21B6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;width:96px}
+.rx-t.add svg{width:24px;height:24px;position:static}
+.rx-t.up span{position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;border:3px solid #D9CFF2;border-top-color:#5B21B6;animation:rxspin .8s linear infinite}
+@keyframes rxspin{to{transform:rotate(360deg)}}
+.rx-send{width:100%;border:0;border-radius:14px;background:#0F766E;color:#fff;font:inherit;font-size:16px;font-weight:900;padding:14px;cursor:pointer}
+.rx-send:disabled{opacity:.6}
+/* كروت الطلب */
+.rx-mc{background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(42,11,107,.05)}
+.rx-mc.s{margin:0 14px 12px}
+.rx-mh{display:flex;align-items:center;gap:10px}
+.rx-mh>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.rx-mh b{font-size:14.5px;font-weight:900;color:#1B1533;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-mh small{font-size:12px;font-weight:600;color:#8A82A3}
+.rx-av{position:relative;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#E6F6F1;color:#0F766E;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;font-size:16px}
+.rx-av svg{width:22px;height:22px}
+.rx-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rx-av.t{background:#F1ECFC;color:#5B21B6}
+.rx-st{flex:none;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:20px}
+.rx-st.w{background:#FFF4E0;color:#A35200}.rx-st.g{background:#E4F7EA;color:#0E7A53}.rx-st.r{background:#FDECEC;color:#B42318}.rx-st.n{background:#F1F0F5;color:#6B6185}
+.rx-call{flex:none;width:36px;height:36px;border-radius:11px;background:#EEF8F3;color:#0E7A53;display:flex;align-items:center;justify-content:center}
+.rx-call svg{width:18px;height:18px}
+.rx-body{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F8F6FC;font-size:14px;font-weight:700;color:#2E2550;line-height:1.7;white-space:pre-wrap}
+.rx-ph{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.rx-ph img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;cursor:zoom-in;border:1px solid #EEE9F7}
+.rx-q,.rx-f{margin-top:12px;border-top:1px dashed #E6E0F2;padding-top:10px}
+.rx-qh{font-size:13px;font-weight:800;color:#5B21B6;margin-bottom:6px}
+.rx-ql{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px;font-weight:700;color:#2E2550}
+.rx-ql em{font-style:normal;color:#8A82A3;font-size:12.5px}
+.rx-ql b{font-weight:800;white-space:nowrap}
+.rx-qn{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#FFF8EC;color:#8A4B00;font-size:12.5px;font-weight:700;line-height:1.6}
+.rx-qs{margin-top:8px;padding-top:6px;border-top:1px solid #F0ECF7}
+.rx-qs>div{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;font-weight:700;color:#6B6185}
+.rx-qs>div.t{font-size:15.5px;font-weight:900;color:#1B1533}
+.rx-act{display:flex;gap:8px;margin-top:12px}
+.rx-ok{flex:2;border:0;border-radius:13px;background:#5B21B6;color:#fff;font:inherit;font-size:14.5px;font-weight:900;padding:12px;cursor:pointer}
+.rx-no{flex:1;border:1.5px solid #E1DAF0;border-radius:13px;background:#fff;color:#4B4463;font:inherit;font-size:13.5px;font-weight:800;padding:11px;cursor:pointer}
+.rx-no.r{color:#B42318;border-color:#F5D0CC}
+.rx-ok:disabled,.rx-no:disabled{opacity:.6}
+.rx-wait{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:#8A4B00}
+.rx-wait i{width:8px;height:8px;border-radius:50%;background:#F59E0B;flex:none;animation:rxpulse 1.4s ease-in-out infinite}
+@keyframes rxpulse{50%{opacity:.35}}
+.rx-rej{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDF1F0;color:#9B2C22;font-size:13px;font-weight:700;line-height:1.6}
+/* الصيدلية */
+.rx-sec{margin:4px 14px 10px;display:flex;flex-direction:column;gap:2px}
+.rx-sec b{font-size:16px;font-weight:900;color:#1B1533}.rx-sec span{font-size:12.5px;font-weight:600;color:#6B6185}
+.rx-dash{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:10px 14px 0;padding:12px 14px;border-radius:16px;border:1.5px solid #BFE8D4;background:#EEFAF4;font:inherit;text-align:start;cursor:pointer}
+.rx-dash>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.rx-dash b{font-size:14.5px;font-weight:900;color:#0B5E45}.rx-dash span{font-size:12.5px;font-weight:600;color:#3D7A64}
+.rx-dash i{font-style:normal;font-size:22px;color:#0B5E45}
+.rx-rows{display:flex;flex-direction:column;gap:8px}
+.rx-row{display:flex;gap:6px;align-items:center}
+.rx-row input{min-width:0;border:1.5px solid #E4DEF2;border-radius:11px;padding:10px;font:inherit;font-size:14px;color:#1B1533;background:#FCFBFF;box-sizing:border-box}
+.rx-row input:focus{outline:none;border-color:#5B21B6;background:#fff}
+.rx-row .n{flex:1 1 auto}.rx-row .p{flex:0 0 84px;text-align:center}.rx-row .q{flex:0 0 52px;text-align:center;padding:10px 4px}
+.rx-rm{flex:0 0 32px;height:32px;border:0;border-radius:10px;background:#F6F3FB;color:#8A82A3;display:flex;align-items:center;justify-content:center;padding:0}
+.rx-rm svg{width:15px;height:15px}
+.rx-addr{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:none;color:#5B21B6;font:inherit;font-size:13.5px;font-weight:800;padding:4px 0;cursor:pointer}
+.rx-addr svg{width:16px;height:16px}
+.rx-note{width:100%;box-sizing:border-box;margin-top:8px;border:1.5px solid #E4DEF2;border-radius:11px;padding:10px;font:inherit;font-size:13.5px;background:#FCFBFF}
 /* v698: شريط «ناقصك …» فوق بالسلة */
 .bl2 .dlv-big{font-size:11.5px;font-weight:700;color:#B84E00}
 .mo5{background:#fff;border:1px solid #ECE5FA;border-radius:18px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 4px 16px rgba(74,31,168,.06)}
@@ -7825,6 +7915,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
   <div id="shopOffers"></div>
   <div id="shopSearch"></div>
   <div id="shopBanners"></div>
+  <div id="rxCard"></div>
   <div id="shopCatGrid"></div>
   <div id="menuTabs"></div>
   <div id="shopTop"></div>
@@ -7864,7 +7955,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
 </div> <!-- ═══ STORE ═══ -->
 <div class="screen" id="sApp"> <div class="top"><div class="l"><span class="logoc"><img class="mini" id="stAv" src="792707e8.png" alt=""></span><div><h2 id="stName">متجري</h2><p>لوحة تحكم المتجر</p></div></div> <button class="out acc-top" data-av="stAv" style="display:none;margin-inline-start:auto;margin-inline-end:8px" onclick="accTop()" aria-label="تبديل الحساب"><span class="ast"><img alt=""><i></i></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button> <button class="out" onclick="logout()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>خروج</button></div> <div class="alertbar" id="alertBar" onclick="stopAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> <span id="alertTxt">عندك طلب ينتظر القبول — اضغط لإيقاف الصوت</span></div> <div class="body"> <div class="page on" id="q_dash">
       <span id="newCnt" style="display:none"></span>
-      <div id="sPushBan"></div>
+      <div id="sPushBan"></div><div id="rxShopDash"></div>
       <div id="stCallDrv"></div>
       <div id="stPause"></div>
       <div id="stSummary"></div>
@@ -7884,7 +7975,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
       <div id="stFinance"></div>
       <div id="stDiscOwed"></div>
       <div id="stCash"></div>
-      </div> <div class="page" id="q_paycom"> <div class="pgtop"><h2>تسجيل سداد العمولة</h2><button onclick="stab('dash',document.querySelectorAll('#sNav button')[0])">›</button></div> <div id="payComBox"></div> </div> <div class="page" id="q_orders"><div id="sPushBanO"></div><div class="oshd"><h3>الطلبات<small>إدارة طلبات متجرك بسهولة</small></h3><button class="osref" onclick="renderStore()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11.5a8 8 0 1 0-2.3 6"/><path d="M20 5.5v6h-6"/></svg> تحديث</button></div><div class="chips" id="ordFilter"></div><div class="osrch"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ordSearch" type="text" placeholder="ابحث برقم الطلب (الفاتورة) أو اسم الزبون…" oninput="renderStore()"></div><div id="stOrders"></div></div><div class="page" id="q_orddet"><div id="ordDet"></div></div> <div class="page" id="q_menu"> <div class="panel typepanel"> <div class="tphead"><div><h3 class="ttl">ما نوع نشاطك؟</h3><p class="psub">اختر نوع نشاطك لتخصيص تجربتك</p></div></div> <div class="typegrid"> <div class="tcard" id="tc_restaurant" onclick="setShopType('restaurant')"> <span class="tck"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> <span class="tico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><path d="M3 9a2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0"/></svg></span> <div class="tl">مطعم</div></div> <div class="tcard" id="tc_store" onclick="setShopType('store')"> <span class="tck"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> <span class="tico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18l-1.6 11a2 2 0 0 1-2 1.7H6.6a2 2 0 0 1-2-1.7z"/><path d="M8.5 8l2-4M15.5 8l-2-4"/></svg></span> <div class="tl">متجر</div></div> </div> </div> <div class="panel pfm" id="prodPanel"> <div class="phead"><span class="pic pl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span> <div style="flex:1;min-width:0"><h3 class="ttl" id="prodPanelTtl">إضافة منتج جديد</h3><p class="psub" id="prodPanelSub">أضف منتجاتك بسهولة واجذب المزيد من العملاء</p></div><button type="button" class="pfm-jump" onclick="smJump()">قائمتي <b id="smCnt"></b> ↓</button><button type="button" class="pfm-x" onclick="cancelEditProduct()" aria-label="رجوع للقائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      </div> <div class="page" id="q_paycom"> <div class="pgtop"><h2>تسجيل سداد العمولة</h2><button onclick="stab('dash',document.querySelectorAll('#sNav button')[0])">›</button></div> <div id="payComBox"></div> </div> <div class="page" id="q_orders"><div id="sPushBanO"></div><div class="oshd"><h3>الطلبات<small>إدارة طلبات متجرك بسهولة</small></h3><button class="osref" onclick="renderStore()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11.5a8 8 0 1 0-2.3 6"/><path d="M20 5.5v6h-6"/></svg> تحديث</button></div><div class="chips" id="ordFilter"></div><div class="osrch"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ordSearch" type="text" placeholder="ابحث برقم الطلب (الفاتورة) أو اسم الزبون…" oninput="renderStore()"></div><div id="rxShopBox"></div><div id="stOrders"></div></div><div class="page" id="q_orddet"><div id="ordDet"></div></div> <div class="page" id="q_menu"> <div class="panel typepanel"> <div class="tphead"><div><h3 class="ttl">ما نوع نشاطك؟</h3><p class="psub">اختر نوع نشاطك لتخصيص تجربتك</p></div></div> <div class="typegrid"> <div class="tcard" id="tc_restaurant" onclick="setShopType('restaurant')"> <span class="tck"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> <span class="tico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><path d="M3 9a2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0 2.4 2.4 0 0 0 4.5 0"/></svg></span> <div class="tl">مطعم</div></div> <div class="tcard" id="tc_store" onclick="setShopType('store')"> <span class="tck"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> <span class="tico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18l-1.6 11a2 2 0 0 1-2 1.7H6.6a2 2 0 0 1-2-1.7z"/><path d="M8.5 8l2-4M15.5 8l-2-4"/></svg></span> <div class="tl">متجر</div></div> </div> </div> <div class="panel pfm" id="prodPanel"> <div class="phead"><span class="pic pl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span> <div style="flex:1;min-width:0"><h3 class="ttl" id="prodPanelTtl">إضافة منتج جديد</h3><p class="psub" id="prodPanelSub">أضف منتجاتك بسهولة واجذب المزيد من العملاء</p></div><button type="button" class="pfm-jump" onclick="smJump()">قائمتي <b id="smCnt"></b> ↓</button><button type="button" class="pfm-x" onclick="cancelEditProduct()" aria-label="رجوع للقائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="pfm-sec"><div class="pfm-h"><i>1</i><b>صورة المنتج</b></div>
   <div class="photobox dashy" id="prBox" onclick="document.getElementById('prPhoto').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2.8" y="7" width="18.4" height="13" rx="2.4"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.6 7l1.4-2.6h4L15.4 7"/></svg></div> <div class="tx">اضغط لإضافة صورة</div> <div class="sub">يفضل صورة واضحة بجودة عالية</div> </div>
   <div class="phtip">📸 <b>حتى تطلع صورتك حلوة:</b> صوّر المنتج بضو النهار وخلّيه يبين كله. التطبيق يشيل الخلفية ويخليها بيضاء ويحط المنتج بالنص وحده ✨</div>
@@ -14558,6 +14649,7 @@ function renderMenu(){
 function _renderMenu0(){
   const box=document.getElementById('menu'),all=curShop.products||[];
   renderShopSearch();
+  try{ rxCardPaint() }catch(e){}   /* v735: الطلب المكتوب للصيدلية */
   mkModeSync();
   try{ mkHeadSync() }catch(e){}
   renderMenuTabs();
@@ -14587,7 +14679,7 @@ function _renderMenu0(){
   if(_q){
     if(_ttl) _ttl.textContent='نتائج البحث';
     var ps=(_isMarket(curShop)?_mkVars(all):all).filter(p=>_normAr((p.name||'')+' '+(p._vn||'')+' '+(p.desc||'')+' '+(p.cat||'')).includes(_q));   /* v566: يدوّر بالأنواع هم */
-    if(!ps.length){ box.innerHTML=EMPTY('ما لگينا «'+esc(String(shopQ).trim())+'» بهذا المحل'); renderSpBar(); return }
+    if(!ps.length){ box.innerHTML=EMPTY('ما لگينا «'+esc(String(shopQ).trim())+'» بهذا المحل')+rxEmptyBtn(shopQ); renderSpBar(); return }
   } else if(_cats && renderMkRows(box,_cats)){ if(_ttl) _ttl.textContent=''; renderSpBar(); return }
   else var ps = _secProducts(all);
   /* v390: صف الأقسام الفرعية داخل قسم السوبر ماركت */
@@ -16270,7 +16362,251 @@ function renderTrack(){
   if(_trMapOn(o)) spMapMount(_trAdapt(o));
 }
 
-function renderOrders(){ try{ _renderOrders(); if(trkOpen) renderTrack() }catch(e){ console.warn('renderOrders',e);
+/* ═══ v735: عبد 5/12 — «اشتريلي بداخل الصيدلية» (طلب مكتوب)
+   الزبون يكتب أو يصوّر اللي يحتاجه ← الصيدلية تكتب الموجود وسعره ← الزبون يوافق ← يصير طلب عادي (السيرفر: pharm_req_*) ═══ */
+const RX_I={
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.3" r="3.3"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  rx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg>'
+};
+const RX_ST={new:['بانتظار الصيدلية','w'],quoted:['السعر جاهز','g'],rejected:['غير متوفر','r'],accepted:['صار طلب','g'],cancelled:['ملغي','n']};
+function _rxIsPharm(s){ try{ return !!s && shopSec(s)==='pharmacy' }catch(e){ return false } }
+function _rxN(n){ return Number(n||0).toLocaleString('en-US') }
+function _rxAgo(t){ const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000)); return m<1?'هسه':m<60?('قبل '+m+' د'):m<1440?('قبل '+Math.round(m/60)+' س'):('قبل '+Math.round(m/1440)+' يوم') }
+function _rxSum(q){ return (q||[]).reduce((a,x)=>a+Number(x.price||0)*Number(x.qty||1),0) }
+function _rxThumbs(ph){ return (ph&&ph.length)?`<div class="rx-ph">${ph.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onclick="event.stopPropagation();imgView(this.src)">`).join('')}</div>`:'' }
+
+/* ── الزبون: كرت بصفحة الصيدلية ── */
+let rxMine=[], _rxMineAt=0, _rxMineSig='', _rxTimer=null;
+function rxCardPaint(){
+  const el=document.getElementById('rxCard'); if(!el) return;
+  if(!curShop || !_rxIsPharm(curShop) || (me&&me.role&&me.role!=='customer')){ el.innerHTML=''; return }
+  const mine=(rxMine||[]).filter(r=>r.shop_id===curShop.id && (r.status==='new'||r.status==='quoted'));
+  const st=mine.length?mine.map(r=>`<button type="button" class="rx-mini ${r.status==='quoted'?'g':''}" onclick="rxGoMine()"><i></i>${r.status==='quoted'?'الصيدلية كتبت السعر — شوفه':'طلبك المكتوب بانتظار الصيدلية'}</button>`).join(''):'';
+  el.innerHTML=`<div class="rx-card"><span class="rx-ic">${RX_I.rx}</span><div class="rx-tx"><b>ما لگيت اللي تريده؟</b><span>اكتبه أو صوّر العلبة، والصيدلية تگلك موجود وبيش</span></div><button type="button" class="rx-go" onclick="rxOpen()">${RX_I.pen}اكتب طلبك</button></div>${st}`;
+  if(me&&me.role==='customer') rxMineLoad();
+}
+function rxEmptyBtn(q){ return _rxIsPharm(curShop)?`<button type="button" class="rx-go wide" onclick="rxOpen(${esc(JSON.stringify(String(q||'').trim()))})">${RX_I.pen}اطلب «${esc(String(q||'').trim())}» من الصيدلية</button>`:'' }
+
+/* ── الزبون: ورقة الكتابة ── */
+let _rxPh=[], _rxUp=0;
+function rxOpen(pre){
+  if(!me||!uid){ try{ return requireLogin() }catch(e){ return toast('سجّل دخولك أول') } }
+  if(!hasLoc()){ toast('حدد موقع بيتك أول حتى الصيدلية تعرف وين توصّل'); return openMap('delivery') }
+  _rxPh=[]; _rxUp=0;
+  let sh=document.getElementById('rxSheet');
+  if(!sh){ sh=document.createElement('div'); sh.id='rxSheet'; sh.className='rx-sh'; sh.onclick=e=>{ if(e.target===sh) rxClose() }; document.body.appendChild(sh) }
+  sh.innerHTML=`<div class="rx-in" role="dialog" aria-label="اكتب طلبك للصيدلية">
+    <div class="rx-hd"><div><small>${esc(curShop&&curShop.name||'الصيدلية')}</small><h3>اكتب طلبك</h3></div><button type="button" class="rx-x" onclick="rxClose()" aria-label="سد">${RX_I.x}</button></div>
+    <p class="rx-sub">اكتب اسم المادة أو صوّر العلبة. الصيدلية تگلك الموجود وسعره، وإنت توافق بعدين.</p>
+    <textarea id="rxBody" rows="4" maxlength="600" placeholder="مثلاً: شامبو للقشرة، كريم مرطب للوجه، لصگات جروح…"></textarea>
+    <div class="rx-phl" id="rxPhs"></div>
+    <input type="file" id="rxFile" accept="image/*" multiple hidden onchange="rxPick(this)">
+    <button type="button" class="rx-send" id="rxSend" onclick="rxSend()">أرسل للصيدلية</button>
+  </div>`;
+  if(pre){ const t=document.getElementById('rxBody'); if(t) t.value=pre }
+  rxPhPaint();
+  requestAnimationFrame(()=>sh.classList.add('on'));
+  setTimeout(()=>{ const t=document.getElementById('rxBody'); if(t&&!pre) try{ t.focus() }catch(e){} },250);
+}
+function rxClose(){ const sh=document.getElementById('rxSheet'); if(sh) sh.classList.remove('on') }
+function rxPhPaint(){
+  const b=document.getElementById('rxPhs'); if(!b) return;
+  b.innerHTML=_rxPh.map((u,i)=>`<div class="rx-t"><img src="${esc(u)}" alt=""><button type="button" onclick="rxPhRm(${i})" aria-label="شيل">${RX_I.x}</button></div>`).join('')
+    +(_rxUp?`<div class="rx-t up"><span></span></div>`:'')
+    +(_rxPh.length+_rxUp<4?`<button type="button" class="rx-t add" onclick="document.getElementById('rxFile').click()">${RX_I.cam}<span>${_rxPh.length?'صورة ثانية':'صوّر العلبة'}</span></button>`:'');
+  const s=document.getElementById('rxSend'); if(s){ s.disabled=_rxUp>0; s.textContent=_rxUp?'… نرفع الصور':'أرسل للصيدلية' }
+}
+function rxPhRm(i){ _rxPh.splice(i,1); rxPhPaint() }
+async function rxPick(inp){
+  const fs=Array.prototype.slice.call(inp.files||[]).slice(0,4-_rxPh.length-_rxUp); inp.value='';
+  if(!fs.length) return;
+  _rxUp+=fs.length; rxPhPaint();
+  for(const f of fs){
+    try{ _rxPh.push(await uploadImage(f,'special',{size:900,quality:0.8})) }catch(e){ toast('صورة ما انرفعت: '+(e.message||e)) }
+    _rxUp--; rxPhPaint();
+  }
+}
+async function rxSend(){
+  const b=document.getElementById('rxSend'), body=(document.getElementById('rxBody')||{}).value||'';
+  if(body.trim().length<2 && !_rxPh.length) return toast('اكتب اللي تحتاجه أو صوّر العلبة');
+  if(!curShop) return;
+  if(b){ b.disabled=true; b.textContent='… نرسل' }
+  try{
+    const r=await rpc('pharm_req_create',{p_shop:curShop.id,p_body:body.trim(),p_photos:_rxPh});
+    rxClose(); toast('انرسل — الصيدلية راح تگلك الموجود وسعره');
+    const t='📝 طلب مكتوب جديد', m=(me.name||'زبون')+' — '+(body.trim().slice(0,80)||'صور'), d={type:'rx_new', id:String(r&&r.id||'')};
+    try{ if(r&&r.owner) pushTo(r.owner,t,m,d) }catch(e){}
+    try{ __sendPush({shop_staff:curShop.id},t,m,d) }catch(e){}
+    _rxMineAt=0; rxMineLoad();
+  }catch(e){ toast(errMsg?errMsg(e):(e.message||'ما انرسل')); if(b){ b.disabled=false; b.textContent='أرسل للصيدلية' } }
+}
+
+/* ── الزبون: طلباته المكتوبة (بـ«طلباتي») ── */
+async function rxMineLoad(force){
+  if(!me||me.role!=='customer'||!uid) return;
+  if(!force && Date.now()-_rxMineAt<8000) return;
+  _rxMineAt=Date.now();
+  let L; try{ L=await rpc('pharm_req_mine',{}) }catch(e){ return }
+  if(!Array.isArray(L)) return;
+  const prev={}; (rxMine||[]).forEach(r=>prev[r.id]=r.status);
+  const sig=JSON.stringify(L.map(r=>[r.id,r.status,r.quoted_at]));
+  rxMine=L;
+  L.forEach(r=>{ if(prev[r.id]&&prev[r.id]!==r.status){
+    if(r.status==='quoted') toast(r.shop_name+' كتبت سعر طلبك — شوفه بطلباتي');
+    if(r.status==='rejected') toast(r.shop_name+': '+(r.reject_reason||'المادة غير متوفرة'));
+  } });
+  if(sig!==_rxMineSig){ _rxMineSig=sig; try{ rxMineInject() }catch(e){} try{ rxCardPaint() }catch(e){} }
+  rxTick();
+}
+function rxTick(){
+  clearTimeout(_rxTimer);
+  const open=(rxMine||[]).some(r=>r.status==='new'||r.status==='quoted');
+  if(open) _rxTimer=setTimeout(()=>{ if(!document.hidden) rxMineLoad(true); else rxTick() },20000);
+}
+function rxGoMine(){ try{ tab('orders',document.querySelectorAll('#cNav button')[2]) }catch(e){} rxMineLoad(true) }
+function rxMineInject(){
+  const box=document.getElementById('ordersBox'); if(!box || !me || me.role!=='customer') return;
+  let w=document.getElementById('rxMineBox');
+  const L=(rxMine||[]).filter(r=>r.status==='new'||r.status==='quoted'||r.status==='rejected');
+  if(!L.length){ if(w) w.remove(); return }
+  if(!w || w.parentNode!==box){ if(w) w.remove(); w=document.createElement('div'); w.id='rxMineBox'; box.prepend(w) }
+  w.innerHTML=`<div class="osec">طلباتك المكتوبة</div>`+L.map(rxMineCard).join('');
+}
+function rxMineCard(r){
+  const [stT,stC]=RX_ST[r.status]||['',''];
+  let mid='';
+  if(r.status==='quoted'){
+    const sub=_rxSum(r.quote), dlv=fareNow()+dlvBigAdd(sub), svc=svcFee(sub);
+    mid=`<div class="rx-q"><div class="rx-qh">الصيدلية كتبت:</div>${(r.quote||[]).map(x=>`<div class="rx-ql"><span>${esc(x.name)}${Number(x.qty)>1?` <em>×${x.qty}</em>`:''}</span><b>${_rxN(Number(x.price)*Number(x.qty||1))}</b></div>`).join('')}
+      ${r.quote_note?`<div class="rx-qn">ملاحظة الصيدلية: ${esc(r.quote_note)}</div>`:''}
+      <div class="rx-qs"><div><span>سعر المواد</span><b>${_rxN(sub)}</b></div><div><span>التوصيل</span><b>${_rxN(dlv)}</b></div>${svc?`<div><span>رسوم الخدمة</span><b>${_rxN(svc)}</b></div>`:''}<div class="t"><span>المجموع</span><b>${_rxN(sub+dlv+svc)} د.ع</b></div></div>
+      <div class="rx-act"><button type="button" class="rx-ok" onclick="rxAccept('${r.id}',this)">وافق واطلب</button><button type="button" class="rx-no" onclick="rxCancel('${r.id}',this)">ما أريده</button></div></div>`;
+  } else if(r.status==='new'){
+    mid=`<div class="rx-wait"><i></i>الصيدلية تشوف طلبك هسه، وراح يوصلك إشعار بالسعر</div><div class="rx-act"><button type="button" class="rx-no" onclick="rxCancel('${r.id}',this)">إلغاء الطلب</button></div>`;
+  } else if(r.status==='rejected'){
+    mid=`<div class="rx-rej">${esc(r.reject_reason||'المواد غير متوفرة بالصيدلية هسه')}</div>`;
+  }
+  return `<div class="rx-mc"><div class="rx-mh"><span class="rx-av">${r.shop_img?`<img src="${esc(r.shop_img)}" alt="" onerror="this.remove()">`:''}${RX_I.rx}</span><div><b>${esc(r.shop_name||'الصيدلية')}</b><small>${_rxAgo(r.created_at)}</small></div><span class="rx-st ${stC}">${stT}</span></div>
+    ${r.body?`<div class="rx-body">«${esc(r.body)}»</div>`:''}${_rxThumbs(r.photos)}${mid}</div>`;
+}
+async function rxAccept(id,btn){
+  const r=(rxMine||[]).find(x=>x.id===id); if(!r) return;
+  if(btn){ btn.disabled=true; btn.textContent='… نرسل' }
+  try{
+    const x=await rpc('pharm_req_accept',{p_id:id});
+    toast('انرسل طلبك للصيدلية');
+    const t='🔔 طلب جديد', m=(x&&x.customer||me.name||'زبون')+' — '+_rxN(x&&x.total)+' د.ع', d={type:'new_order', order_id:String(x&&x.order_id||'')};
+    try{ if(x&&x.owner) pushTo(x.owner,t,m,d) }catch(e){}
+    try{ if(x&&x.shop) __sendPush({shop_staff:x.shop},t,m,d) }catch(e){}
+    try{ window.__sbKick && window.__sbKick('orders') }catch(e){}
+    rxMineLoad(true);
+  }catch(e){
+    const msg=errMsg?errMsg(e):(e.message||'');
+    if(/موقع/.test(msg)){ toast(msg); return openMap('delivery') }
+    toast(msg||'ما انرسل'); if(btn){ btn.disabled=false; btn.textContent='وافق واطلب' }
+  }
+}
+async function rxCancel(id,btn){
+  const ok=await askConfirm('تلغي طلبك المكتوب؟',{title:'إلغاء الطلب',ok:'إي، ألغيه',no:'لا'}); if(!ok) return;
+  if(btn) btn.disabled=true;
+  try{
+    const x=await rpc('pharm_req_cancel',{p_id:id});
+    try{ if(x&&x.owner) pushTo(x.owner,'الزبون لغى طلبه المكتوب',(me.name||'زبون'),{type:'rx_new'}) }catch(e){}
+    rxMineLoad(true);
+  }catch(e){ toast(errMsg?errMsg(e):e.message); if(btn) btn.disabled=false }
+}
+
+/* ── الصيدلية: الطلبات المكتوبة ── */
+let rxShop=[], _rxShopAt=0, _rxShopSig='', _rxShopT=null, _rxDraft={}, _rxSeen=null, _rxEdit={};
+function _rxMyPharm(){ return !!(myShopDoc && _rxIsPharm(myShopDoc)) }
+async function rxShopLoad(force){
+  if(!_rxMyPharm()) return;
+  if(!force && Date.now()-_rxShopAt<8000) return;
+  _rxShopAt=Date.now();
+  let L; try{ L=await rpc('pharm_req_shop',{p_shop:myShopDoc.id}) }catch(e){ return }
+  if(!Array.isArray(L)) return;
+  const ids=L.filter(r=>r.status==='new').map(r=>r.id);
+  if(_rxSeen){ const nw=ids.filter(i=>!_rxSeen.has(i)); if(nw.length){ toast('📝 طلب مكتوب جديد من زبون'); try{ navigator.vibrate&&navigator.vibrate([200,100,200]) }catch(e){} } }
+  _rxSeen=new Set(ids);
+  rxShop=L;
+  const sig=JSON.stringify(L.map(r=>[r.id,r.status,r.quoted_at]));
+  if(sig!==_rxShopSig){ _rxShopSig=sig; rxShopPaint() }
+  clearTimeout(_rxShopT); _rxShopT=setTimeout(()=>{ if(!document.hidden) rxShopLoad(true); else { _rxShopAt=0; } },20000);
+}
+function rxShopPaint(){
+  const dash=document.getElementById('rxShopDash'), box=document.getElementById('rxShopBox');
+  if(!_rxMyPharm()){ if(dash) dash.innerHTML=''; if(box) box.innerHTML=''; return }
+  const nw=rxShop.filter(r=>r.status==='new').length;
+  if(dash) dash.innerHTML=nw?`<button type="button" class="rx-dash" onclick="stab('orders',null)"><span class="rx-ic">${RX_I.rx}</span><div><b>${nw===1?'عندك طلب مكتوب من زبون':'عندك '+nw+' طلبات مكتوبة من زبائن'}</b><span>اكتب الموجود وسعره حتى يوافق الزبون</span></div><i>‹</i></button>`:'';
+  if(!box) return;
+  const ae=document.activeElement; if(ae && box.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return;   /* لا نمسح اللي يكتبه */
+  if(!rxShop.length){ box.innerHTML=''; return }
+  box.innerHTML=`<div class="rx-sec"><b>طلبات مكتوبة</b><span>الزبون كتب أو صوّر اللي يحتاجه — اكتب الموجود وسعره</span></div>`+rxShop.map(rxShopCard).join('');
+}
+function _rxRows(id){ if(!_rxDraft[id]) _rxDraft[id]={rows:[{name:'',price:'',qty:1}],note:''}; return _rxDraft[id] }
+function rxShopCard(r){
+  const quoted=r.status==='quoted' && !_rxEdit[r.id];
+  const head=`<div class="rx-mh"><span class="rx-av t">${esc((r.customer||'ز').trim().charAt(0))}</span><div><b>${esc(r.customer||'زبون')}</b><small>${_rxAgo(r.created_at)}</small></div>${r.phone?`<a class="rx-call" href="tel:${esc(r.phone)}" aria-label="اتصل بالزبون">${RX_I.phone}</a>`:''}<span class="rx-st ${r.status==='new'?'w':'g'}">${r.status==='new'?'جديد':'بانتظار الزبون'}</span></div>
+    ${r.body?`<div class="rx-body">«${esc(r.body)}»</div>`:''}${_rxThumbs(r.photos)}`;
+  if(quoted){
+    return `<div class="rx-mc s" id="rxc_${r.id}">${head}<div class="rx-q"><div class="rx-qh">كتبت للزبون:</div>${(r.quote||[]).map(x=>`<div class="rx-ql"><span>${esc(x.name)}${Number(x.qty)>1?` <em>×${x.qty}</em>`:''}</span><b>${_rxN(Number(x.price)*Number(x.qty||1))}</b></div>`).join('')}
+      <div class="rx-qs"><div class="t"><span>المجموع</span><b>${_rxN(_rxSum(r.quote))} د.ع</b></div></div>
+      <div class="rx-wait"><i></i>بانتظار موافقة الزبون — أول ما يوافق يوصلك كطلب عادي</div>
+      <div class="rx-act"><button type="button" class="rx-no" onclick="rxEditQ('${r.id}')">عدّل السعر</button><button type="button" class="rx-no r" onclick="rxReject('${r.id}',this)">غير متوفر</button></div></div></div>`;
+  }
+  const d=_rxRows(r.id);
+  return `<div class="rx-mc s" id="rxc_${r.id}">${head}<div class="rx-f"><div class="rx-qh">اكتب الموجود وسعره:</div>
+    <div class="rx-rows">${d.rows.map((x,i)=>`<div class="rx-row"><input class="n" placeholder="اسم المادة" value="${esc(x.name)}" maxlength="80" oninput="rxD('${r.id}',${i},'name',this.value)"><input class="p" placeholder="السعر" inputmode="numeric" value="${esc(String(x.price||''))}" oninput="rxD('${r.id}',${i},'price',this.value)"><input class="q" type="number" min="1" max="99" value="${Number(x.qty)||1}" aria-label="العدد" oninput="rxD('${r.id}',${i},'qty',this.value)">${d.rows.length>1?`<button type="button" class="rx-rm" onclick="rxRowRm('${r.id}',${i})" aria-label="شيل">${RX_I.x}</button>`:''}</div>`).join('')}</div>
+    <button type="button" class="rx-addr" onclick="rxRowAdd('${r.id}')">${RX_I.plus}مادة ثانية</button>
+    <input class="rx-note" placeholder="ملاحظة للزبون (اختياري) — مثلاً: موجود بس الحجم الكبير" maxlength="200" value="${esc(d.note||'')}" oninput="rxD('${r.id}',-1,'note',this.value)">
+    <div class="rx-qs"><div class="t"><span>المجموع</span><b id="rxt_${r.id}">${_rxN(_rxDSum(r.id))} د.ع</b></div></div>
+    <div class="rx-act"><button type="button" class="rx-ok" onclick="rxQuote('${r.id}',this)">أرسل السعر للزبون</button><button type="button" class="rx-no r" onclick="rxReject('${r.id}',this)">غير متوفر</button></div></div></div>`;
+}
+function _rxP(v){ return Number(String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9]/g,''))||0 }
+function _rxDSum(id){ const d=_rxRows(id); return d.rows.reduce((a,x)=>a+_rxP(x.price)*(Number(x.qty)||1),0) }
+function rxD(id,i,k,v){ const d=_rxRows(id); if(i<0) d.note=v; else d.rows[i][k]=v; const t=document.getElementById('rxt_'+id); if(t) t.textContent=_rxN(_rxDSum(id))+' د.ع' }
+function rxRowAdd(id){ const d=_rxRows(id); if(d.rows.length>=30) return; d.rows.push({name:'',price:'',qty:1}); _rxRepaintCard(id,true) }
+function rxRowRm(id,i){ const d=_rxRows(id); d.rows.splice(i,1); if(!d.rows.length) d.rows.push({name:'',price:'',qty:1}); _rxRepaintCard(id) }
+function rxEditQ(id){ const r=rxShop.find(x=>x.id===id); if(!r) return; _rxDraft[id]={rows:(r.quote||[]).map(x=>({name:x.name,price:String(x.price),qty:x.qty})),note:r.quote_note||''}; _rxEdit[id]=1; _rxRepaintCard(id) }
+function _rxRepaintCard(id,focusLast){
+  const r=rxShop.find(x=>x.id===id), el=document.getElementById('rxc_'+id); if(!r||!el) return;
+  const w=document.createElement('div'); w.innerHTML=rxShopCard(r); el.replaceWith(w.firstElementChild);
+  if(focusLast){ const ns=document.querySelectorAll('#rxc_'+id+' .rx-row .n'); const n=ns[ns.length-1]; if(n) try{ n.focus() }catch(e){} }
+}
+async function rxQuote(id,btn){
+  const d=_rxRows(id), rows=d.rows.filter(x=>String(x.name||'').trim()||_rxP(x.price));
+  if(!rows.length) return toast('اكتب مادة وحدة على الأقل ويّا سعرها');
+  for(const x of rows){ if(String(x.name||'').trim().length<2) return toast('اكتب اسم كل مادة'); if(_rxP(x.price)<250) return toast('اكتب سعر «'+x.name.trim()+'»') }
+  const items=rows.map(x=>({name:String(x.name).trim(),price:_rxP(x.price),qty:Math.min(99,Math.max(1,parseInt(x.qty)||1))}));
+  if(btn){ btn.disabled=true; btn.textContent='… نرسل' }
+  try{
+    const r=await rpc('pharm_req_quote',{p_id:id,p_items:items,p_note:(d.note||'').trim()||null});
+    delete _rxDraft[id]; delete _rxEdit[id];
+    toast('انرسل السعر للزبون');
+    try{ if(r&&r.customer) pushTo(r.customer,'💊 الصيدلية كتبت السعر',(myShopDoc.name||'الصيدلية')+' — '+_rxN(r.total)+' د.ع · افتح «طلباتي» ووافق',{type:'rx'}) }catch(e){}
+    if(document.activeElement) try{ document.activeElement.blur() }catch(e){}
+    rxShopLoad(true);
+  }catch(e){ toast(errMsg?errMsg(e):e.message); if(btn){ btn.disabled=false; btn.textContent='أرسل السعر للزبون' } }
+}
+async function rxReject(id,btn){
+  const why=await askText('شنو أگول للزبون؟ (اختياري)','مثلاً: المادة خلصت، تتوفر باچر');
+  if(why===null || why===undefined) return;
+  if(btn) btn.disabled=true;
+  try{
+    const r=await rpc('pharm_req_reject',{p_id:id,p_reason:String(why||'').trim()||null});
+    delete _rxDraft[id]; delete _rxEdit[id];
+    try{ if(r&&r.customer) pushTo(r.customer,'الصيدلية ردّت على طلبك',(myShopDoc.name||'الصيدلية')+': '+(String(why||'').trim()||'المواد غير متوفرة هسه'),{type:'rx'}) }catch(e){}
+    if(document.activeElement) try{ document.activeElement.blur() }catch(e){}
+    rxShopLoad(true);
+  }catch(e){ toast(errMsg?errMsg(e):e.message); if(btn) btn.disabled=false }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; try{ if(me&&me.role==='customer') rxMineLoad(true); else if(_rxMyPharm()) rxShopLoad(true) }catch(e){} });
+
+function renderOrders(){ try{ _renderOrders(); try{ rxMineInject(); rxMineLoad() }catch(_){} if(trkOpen) renderTrack() }catch(e){ console.warn('renderOrders',e);
   const b=document.getElementById('ordersBox');
   if(b&&!b.innerHTML) b.innerHTML='<div class="empty"><p>ما گدرنا نعرض الطلبات</p></div>';
 } }
@@ -17346,6 +17682,7 @@ function startShopClock(){
 function renderStore(){
   try{ pausePaint() }catch(e){}
   if(!myShopDoc)return;
+  try{ rxShopPaint(); rxShopLoad() }catch(e){}   /* v735: الطلبات المكتوبة للصيدلية */
   if(!window.__stPerInit){ window.__stPerInit=true; periodDays=1 }   /* v543: المالية تبدأ باليوم، وصاحب المحل يختار 7 أيام أو 30 يوم أو شهر */
   /* v324: الموظف يشوف حساب اليوم بس — باقي الفترات والعمولة لصاحب المحل والإدارة */
   const __stf=!!(me && me.staff);
@@ -33149,7 +33486,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v734', seen={}, n=0, q=[], t=null;
+  var VER='v735', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33406,7 +33743,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v734', t0=Date.now();
+  var VER='v735', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
