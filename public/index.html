@@ -108,6 +108,11 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .sb7-msg.big{font-size:16px;font-weight:900;border-top-right-radius:4px}
 .sb6-ab .pk{flex:1.3;border:1.5px solid #CDBDF2;background:#F6F2FF;color:#5B1FC8}
 .sb7-rp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:6px;border:0;background:none;color:#5B1FC8;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.sb7-rp svg{width:16px;height:16px}
+.sb8-w{margin-top:12px}.sb8-w label{display:block;font-size:13px;font-weight:900;color:#1F1640;margin-bottom:6px}
+.sb8-in{display:flex;gap:8px;align-items:flex-end}.sb8-in textarea{flex:1;min-height:46px;max-height:110px;box-sizing:border-box;border:1.5px solid #E6E1F0;border-radius:14px;padding:11px 12px;font:700 14.5px Cairo,Tahoma,sans-serif;resize:none;background:#FBFAFE;color:#1F1640;field-sizing:content}
+.sb8-in textarea:focus{outline:none;border-color:#9B7FE6}.sb8-in button{flex:none;height:46px;padding:0 18px;border-radius:14px;border:0;background:#5B1FC8;color:#fff;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer}.sb8-in button:disabled{opacity:.5}
+.sb8-ok{font-size:14px;font-weight:800;color:#1F1640;line-height:1.6;border:1.5px solid #CDBDF2;background:#F8F5FF}.sb8-ok b{color:#5B1FC8}.sb8-ok small{display:block;font-size:12px;font-weight:700;color:#7A7392}
+html[data-theme=dark] .sb8-in textarea{background:#1f1a30;color:#eee}html[data-theme=dark] .sb8-w label,html[data-theme=dark] .sb8-ok{color:#eee}html[data-theme=dark] .sb8-ok{background:rgba(109,58,224,.12)}
 .odt-it:has(>.io8){flex-wrap:wrap}
 .io8{flex:1 0 100%;display:flex;align-items:center;gap:7px;margin-top:4px;padding:9px 12px;border-radius:12px;border:0;font:800 13.5px Cairo,Tahoma,sans-serif;text-align:start;cursor:pointer;box-sizing:border-box;min-width:0}
 .io8 svg{flex:none;width:17px;height:17px}.io8 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.io8 i{font-style:normal;font-size:18px;opacity:.6}.io8 u{text-decoration:none;font-weight:900}
@@ -18682,9 +18687,23 @@ async function custSubReject(oid,ix,btn){
 const _PCI2={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3.5v-15a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'};
 const _PCI={"swap": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 7H5M9 3 5 7l4 4\"/><path d=\"M4 17h15M15 13l4 4-4 4\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "bag": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M5.5 8h13l1 12.5h-15z\"/><path d=\"M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8\"/></svg>", "note": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M6 3.5h12v17l-2.7-1.8-2.8 1.8-2.8-1.8L6 20.5z\"/><path d=\"M9.5 8.5h5M9.5 12.5h5\"/></svg>"};
 function _pcTile(img,cls,badge,name,price,extra){ return `<div class="pc2-p ${cls}"><div class="pc2-im">${img?`<img src="${esc(img)}" alt="">`:`<i>${_PCI.bag}</i>`}<span class="pc2-bd">${badge}</span></div><b>${esc(name||'')}</b><div class="pc2-pr">${price}${extra||''}</div></div>` }
+async function propReply(oid,ix,btn){
+  const el=document.getElementById('prp_'+oid+'_'+ix); const t=((el||{}).value||'').trim(); if(!t) return toast('اكتب شي للماركت');
+  if(btn){ btn.disabled=true; btn.textContent='…' }
+  try{
+    const r=await rpc('order_chat_send',{p_order:oid,p_text:t})||{};
+    const L=(myOrders||[]).find(x=>x.id===oid);
+    if(L){ const c=_chatOf(L).slice(); c.push({f:'cust',t,at:new Date().toISOString()}); L.shop_chat=c; (L.items||[]).forEach(it=>{ if(it&&!it.gone&&it.prop&&it.prop.kind==='msg'&&['pending','expired'].includes(it.prop.status)) it.prop={...it.prop,status:'replied',reply:t} }) }
+    const no=r.order_no?(' #'+r.order_no):'', d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no);
+    try{ if(r.owner) __sendPush({user_id:r.owner},tt,t,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,t,d) }catch(e){}
+    toast('انرسل للماركت ✓'); try{ renderTrack() }catch(_){}
+  }catch(e){ toast(errMsg(e)); if(btn){ btn.disabled=false; btn.textContent='دز' } }
+}
 function propCardsHTML(o){
   const its=(o.items||[]); const P=its.map((i,ix)=>({i,ix})).filter(x=>x.i&&x.i.prop&&x.i.prop.status==='pending');
-  if(!P.length) return '';
+  /* الزبون رد بالكتابة: كرت صغير يطمّنه إن ردّه وصل */
+  const R=its.filter(i=>i&&!i.gone&&i.prop&&i.prop.kind==='msg'&&i.prop.status==='replied').map(i=>`<div class="sb5-card sb8-ok">✓ وصل ردّك للماركت عن «${esc(i.name||'')}»: <b>«${esc(i.prop.reply||'')}»</b><small>هسه يرتّبها ويوصلك إشعار</small></div>`).join('');
+  if(!P.length) return R;
   _subImgLoad(o);
   const th=x=>`<span class="sb5-pim">${x?`<img src="${esc(x)}" alt="" onerror="this.remove()">`:_PCI.bag}</span>`;
   return P.map(({i,ix})=>{ const pr=i.prop, q=Math.max(1,Number(i.qty||1)), nw=Number(pr.price||0)*q, d=nw-itLine(i), pref=SUBL[i.sub]?i.sub:'call';
@@ -18693,8 +18712,9 @@ function propCardsHTML(o){
     const tm=`<span class="sb5-tm">${_PCI.clock}<b data-exp="${esc(pr.exp)}">${_mmss(pr.exp)}</b></span>`, bar=`<div class="sb5-bar"><i data-expbar="${esc(pr.exp)}" style="width:${pct}%"></i></div>`;
     const msg=pr.msg?`<div class="sb7-msg"><b>المحل:</b> ${esc(pr.msg)}</div>`:'';
     const ft=t=>`<div class="sb5-ft">${t}${_oosInfo(o)?` · <button type="button" class="sb6-cx" onclick="custCancelOos('${o.id}',this)">ألغي الطلب كله</button>`:''}</div>`;
-    const pick=_pickCan(o)&&!i.kg?`<button type="button" class="pk" onclick="subPickOpen('${o.id}',${ix})">أختار من نفس القسم</button>`:'';
-    const rep=_chatOpen(o)?`<button type="button" class="sb7-rp" onclick="chatOpen('${o.id}','cust')">${_PCI2.chat}رد على المحل</button>`:'';
+    const pick=_pickCan(o)&&!i.kg?`<button type="button" class="pk" onclick="subPickOpen('${o.id}',${ix})">أختار بديل من القسم</button>`:'';
+    /* 5/12 عبد: «يختار من الأقسام بديل عنها، وجوّه يگدر يكتب نص للماركت» */
+    const rep=_chatOpen(o)?`<div class="sb8-w"><label for="prp_${o.id}_${ix}">اكتب للماركت</label><div class="sb8-in"><textarea id="prp_${o.id}_${ix}" rows="1" maxlength="200" placeholder="مثلاً: إي أريد 1"></textarea><button type="button" onclick="propReply('${o.id}',${ix},this)">دز</button></div></div>`:'';
     if(pr.kind==='msg') return `<div class="sb5-card sb5-prop">${bar}<div class="sb6-h"><span><b>المحل كتبلك</b><small>عن «${esc(i.name||'')}»${q>1?' ×'+q:''}</small></span>${tm}</div>
       <div class="sb7-msg big">${esc(pr.msg||'')}</div>
       <div class="sb6-ab">${pick.replace('class="pk"','class="ok"')}<button type="button" class="no" onclick="propAnswer('${o.id}',${ix},false)">شيلها</button></div>
@@ -18708,7 +18728,7 @@ function propCardsHTML(o){
       <div class="sb6-it">${th(pr.img||_itImg(o,{pid:pr.pid,size:pr.size,img:''}))}<span><b>${esc(pr.name||'')}${q>1?' ×'+q:''}</b><i>${nw.toLocaleString()} د.ع ${d===0?'<em class="eq">نفس السعر</em>':`<em class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toLocaleString()}</em>`}</i></span></div>
       ${msg}<button type="button" class="sb5-ok" onclick="propAnswer('${o.id}',${ix},true)">موافق على البديل</button>
       <div class="sb6-ab">${pick}<button type="button" class="no" onclick="propAnswer('${o.id}',${ix},false)">شيلها</button></div>
-      ${rep}${ft('إذا ما جاوبت: '+(pref==='similar'?'يتبدّل وحده':'تنشال من طلبك'))}</div>` }).join('');
+      ${rep}${ft('إذا ما جاوبت: '+(pref==='similar'?'يتبدّل وحده':'تنشال من طلبك'))}</div>` }).join('')+R;
 }
 /* v623: عبد 30/11 — الزبون يختار بديل بنفسه من منيو المحل (للمادة اللي خلصت، أو بدل اقتراح المحل). السيرفر: cust_item_pick */
 function _pickCan(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }
@@ -33585,7 +33605,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v739', seen={}, n=0, q=[], t=null;
+  var VER='v740', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33842,7 +33862,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v739', t0=Date.now();
+  var VER='v740', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
