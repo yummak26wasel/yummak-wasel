@@ -11175,7 +11175,8 @@ async function openBoxAdmin(sel,quiet){
   if(!r) return;
   const day=r.day, cur=r.slot;
   try{ document.getElementById('bxDay').textContent=new Date(day+'T12:00:00').toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}) }catch(e){}
-  document.getElementById('bxTabs').innerHTML=['am','pm'].map(k=>`<button class="${k===cur?'on':''}" onclick="openBoxAdmin({day:'${day}',slot:'${k}'})">${k==='am'?'الصبح':'العصر'}<small>${k==='am'?'٥ص – ٣ع':'٣ع – ٥ص'}</small></button>`).join('');
+  document.getElementById('bxTabs').innerHTML='';   /* v741: صورة وحدة باليوم — ماكو الصبح/العصر */
+  document.getElementById('bxTabs').style.display='none';
   const ck=Array.isArray(r.checks)?r.checks:[], ms=Array.isArray(r.missing)?r.missing:[];
   const nP=ck.filter(c=>c.status==='pending').length, nO=ck.filter(c=>c.status==='ok').length;
   const vis=ck.filter(c=>c.status!=='ok' || _bxShowOk);
@@ -19843,7 +19844,7 @@ let _boxSt=null, _boxAt=0, _boxBusy=false, _boxPend=null;
    واللي ما صوّر يضغط «قبول» ← تنفتح الكاميرا، وبعد الصورة الطلب ينقبل وحده */
 function _boxBlocks(o){ try{ return !!(o && _boxSt && _boxSt.rule_on && boxNeed() && ((_shopMeta||{})[o.shopId]||{}).type==='restaurant') }catch(e){ return false } }
 function boxAskFor(id){ _boxPend=id; boxOpen() }
-const BOX_SLOT_AR={am:'الصبح',pm:'العصر'};
+const BOX_SLOT_AR={am:'اليوم',pm:'اليوم'};   /* v741: عبد 5/12 — صورة وحدة باليوم (box_slot دائماً 'am') */
 async function boxLoad(force){
   if(!me||me.role!=='driver'||me.approved!==true) return;
   if(!force && Date.now()-_boxAt<180000) return;
@@ -19861,7 +19862,7 @@ function boxCardPaint(){
   if(!_boxSt || !me || me.duty===false || me.approved!==true){ c.innerHTML=''; return }
   const sl=BOX_SLOT_AR[_boxSt.slot]||'';
   if(!boxNeed()){
-    c.innerHTML=`<div class="bx2-done"><i>${BXI.ok}</i><span>صندوق فترة ${sl} مصوّر — طلبات المطاعم توصلك</span>${_boxSt.status==='ok'?'<em>الإدارة وافقت</em>':''}</div>`;
+    c.innerHTML=`<div class="bx2-done"><i>${BXI.ok}</i><span>صندوق اليوم مصوّر — طلبات المطاعم توصلك لباچر</span>${_boxSt.status==='ok'?'<em>الإدارة وافقت</em>':''}</div>`;
     return;
   }
   const rej=_boxSt.status==='rejected';
@@ -19870,7 +19871,7 @@ function boxCardPaint(){
   c.innerHTML=`<div class="bx2-card${rej?' rej':''}"><div class="bx2-bar"></div>
     <div class="bx2-hd"><div class="bx2-ic">${BXI.box}</div>
       <div class="bx2-tx"><b>${rej?'صورة الصندوق انرفضت':'صوّر صندوق التوصيل'}</b><small>${sub}</small></div>
-      <span class="bx2-tag">${BXI.clock}فترة ${sl}</span></div>
+      <span class="bx2-tag">${BXI.clock}صورة اليوم</span></div>
     <button type="button" class="bx2-go" onclick="boxOpen()">${BXI.cam}<span>${rej?'صوّر مرة ثانية':'صوّر الصندوق'}</span></button></div>`;
 }
 function boxAutoAsk(){
@@ -19888,8 +19889,8 @@ function boxClose(){ _boxPend=null; const sh=document.getElementById('boxSheet')
 function boxPaint(err){
   const sh=document.getElementById('boxSheet'); if(!sh) return;
   const sl=BOX_SLOT_AR[(_boxSt||{}).slot]||'';
-  sh.innerHTML=`<div class="stm-p bx2-sheet"><div class="bx2-sh-h"><div><b>صورة صندوق التوصيل</b><small>مرتين باليوم · الصبح والعصر</small></div><button onclick="boxClose()" aria-label="سكّر">${BXI.no}</button></div>
-   <div class="bx2-hero">${BX_ILL}<span class="bx2-tag">${BXI.clock}فترة ${sl}</span></div>
+  sh.innerHTML=`<div class="stm-p bx2-sheet"><div class="bx2-sh-h"><div><b>صورة صندوق التوصيل</b><small>مرة وحدة باليوم</small></div><button onclick="boxClose()" aria-label="سكّر">${BXI.no}</button></div>
+   <div class="bx2-hero">${BX_ILL}<span class="bx2-tag">${BXI.clock}صورة اليوم</span></div>
    <div class="bx2-tips">
      <div><i>${BXI.bike}</i><span>خلّي الصندوق <b>على الماطور</b></span></div>
      <div><i>${BXI.frame}</i><span>الصندوق <b>كامل</b> بالصورة وواضح</span></div>
@@ -33605,7 +33606,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v740', seen={}, n=0, q=[], t=null;
+  var VER='v741', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33862,7 +33863,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v740', t0=Date.now();
+  var VER='v741', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
