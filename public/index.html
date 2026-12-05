@@ -18706,9 +18706,17 @@ function _ioCan(o){ return _oosShop(myShopDoc) && ['pending','accepted','ready',
 /* 4/12 عبد: «رد الزبون يطلع للماركت جوّا المادة نفسها» */
 function _ioCustReply(o,i){ try{ const t0=Date.parse(i.prop.at||'')||0; const L=_chatOf(o).filter(m=>m&&m.f==='cust'&&(Date.parse(m.at||'')||0)>=t0); return L.length?L[L.length-1].t:'' }catch(e){ return '' } }
 /* 4/12 عبد: «هوسة وممفهوم منها شي» — جوّا المادة سطر واحد قصير بس، والأزرار تطلع من تضغطه */
+/* 5/12 عبد: «مفروض للمحل يطلعله يريد مو اريد» — السطر يگول شنو يريد الزبون (بصيغة الغايب)، وكلامه نفسه يطلع من يضغط */
+function _ioSay(i){
+  const t=' '+String((i.prop&&i.prop.reply)||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/لا ?باس/g,' ')+' ', B='[\\s،,.!؟]';
+  if(new RegExp(B+'(لا|لاء|كلا)'+B+'|ما ?اريد|ماريد|ما ?ابي|ما ?احتاج|ما ?يحتاج|شيل').test(t)) return 'الزبون ما يريدها';
+  const m=t.match(/\d+/); if(m) return 'الزبون يريد '+Number(m[0]);
+  if(new RegExp(B+'(اي|ايه|ايي|نعم|تمام|اوك|ok|زين|ماشي|موافق|دز|دزه|دزها|دزلي|يصير)'+B,'i').test(t)) return 'الزبون موافق';
+  return 'الزبون رد — اضغط وشوف';
+}
 function ioWaitHTML(ix,i,o){
   const pst=i.prop&&i.prop.status; if(i.gone||!o) return '';
-  if(pst==='replied') return `<button type="button" class="io8 rp" onclick="ioOpen(${ix})">${_PCI2.chat}<span>الزبون: «${esc(i.prop.reply||'')}»</span><i>‹</i></button>`;
+  if(pst==='replied') return `<button type="button" class="io8 rp" onclick="ioOpen(${ix})">${_PCI2.chat}<span>${_ioSay(i)}</span><i>‹</i></button>`;
   if(pst==='pending') return `<button type="button" class="io8 wt" onclick="ioOpen(${ix})">${_PCI2.clock}<span>ننتظر الزبون</span><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u><i>‹</i></button>`;
   return '';
 }
@@ -18780,7 +18788,7 @@ function ioPaint(){
                               :`<button type="button" class="io9-y" onclick="ioQtyEd()"><i>✓</i><span>وافق<small>تختار شكد ننطيه</small></span></button>`)
              :(!i.kg?`<button type="button" class="io9-y" onclick="_io.q='';ioPick()"><i>✓</i><span>وافق<small>اختار البديل ونرسله للزبون</small></span></button>`:'');
     return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
-    <div class="io8-l">الزبون رد:</div><div class="io8-bub">${esc(i.prop.reply||'')}</div>
+    <div class="io8-l">الزبون كتب:</div><div class="io8-bub">«${esc(i.prop.reply||'')}»</div>
     <div class="io9-q">شنو گال الزبون؟</div>${yes}
     <button type="button" class="io9-n" onclick="ioDo('remove')"><i>✕</i><span>ما يريدها<small>نشيلها من الطلب — المبلغ ينقص ${itLine(i).toLocaleString()}</small></span></button>
     <div class="io7-ln">${(g&&q>2)?`<button type="button" onclick="ioQtyEd()">يريد عدد ثاني؟</button>`:''}<button type="button" onclick="ioClose();chatOpen('${o.id}','shop')">اكتب له</button></div></div>`) }
@@ -33486,7 +33494,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v735', seen={}, n=0, q=[], t=null;
+  var VER='v736', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33743,7 +33751,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v735', t0=Date.now();
+  var VER='v736', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
