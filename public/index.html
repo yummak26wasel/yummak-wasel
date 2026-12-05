@@ -4073,6 +4073,7 @@ html[data-theme=dark] .dkp{background:#1f1a30;border-color:#3a3150}html[data-the
 .dvb-susp{display:flex;align-items:center;gap:6px;margin-bottom:8px}.dvb-susp span{font-weight:900;font-size:13.5px;flex:none}
 .dvb-susp button{flex:1;height:40px;border-radius:12px;border:0;background:#FDECEC;color:#B91C1C;font:900 13.5px Cairo,Tahoma,sans-serif}
 .dvb-sec .sa-q button.pos{background:#DCFCE7;color:#15803D}
+.dvb-btn.dvb-tr{margin-top:10px}.dvb-trok{margin-top:10px;padding:10px 12px;border-radius:12px;background:#E8F7EE;color:#15803D;font-weight:900;font-size:14px;text-align:center}   /* v738 */
 .dvb-btn{width:100%;height:44px;border-radius:12px;border:0;font:900 14.5px Cairo,Tahoma,sans-serif}.dvb-btn.bad{background:#fff;border:1.5px solid #F1C4C4;color:#B91C1C}.dvb-btn.ok{background:#16A34A;color:#fff}
 html[data-theme=dark] .dvb-r,html[data-theme=dark] .dvb-tools button,html[data-theme=dark] .dvb-chips button{background:#1f1a30;border-color:#3a3150;color:#e9e4f5}
 html[data-theme=dark] .dvb-sec,html[data-theme=dark] .sa-rq{border-top-color:#3a3150}html[data-theme=dark] .dvb-h button,html[data-theme=dark] .dvb-av{background:#2a2340;color:#c4b5fd}html[data-theme=dark] .dvb-av>i{border-color:#1f1a30}html[data-theme=dark] .dvb-act a{background:#2a2340;color:#c4b5fd}html[data-theme=dark] .dvb-act a+a{background:#14532d;color:#bbf7d0}html[data-theme=dark] .dvb-o{background:#3b1d1d;color:#fca5a5}
@@ -25802,6 +25803,7 @@ async function dvbOpen(id){
   if(!sh.classList.contains('on')){ sh.innerHTML='<div class="spds-in"><div class="spds-grab"></div><div class="lm-empty">… نحمّل</div></div>'; requestAnimationFrame(()=>sh.classList.add('on')) }
   try{ D=await rpc('admin_driver_detail',{p_driver:id}) }catch(e){ sh.classList.remove('on'); return toast(errMsg(e)) }
   if(!D) return;
+  if(!trMap) trLoad().then(()=>{ if(trMap && !trMap.__err && _dvbCur===id) try{ dvbOpen(id) }catch(e){} });   /* v738 */
   const x=(_dvb||[]).find(y=>y.id===id)||{}, S=DVB_ST[x.st]||DVB_ST.off, src={defs:D.defs||[]};
   const today=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
   const shifts=(D.shifts||[]).slice().sort((a,b)=>a.day<b.day?-1:1);
@@ -25836,7 +25838,8 @@ async function dvbOpen(id){
     ${sec('main','⚙️ التحكم','','الإيقاف يرجع وحده بعد المدة · الفصل يبقى لحد ما ترجّعه.',
       D.blocked?`<button type="button" class="dvb-btn ok" onclick="dvbUnblock('${id}')">رجّعه يشتغل</button>`
         :`<div class="dvb-susp"><span>إيقاف مؤقت:</span><button type="button" onclick="dvbSusp('${id}',1)">يوم</button><button type="button" onclick="dvbSusp('${id}',2)">يومين</button><button type="button" onclick="dvbSusp('${id}',7)">أسبوع</button></div>
-          <button type="button" class="dvb-btn bad" onclick="dvbDismiss('${id}')">فصل السايق</button>`)}
+          <button type="button" class="dvb-btn bad" onclick="dvbDismiss('${id}')">فصل السايق</button>`)
+      +((trMap&&!trMap.__err&&trMap[id]&&trMap[id].passed)?'<div class="dvb-trok">الاختبار: نجح ✓</div>':`<button type="button" class="dvb-btn ok dvb-tr" onclick="trPass('${id}')">اعتبره ناجح بالاختبار</button>`)}
     <div data-t="perf" class="dvb-pf">${shKpiBox(D.kpi,false)}${tip('المستوى يتحدد من النقاط والتقييم وكم طلب كمّل. الأعلى يحجز أيام أكثر.')}</div>
     ${sec('perf','⭐ النقاط: '+D.points,'<span>هذا الشهر</span>','تبدي 100 كل شهر · تحت 70 تحذير · تحت 50 إيقاف يومين وحده.',
       `<div id="dvbPtsBox"><div class="sa-q"><button type="button" onclick="dvbAdj('${id}',-15,'شكوى زبون')">شكوى زبون −15</button><button type="button" onclick="dvbAdj('${id}',-5,'تأخير بالتوصيل')">تأخير −5</button><button type="button" class="pos" onclick="dvbAdj('${id}',5,'مكافأة')">مكافأة +5</button></div>
@@ -28689,7 +28692,9 @@ async function trPass(id){
     const r=await fetch('/_train/admin',{method:'POST',headers:{'Authorization':'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({pass:id})});
     const j=r.ok?await r.json():null;
     if(!j||!j.ok) throw 0;
-    toast('صار ناجح ✓'); trLoad(true);
+    toast('صار ناجح ✓'); if(trMap&&!trMap.__err){ trMap[id]=Object.assign({},trMap[id]||{},{passed:true,started:true}) }
+    try{ if(typeof _dvbCur!=='undefined'&&_dvbCur===id) dvbOpen(id) }catch(e){}
+    trLoad(true);
   }catch(e){ toast('ما صار — جرّب مرة ثانية') }
 }
 function trNote(id){
@@ -33509,7 +33514,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v737', seen={}, n=0, q=[], t=null;
+  var VER='v738', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33766,7 +33771,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v737', t0=Date.now();
+  var VER='v738', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
