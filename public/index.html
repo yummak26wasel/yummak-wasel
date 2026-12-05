@@ -24726,7 +24726,7 @@ function renderAdmin(){
 }
 
 /* ═══ v181 انضمام + المشتركين بستايل جديد + حذف آمن ═══ */
-let pQ='';
+let pQ='', pSub='ok';   /* v743: عبد 5/12 — المقبولين والمنتظرين كلٌّ بقسم */
 const _notDeleted = x => !x.deleted_at;
 function _jd(x){ const t=_anyTs(x.created_at)||_anyTs(x.createdAt); return t||0 }
 function _jdTxt(x,pre){ const t=_jd(x); if(!t) return ''; const d=Math.floor((Date.now()-t)/86400000);
@@ -24825,8 +24825,10 @@ function renderPeople2(fromQ){
   const drv=(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='driver'), shp=(allShops||[]).filter(_notDeleted), cus=(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='customer');
   const T=[['driver','السواق',drv.length],['store','المحلات',shp.length],['customer','الزبائن',cus.length]];
   const pf=document.getElementById('pFilter');
-  if(pf && !fromQ) pf.innerHTML=`<div class="seg">${T.map(([v,l,n])=>`<button class="${pFil===v?'on':''}" onclick="if(pFil!=='${v}')pQ='';pFil='${v}';renderAdmin()">${l}<i>${n}</i></button>`).join('')}</div>
+  if(pf && !fromQ) pf.innerHTML=`<div class="seg">${T.map(([v,l,n])=>`<button class="${pFil===v?'on':''}" onclick="if(pFil!=='${v}'){pQ='';pSub='ok'}pFil='${v}';renderAdmin()">${l}<i>${n}</i></button>`).join('')}</div>
     <div class="osrch"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pSrch" placeholder="ابحث بالاسم أو الرقم…" value="${esc(pQ)}" oninput="pQ=this.value;renderPeople2(1)"></div>`
+    + (pFil!=='customer'?(()=>{ const ok=pFil==='driver'?drv.filter(u=>u.approved===true).length:shp.filter(sh=>sh.approved).length, all=pFil==='driver'?drv.length:shp.length;
+        return `<div class="p2-sub"><button type="button" class="${pSub==='ok'?'on':''}" onclick="pSub='ok';renderPeople2()">${pFil==='driver'?'المقبولين':'المقبولة'}<i>${ok}</i></button><button type="button" class="${pSub==='wait'?'on':''}" onclick="pSub='wait';renderPeople2()">${pFil==='driver'?'ينتظرون الموافقة':'ما انقبلت بعد'}<i>${all-ok}</i></button></div>` })():'')
     + (pFil!=='customer'?`<div class="p2-sc${pFil==='driver'?'':' one'}"><button type="button" class="p2-s" onclick="openPushAdmin('${pFil==='store'?'store':'driver'}')"><i>${DU.bell}</i><b id="p2Push">—</b><span>مفعّلين الإشعارات</span></button>`
       +(pFil==='driver'?`<button type="button" class="p2-s o" onclick="openBoxAdmin()"><i>${DU.box}</i><b id="p2Box">—</b><span id="p2BoxL">صور الصناديق اليوم</span></button>`:'')+`</div>`:'');
   if(pFil!=='customer') pushStLoad();
@@ -24842,13 +24844,14 @@ function renderPeople2(fromQ){
         <button class="ic del" onclick="${o.del}" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
       </div></div>`;
   let list='';
-  if(pFil==='store') list=shp.filter(m).sort(_byNew).map(sh=>row({jd:_jdTxt(sh),isNew:_isNew4h(sh),name:sh.name,img:sh.img,phone:sh.phone,
+  const subOk=x=>pFil==='customer' || (pFil==='store' ? (pSub==='wait' ? !x.approved : !!x.approved) : (pSub==='wait' ? x.approved!==true : x.approved===true));
+  if(pFil==='store') list=shp.filter(m).filter(subOk).sort(_byNew).map(sh=>row({jd:_jdTxt(sh),isNew:_isNew4h(sh),name:sh.name,img:sh.img,phone:sh.phone,
       tag:sh.approved?(isOpenNow(sh)?['مفتوح','shop']:['مغلق','shcl']):['موقوف','late'], cls:sh.approved?'':'off',   /* 4/12 عبد: «مغلق» أحمر و«مفتوح» أخضر */
       sub:'<span dir="ltr">'+esc(sh.phone||'')+'</span> · '+(sh.products||[]).length+' منتج · '+allOrders.filter(o=>o.shopId===sh.id).length+' طلب',
       extra:pushBadge(sh.ownerUid||sh.owner_id)+secPickHTML(sh)+`<button type="button" class="jc-view sm" onclick="event.stopPropagation();openAdminShop('${sh.id}')">📋 المنيو والتفاصيل ›</button>`, open:`openAdminShop('${sh.id}')`,
       tog:`<button class="ic" onclick="okShop('${sh.id}',${!sh.approved})" aria-label="${sh.approved?'إيقاف':'تفعيل'}">${sh.approved?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`}</button>`,
       del:`delShop('${sh.id}')`})).join('');
-  else list=(pFil==='driver'?drv:cus).filter(m).sort(_byNew).map(u=>{ const id=u.uid||u.id;
+  else list=(pFil==='driver'?drv:cus).filter(m).filter(subOk).sort(_byNew).map(u=>{ const id=u.uid||u.id;
       /* v357: السائق الي بعده ما انقبل يبين «ينتظر الموافقة» (حتى لو حسابه مقفول) — مو «موقوف» */
       const pend=pFil==='driver' && u.approved!==true;
       const st=(pend&&u.rejected_at)?['مرفوض','late']:(pend?['ينتظر الموافقة','wait']:(u.blocked?['موقوف','late']:['فعّال','ok']));
@@ -24861,7 +24864,7 @@ function renderPeople2(fromQ){
         tog:pend?(u.rejected_at?`<button class="ic" onclick="unReject('driver','${id}')" aria-label="تراجع عن الرفض" title="تراجع عن الرفض"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>`:`<button class="ic ok" onclick="okDrvJoin('${id}')" aria-label="موافقة" title="موافقة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`)
          :`<button class="ic" onclick="blockUser('${id}',${!u.blocked})" aria-label="${u.blocked?'تفعيل':'إيقاف'}">${u.blocked?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`}</button>`,
         del:`delUser('${id}')`}) }).join('');
-  box.innerHTML=list||(q?`<div class="pg-empty">ما لگينا أحد بـ «${esc(pQ.trim())}»<br><button type="button" class="tm-view" style="margin-top:10px" onclick="pQ='';renderAdmin()">امسح البحث</button></div>`:'<div class="pg-empty">ما بيه أحد</div>');   /* v621 */
+  box.innerHTML=list||(q?`<div class="pg-empty">ما لگينا أحد بـ «${esc(pQ.trim())}»<br><button type="button" class="tm-view" style="margin-top:10px" onclick="pQ='';renderAdmin()">امسح البحث</button></div>`:('<div class="pg-empty">'+(pFil!=='customer'&&pSub==='wait'?'ماكو أحد ينتظر الموافقة':'ما بيه أحد')+'</div>'));   /* v621 */
 }
 async function delUser(id){
   const u=(allUsers||[]).find(x=>(x.uid||x.id)===id)||{};
@@ -29825,6 +29828,12 @@ html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-
 .pbadge.ok{background:#E8F7EE;color:#15803D}.pbadge.late{background:#FDECEC;color:#B42318}.pbadge.part{background:#EEF2FF;color:#3B4FC4}.pbadge.wait{background:#FFF4E5;color:#B45309}
 .pb-btn{margin:0 0 10px}
 #pFilter .seg{background:#2A0B6B;border-radius:16px;padding:5px;gap:4px}#pFilter .seg button{color:rgba(255,255,255,.7);border-radius:12px}#pFilter .seg button.on{background:#fff;color:#2A0B6B;box-shadow:none}#pFilter .seg button i{background:rgba(255,255,255,.14);color:inherit}#pFilter .seg button.on i{background:#F1ECFC}
+.p2-sub{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:#F3EFFB}
+.p2-sub button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;background:none;color:#5D5478;font:inherit;font-size:13.5px;font-weight:800;padding:9px 6px;cursor:pointer}
+.p2-sub button i{font-style:normal;font-size:12px;font-weight:900;min-width:22px;padding:1px 7px;border-radius:20px;background:rgba(42,11,107,.08)}
+.p2-sub button.on{background:#fff;color:#2A0B6B;box-shadow:0 2px 8px rgba(42,11,107,.10)}
+.p2-sub button.on i{background:#2A0B6B;color:#fff}
+html[data-theme=dark] .p2-sub{background:#221c35}html[data-theme=dark] .p2-sub button.on{background:#2e2548;color:#fff}
 .p2-sc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.p2-sc.one{grid-template-columns:1fr}
 .p2-sc .p2-s{display:block;white-space:normal;flex-shrink:1;min-width:0;width:auto;color:inherit;text-align:right;border:1.5px solid #ECE8F4;background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 0 #E6DFF3;font-family:'Cairo',sans-serif;cursor:pointer}
 .p2-s i svg{width:32px;height:32px;display:block}.p2-s b{display:block;margin-top:8px;font-size:28px;font-weight:900;line-height:1.05;color:#1A1033}.p2-s b small{font-size:14px;color:#9A91B4;font-weight:800}.p2-s span{font-size:12.5px;font-weight:700;color:#6B6185}.p2-s.o b{color:#E06400}
@@ -33639,7 +33648,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v742', seen={}, n=0, q=[], t=null;
+  var VER='v743', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33896,7 +33905,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v742', t0=Date.now();
+  var VER='v743', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
