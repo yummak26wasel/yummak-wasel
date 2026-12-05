@@ -1230,6 +1230,9 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .rx-ra button{flex:0 0 28px;height:28px;border:0;border-radius:9px;background:#F6F3FB;color:#8A82A3;display:flex;align-items:center;justify-content:center;padding:0}
 .rx-ra button svg{width:13px;height:13px}
 .rx-ra0{align-self:flex-start;border:0;background:none;color:#A35200;font:inherit;font-size:12px;font-weight:800;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.city-soon{margin:24px 16px;padding:22px 18px;border-radius:20px;background:#EEFAF4;border:1px solid #BFE8D4;text-align:center;display:flex;flex-direction:column;gap:6px}
+.city-soon b{font-size:19px;font-weight:900;color:#0B5E45}.city-soon span{font-size:14px;font-weight:700;color:#3D7A64;line-height:1.7}
+.citypk button.on{background:#0E7A53!important;border-color:#0E7A53!important;color:#fff!important}
 /* v698: شريط «ناقصك …» فوق بالسلة */
 .bl2 .dlv-big{font-size:11.5px;font-weight:700;color:#B84E00}
 .mo5{background:#fff;border:1px solid #ECE5FA;border-radius:18px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 4px 16px rgba(74,31,168,.06)}
@@ -12108,12 +12111,16 @@ function _lmPrep(docs){   /* كل ما توصل قائمة المحلات: ال�
     if(c.v!==String(d.menu_v||'') && ((curShop && curShop.id===d.id) || (cart.length && cart[0].shopId===d.id))) setTimeout(()=>_lmRefresh(d),0);
   }
 }
+let shopsAllRaw=[];
+function cityRefilter(){ try{ if(shopsAllRaw && shopsAllRaw.length && (!me || me.role==='customer')) applyShops(shopsAllRaw) }catch(e){} }
 function shopsCacheLoad(){ try{ const c=JSON.parse(localStorage.getItem(_SHC_K)||'null'); if(c && Array.isArray(c.rows) && c.rows.length && Date.now()-(c.at||0)<7*864e5) return c.rows }catch(e){} return null }
 function _shSig(s){ try{ const o=Object.assign({},s); delete o.products; delete o._teaser; return JSON.stringify(o) }catch(e){ return Math.random() } }
 function applyShops(docs){
   try{ (docs||[]).forEach(d=>{ if(d) _pidNorm(d.products) }) }catch(e){}   /* v563 */
   try{ _lmPrep(docs) }catch(e){}   /* v531 */
-  shops = docs; window.__shopsLoaded = true;
+  shopsAllRaw = docs;
+  shops = (me && me.role && me.role!=='customer') ? docs : docs.filter(sh=>shopCity(sh)===custCity());   /* v744: الزبون يشوف محلات مدينته بس */
+  window.__shopsLoaded = true;
   try{ renderCats() }catch(e){}   /* v379: «قريباً» على الأقسام الفاضية */
   try{ if(me && me.role==='customer' && !docs.__cached) shopsCacheSave(docs) }catch(e){}
   renderShops();
@@ -13790,6 +13797,7 @@ function renderShops(){
     if(!SECS.length){
       /* v324: المحلات بعدها تنجاب — هيكل تحميل بدل «ماكو محلات» */
       if(!window.__shopsLoaded){ box.innerHTML=skeleton(4); return }
+      if(custCity()!=='anah'){ box.innerHTML=`<div class="city-soon"><b>قريباً ب${esc(CITIES[custCity()].n)}</b><span>محلات ${esc(CITIES[custCity()].n)} تنضم هسه للتطبيق — أول ما يكتمل نبلّغك</span></div>`; return }   /* v744 */
       box.innerHTML='<div class="empty"><div class="e"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div><p>ماكو محلات حالياً</p></div>';
       return;
     }
@@ -17687,6 +17695,7 @@ async function delAddr(id){
 /* نطبّق العنوان على الحساب حتى يشتغل الطلب مثل ما هو */
 async function applyAddr(a){
   me.loc = a.loc; me.addr = addrText(a) || a.label || '';
+  try{ setTimeout(cityRefilter,0) }catch(e){}   /* v744: إذا تغيّرت المدينة تتغيّر المحلات */
   myFare=null; try{ loadFare() }catch(e){}   /* v445: العنوان تغيّر = الأجرة تتحدث (قبل: تبقى أجرة العنوان القديم) */
   try{ await db.collection('users').doc(uid).update({addr:me.addr, loc:me.loc}) }
   catch(e){ __silent(e,'saveAddr'); toast('ما انحفظ العنوان — '+String(e.message||e)) }
@@ -21441,10 +21450,20 @@ function closeShopping(){
 const GEO = {
   anah:      [34.3684, 41.9829],   // مركز مدينة عانة
   rayhana:   [34.3390, 42.0256],   // منطقة الريحانة — v717: عبد 4/12 صحّحناها (قبل [34.4020, 42.0450] شمال شرق — غلط؛ الريحانة جنوب شرق عانة حسب بيوت زبائنها المحفوظة)
+  rawa:      [34.4700, 41.9180],   // v744: عبد 5/12 — راوة مدينة ثانية (محلاتها وسواقها إلها)
   bounds:    [[34.1000, 41.5000],[34.7000, 42.5000]],
   zoneMin:   [34.2900, 41.8300],
-  zoneMax:   [34.4800, 42.1800]
+  zoneMax:   [34.5000, 42.1800]
 };
+/* v744: المدن — زبون كل مدينة يشوف محلاتها بس (السيرفر: cities / city_of / shops.city / profiles.city) */
+const CITIES={anah:{n:'عانة',c:[34.3684,41.9829]}, rawa:{n:'راوة',c:[34.4700,41.9180]}};
+function cityOfLL(lat,lng){ let best='anah',bd=1e9; for(const k in CITIES){ const c=CITIES[k].c, d=Math.pow(c[0]-lat,2)+Math.pow((c[1]-lng)*Math.cos(lat*Math.PI/180),2); if(d<bd){ bd=d; best=k } } return best }
+function shopCity(sh){ return (sh&&sh.city)||'anah' }
+function custCity(){
+  try{ if(me && me.loc && me.loc.lat && !_locDef(me.loc)) return cityOfLL(Number(me.loc.lat),Number(me.loc.lng)) }catch(e){}
+  try{ const c=localStorage.getItem('lw_city'); if(c && CITIES[c]) return c }catch(e){}
+  return 'anah';
+}
 let pMap=null, pMode='delivery', pTarget=null, prevMaps={};
 /* v617: دبوس نص عانة الافتراضي — زباين انحفظ موقعهم هنا لأن موقع الـGPS ضاع أو ما لحق. نعامله كأنه ماكو موقع */
 function _locDef(l){ try{ return !!(l && l.lat && !l.set && Math.abs(l.lat-GEO.anah[0])<0.0003 && Math.abs(l.lng-GEO.anah[1])<0.00035) }catch(e){ return false } }
@@ -21455,7 +21474,8 @@ function inZone(lat,lng){
 }
 function zoneName(lat,lng){
   const dA=Math.hypot(lat-GEO.anah[0], lng-GEO.anah[1]);
-  const dR=Math.hypot(lat-GEO.rayhana[0], lng-GEO.rayhana[1]);
+  const dR=Math.hypot(lat-GEO.rayhana[0], lng-GEO.rayhana[1]), dW=Math.hypot(lat-GEO.rawa[0], lng-GEO.rawa[1]);
+  if(dW<dA && dW<dR) return 'راوة';
   return dR<dA ? 'الريحانة' : 'عانة';
 }
 let leafletPromise=null;
@@ -21738,7 +21758,8 @@ async function openMap(mode, autoGps){
         /* v346: دوائر المنطقة للنظام بس (الأجرة) — الزبون ما يشوفها، المحل يشوفها */
         window.__pZones=[
           L.circle(GEO.anah,{radius:1460,color:'#5917BC',weight:1.5,fillOpacity:.05,interactive:false}),
-          L.circle(GEO.rayhana,{radius:2000,color:'#F97402',weight:1.5,fillOpacity:.05,interactive:false})];
+          L.circle(GEO.rayhana,{radius:2000,color:'#F97402',weight:1.5,fillOpacity:.05,interactive:false}),
+          L.circle(GEO.rawa,{radius:2200,color:'#0E7A53',weight:1.5,fillOpacity:.05,interactive:false})];   /* v744 */
         pMap.on('move',()=>{
           updateZone();
           const pin=document.querySelector('.ctrpin');
@@ -21895,6 +21916,7 @@ async function confirmMap(){
     }else{
       const _oldLoc=me.loc, _farMove=!!(_oldLoc&&_oldLoc.lat&&me.addr&&(Math.abs(_oldLoc.lat-loc.lat)+Math.abs(_oldLoc.lng-loc.lng))>0.003);   /* ~300م */
       me.loc=loc;                       // ينثبّت بالتطبيق فوراً
+      try{ setTimeout(cityRefilter,0) }catch(e){}   /* v744 */
       window.__ordPickedAt=Date.now();  /* v641: ثبّت الدبوس بإيده — الطلب الجاي (خلال 3 دقايق) ما يرجع يسأله */
       try{ __lgSkip=_lgKey() }catch(_){}   /* v641: حطّه بإيده — ما نرجع نسأله «إنت بمكان ثاني؟» على نفس الدبوس */
       myFare=null; loadFare();
@@ -24848,7 +24870,7 @@ function renderPeople2(fromQ){
   if(pFil==='store') list=shp.filter(m).filter(subOk).sort(_byNew).map(sh=>row({jd:_jdTxt(sh),isNew:_isNew4h(sh),name:sh.name,img:sh.img,phone:sh.phone,
       tag:sh.approved?(isOpenNow(sh)?['مفتوح','shop']:['مغلق','shcl']):['موقوف','late'], cls:sh.approved?'':'off',   /* 4/12 عبد: «مغلق» أحمر و«مفتوح» أخضر */
       sub:'<span dir="ltr">'+esc(sh.phone||'')+'</span> · '+(sh.products||[]).length+' منتج · '+allOrders.filter(o=>o.shopId===sh.id).length+' طلب',
-      extra:pushBadge(sh.ownerUid||sh.owner_id)+secPickHTML(sh)+`<button type="button" class="jc-view sm" onclick="event.stopPropagation();openAdminShop('${sh.id}')">📋 المنيو والتفاصيل ›</button>`, open:`openAdminShop('${sh.id}')`,
+      extra:pushBadge(sh.ownerUid||sh.owner_id)+secPickHTML(sh)+cityPickHTML('shop',sh.id,sh.city)+`<button type="button" class="jc-view sm" onclick="event.stopPropagation();openAdminShop('${sh.id}')">📋 المنيو والتفاصيل ›</button>`, open:`openAdminShop('${sh.id}')`,
       tog:`<button class="ic" onclick="okShop('${sh.id}',${!sh.approved})" aria-label="${sh.approved?'إيقاف':'تفعيل'}">${sh.approved?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`}</button>`,
       del:`delShop('${sh.id}')`})).join('');
   else list=(pFil==='driver'?drv:cus).filter(m).filter(subOk).sort(_byNew).map(u=>{ const id=u.uid||u.id;
@@ -24859,7 +24881,7 @@ function renderPeople2(fromQ){
       if(pFil==='driver'){ sub+=' · '+allOrders.filter(o=>o.driverUid===id&&o.status==='delivered').length+' توصيلة'+(u.dob?' · العمر '+dwAge(u.dob):'');
         try{ const b=_bal(id); if(b.rem>0) warn='عليه '+_n(b.rem)+' د.ع للتطبيق' }catch(e){} }
       else sub+=' · '+allOrders.filter(o=>o.customerUid===id).length+' طلب'+(u.addr?' · '+esc(u.addr):'');
-      return row({jd:_jdTxt(u),isNew:_isNew4h(u),name:u.name,img:u.photo,phone:u.phone,tag:st,cls:(u.blocked&&!pend)?'off':'',sub,warn,extra:pFil==='driver'?pushBadge(id):'',
+      return row({jd:_jdTxt(u),isNew:_isNew4h(u),name:u.name,img:u.photo,phone:u.phone,tag:st,cls:(u.blocked&&!pend)?'off':'',sub,warn,extra:pFil==='driver'?pushBadge(id)+cityPickHTML('driver',id,u.city):'',
         open:pFil==='driver'?`openDrOne('${id}')`:'',
         tog:pend?(u.rejected_at?`<button class="ic" onclick="unReject('driver','${id}')" aria-label="تراجع عن الرفض" title="تراجع عن الرفض"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>`:`<button class="ic ok" onclick="okDrvJoin('${id}')" aria-label="موافقة" title="موافقة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`)
          :`<button class="ic" onclick="blockUser('${id}',${!u.blocked})" aria-label="${u.blocked?'تفعيل':'إيقاف'}">${u.blocked?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`}</button>`,
@@ -26809,6 +26831,22 @@ async function saveShopTagline(id){
   finally{ if(b){ b.disabled=false; b.textContent='حفظ' } }
 }
 
+/* v744: الإدارة تختار مدينة السايق / المحل (عانة · راوة) */
+function cityPickHTML(kind,id,city){
+  const cur=CITIES[city]?city:'anah';
+  return `<div class="secpk citypk" onclick="event.stopPropagation()"><i>المدينة:</i>${Object.keys(CITIES).map(k=>`<button type="button" class="${cur===k?'on':''}" onclick="setCity('${kind}','${id}','${k}',this)">${CITIES[k].n}</button>`).join('')}</div>`;
+}
+async function setCity(kind,id,c,btn){
+  const L=kind==='shop'?(allShops||[]):(allUsers||[]), o=L.find(x=>(x.id===id)||(x.uid===id)); if(!o) return;
+  if((o.city||'anah')===c) return;
+  const ok=await askConfirm(`تنقل «${esc(o.name||'')}» لـ<b>${CITIES[c].n}</b>؟<div style="margin-top:8px;font-size:13px">${kind==='shop'?'المحل يطلع بس لزبائن '+CITIES[c].n+'، ويوصّل داخلها بس.':'السايق توصله بس طلبات '+CITIES[c].n+'.'}</div>`,{title:'تغيير المدينة',ok:'إي، انقله',no:'لا'});
+  if(!ok) return;
+  try{
+    await rpc('admin_set_city',{p_kind:kind,p_id:id,p_city:c});
+    o.city=c; toast('صار ب'+CITIES[c].n);
+    if(btn){ btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn)) }
+  }catch(e){ toast('خطأ: '+errMsg(e)) }
+}
 /* v330: الإدارة تختار قسم المحل بالرئيسية */
 function secPickHTML(sh){
   const cur=shopSec(sh);
@@ -33648,7 +33686,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v743', seen={}, n=0, q=[], t=null;
+  var VER='v744', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33905,7 +33943,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v743', t0=Date.now();
+  var VER='v744', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
