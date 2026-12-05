@@ -1232,6 +1232,39 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .rx-ra0{align-self:flex-start;border:0;background:none;color:#A35200;font:inherit;font-size:12px;font-weight:800;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .city-soon{margin:24px 16px;padding:22px 18px;border-radius:20px;background:#EEFAF4;border:1px solid #BFE8D4;text-align:center;display:flex;flex-direction:column;gap:6px}
 .city-soon b{font-size:19px;font-weight:900;color:#0B5E45}.city-soon span{font-size:14px;font-weight:700;color:#3D7A64;line-height:1.7}
+/* v747: الرئيسية — نفس القديمة، بس الأقسام بسطرين (بدل سطر يتسحب) والمحلات كلها بقائمة وحدة (عبد 5/12) */
+#cApp #p_home .secats .secmap{display:inline-flex;align-items:center;gap:5px}
+#cApp #p_home #catCards.catrow{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px 0;overflow:visible;padding:2px 0 4px;margin:0 0 6px}
+#cApp #p_home #catCards .catc,#cApp #p_home #catCards .catc.on{flex:0 0 20%!important;width:20%!important;gap:7px;position:relative}
+#cApp #p_home #catCards .catc img{width:62px;height:62px;padding:12px;border-radius:18px}
+#cApp #p_home #catCards .catc span{font-size:12px;text-align:center;line-height:1.35;padding:0 2px}
+#cApp #p_home #catCards .catc .cat-x{top:-4px;left:calc(50% - 38px)}
+.sr-hd{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px}
+.sr-hd h3{margin:0;font-size:19px;font-weight:900;color:#1B1533}
+.sr-chips{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.sr-chips::-webkit-scrollbar{display:none}
+.sr-chips button{flex:none;border:1.5px solid #E7E1F5;background:#fff;color:#4B4463;font:inherit;font-size:13.5px;font-weight:800;padding:7px 15px;border-radius:22px;cursor:pointer}
+.sr-chips button.on{background:#2A0B6B;border-color:#2A0B6B;color:#fff}
+.sr-list{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.sr-card{display:flex;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:12px;border:1px solid #EEE9F7;box-shadow:0 6px 16px rgba(42,11,107,.05);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.sr-card:active{transform:scale(.985)}
+.sr-logo{position:relative;flex:0 0 74px;height:74px;border-radius:18px;background:#F6F2FF;color:#5B21B6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sr-logo img{width:100%;height:100%;object-fit:cover}
+.sr-off{position:absolute;bottom:0;left:0;right:0;background:#F97402;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;text-align:center;padding:1px 2px;white-space:nowrap;overflow:hidden}
+.sr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sr-t b{font-size:16px;font-weight:900;color:#1B1533;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-t .s{font-size:12.5px;color:#6B6185;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-m{display:flex;gap:10px;align-items:center;margin-top:4px;font-size:12px;font-weight:700;color:#6B6185;min-width:0}
+.sr-p{font-style:normal;flex:0 1 auto;min-width:0;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:800;background:#E4F7EA;color:#0E7A53}
+.sr-m .r{display:inline-flex;align-items:center;gap:3px;color:#1B1533;font-weight:800;flex:none}
+.sr-m .r svg{color:#F59E0B}.sr-m .r.n{color:#5B21B6}
+.sr-m .e{flex:none}
+.sr-card.off .sr-p{background:#F1F0F5;color:#6B6185}
+.sr-card.off .sr-logo img{filter:grayscale(1);opacity:.65}
+.sr-card.off b{color:#6B6185}
+.sr-sep{margin:8px 4px 0;font-size:13px;font-weight:800;color:#8A82A3}
+.sr-empty{margin:10px 0;padding:22px 16px;border-radius:18px;background:#fff;border:1px dashed #DCD3F0;text-align:center;font-size:14px;font-weight:700;color:#6B6185;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sr-empty button{border:0;border-radius:12px;background:#2A0B6B;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:9px 16px;cursor:pointer}
 /* v746: رئيسية المدينة اللي بعدها ما بيها محلات (راوة) */
 #cApp #p_home.rw-empty #offSec,#cApp #p_home.rw-empty #offWrap,#cApp #p_home.rw-empty .bwrap,#cApp #p_home.rw-empty .secats,#cApp #p_home.rw-empty #catCards,
 #cApp #p_home.rw-empty #recSec,#cApp #p_home.rw-empty #recWrap,#cApp #p_home.rw-empty .dm-sec,#cApp #p_home.rw-empty #dmWrap,#cApp #p_home.rw-empty #dmDots,
@@ -7962,7 +7995,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
   <div class="bdots" id="bDots"></div>
 </div>
 
-<div class="ymk-sec secats"><h3>الأقسام</h3><button type="button" class="secmap" onclick="openShopsMap()">🗺️ الخريطة</button><button type="button" class="catallbtn" id="catAllBtn" style="display:none" onclick="pickCat('all')">الكل <i>✕</i></button></div>
+<div class="ymk-sec secats"><h3>الأقسام</h3><button type="button" class="secmap" onclick="openShopsMap()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> الخريطة</button><button type="button" class="catallbtn" id="catAllBtn" style="display:none" onclick="pickCat('all')">الكل <i>✕</i></button></div>
 <div class="catrow" id="catCards"></div>
 <div class="ymk-sec" id="recSec" style="display:none"><h3>شاهدتها مؤخراً</h3></div>
 <div class="rec-wrap" id="recWrap" style="display:none"><div class="rec-track" id="recTrack"></div></div>
@@ -13810,6 +13843,44 @@ function shopScore(x){
   sc+=0.20*(_rotKey(x.id)/4294967295);
   return sc;
 }
+/* ═══ v747: الرئيسية — عبد 5/12: «خلي القديمة بس خلي كلهن مطاعم ومتاجر تظهر بسرة واحد… والأقسام سراوين»
+   بدل كل قسم بروحه (مطاعم قريبة / كافيهات / …): «كل المحلات» بقائمة وحدة — المفتوح فوق والمسكّر جوه،
+   وأزرار «مفتوح هسه · فيها عروض · توصيل مجاني». الباقي (العروض، البنرات، وجبات اليوم) مثل ما جان ═══ */
+var HOME_V2=true;   /* var: تنقرا حتى لو المحلات المخزّنة انرسمت قبل هالسطر */
+let hsFil='all';
+const SR_STAR='<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.7 5.6 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 10l6-.9z"/></svg>';
+function _srOpen(s){ try{ return (typeof isOpenNow==='function')?isOpenNow(s):(s.open!==false) }catch(e){ return s.open!==false } }
+function _srOff(s){
+  const b=shopBestOffer(s), pct=Number(s.discount||s.discountPercent||0)||b.pct;
+  if(pct) return 'خصم '+pct+'%';
+  if(b.fix) return 'خصم '+Number(b.fix).toLocaleString('en-US');
+  if(s.freeDelivery||s.free_delivery||b.free) return 'توصيل مجاني';
+  return '';
+}
+function shopRowHTML(s){
+  const op=_srOpen(s), r=shopEtaRange(s), rt=shopRating(s), off=_srOff(s);
+  const sub=[SEC_ONE[shopSec(s)]||'', shopSubtitle(s)].filter(Boolean).join(' · ');
+  const st=op?'مفتوح':(shopSoon(s)?'قريباً':(typeof nextOpenTxt==='function'?nextOpenTxt(s):'مسكّر'));
+  const ic='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg>';
+  return `<div class="sr-card${op?'':' off'}" role="button" tabindex="0" onclick="openShop('${s.id}')">
+    <span class="sr-logo">${s.img?`<img loading="lazy" decoding="async" src="${sImg(s.img)}" alt="">`:ic}${off?`<em class="sr-off">${esc(off)}</em>`:''}</span>
+    <span class="sr-t"><b>${esc(s.name||'')}</b>${sub?`<span class="s">${esc(sub)}</span>`:''}
+      <span class="sr-m"><i class="sr-p">${esc(st)}</i>${rt?`<span class="r">${SR_STAR}${rt.avg.toFixed(1)}</span>`:'<span class="r n">جديد</span>'}<span class="e">${r[0]}-${r[1]} د</span></span></span>
+  </div>`;
+}
+function hsFilSet(f){ hsFil=f; try{ buzz(8) }catch(e){} renderShops() }
+function homeListHTML(){
+  const all=shopsRotated((shops||[]).slice());
+  const hasOff=s=>{ const t=_srOff(s); return !!t && t.indexOf('خصم')===0 }, hasFree=s=>_srOff(s)==='توصيل مجاني';
+  const F=[['all','الكل',1],['open','مفتوح هسه',1],['offer','فيها عروض',all.some(hasOff)],['free','توصيل مجاني',all.some(hasFree)]].filter(x=>x[2]);
+  if(!F.some(x=>x[0]===hsFil)) hsFil='all';
+  const L=hsFil==='open'?all.filter(_srOpen):hsFil==='offer'?all.filter(hasOff):hsFil==='free'?all.filter(hasFree):all;
+  const opn=L.filter(_srOpen), cls=L.filter(s=>!_srOpen(s));
+  const chips=`<div class="sr-chips" role="tablist">${F.map(([k,l])=>`<button type="button" role="tab" aria-selected="${hsFil===k}" class="${hsFil===k?'on':''}" onclick="hsFilSet('${k}')">${l}</button>`).join('')}</div>`;
+  const body=L.length?`<div class="sr-list">${opn.map(shopRowHTML).join('')}${cls.length?`<div class="sr-sep">مسكّرة هسه</div>${cls.map(shopRowHTML).join('')}`:''}</div>`
+    :`<div class="sr-empty">${hsFil==='open'?'كل المحلات مسكّرة هسه':'ماكو محلات بهذا الاختيار'}<button type="button" onclick="hsFilSet('all')">شوف كل المحلات</button></div>`;
+  return `<div class="sr-hd"><h3>كل المحلات</h3></div>${chips}${body}`;
+}
 function shopsRotated(list){
   try{ rankStatsRefresh() }catch(e){}
   const op=x=>{ try{ return ((typeof isOpenNow==='function')?isOpenNow(x):(x.open!==false))?1:0 }catch(e){ return 1 } };
@@ -13860,6 +13931,7 @@ function renderShops(){
   if(cat==='all' && !q){
     if(ttlWrap) ttlWrap.style.display='none';
     try{ renderRecent() }catch(e){}
+    if(HOME_V2 && (shops||[]).length){ box.innerHTML=homeListHTML(); return }   /* v747 */
     const SECS=[['restaurant','مطاعم قريبة منك'],['cafe','كافيهات'],['sweet','حلويات'],['market','سوبر ماركت'],['veg','مخضر'],['pharmacy','مستلزمات طبية'],['store','متاجر قريبة منك'],['cosmetics','كوزمتك']]
       .map(([c,t])=>[c,t,shopsRotated(shops.filter(s=>shopSec(s)===c)).slice(0,6)]).filter(x=>x[2].length);
     if(!SECS.length){
@@ -13884,7 +13956,7 @@ function renderShops(){
   if(q){ const _q=_normAr(q); list=list.filter(s=>_normAr(s.name).includes(_q)) }   /* v445: «الامير» يلگى «الأمير» */
   else list=shopsRotated(list);   /* v433 */
   if(!list.length){box.innerHTML='<div class="empty"><div class="e"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div><p>ما لكينا نتيجة</p><div class="sub2">جرّب اسم ثاني أو غيّر التصنيف</div></div>';return}
-  box.innerHTML=list.map(shopCardHTML).join('');
+  box.innerHTML=HOME_V2?`<div class="sr-list">${list.map(shopRowHTML).join('')}</div>`:list.map(shopCardHTML).join('');
 }
 function shopFavs(){ try{ return JSON.parse(localStorage.getItem('lw_favs')||'[]') }catch(e){ return [] } }
 function isFav(id){ return shopFavs().indexOf(id)>-1 }
@@ -33835,7 +33907,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v746', seen={}, n=0, q=[], t=null;
+  var VER='v747', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34092,7 +34164,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v746', t0=Date.now();
+  var VER='v747', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
