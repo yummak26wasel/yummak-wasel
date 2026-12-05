@@ -22458,7 +22458,7 @@ function comTiersShow(){ return comTiers()||COM_TIERS_DEF }   /* للأدلة و
 function tierU(total, tiers){   /* عمولة طلب واحد × 10000 */
   const tot=Math.max(0,Math.round(Number(total)||0));
   const T=tiers||comTiers();
-  if(!T){ const p=shopPct(); return p>0 ? tot*Math.round(p*100) : 0 }
+  if(!T){ const p=shopPct(); return p>0 ? comAdjU(tot, tot*Math.round(p*100)) : 0 }
   if(!tiers && !(shopPct()>0)) return 0;
   let lo=0,u=0;
   for(let i=0;i<T.length;i++){
@@ -22468,8 +22468,13 @@ function tierU(total, tiers){   /* عمولة طلب واحد × 10000 */
     if(hi>=tot) break;
     lo=Math.max(lo,hi);
   }
-  return u;
+  return comAdjU(tot, u);
 }
+/* v733: عبد 5/12 (قراره النهائي) — الطلب الچبير عمولته ثابتة: 100,000 فوگ ← 4,000 · 200,000 فوگ ← 7,500 · أقل من 100,000 ← الشرائح
+   (settings.shopComBig؛ نفس السيرفر shop_com_adj). shopComCap = سقف عام اختياري (هسه فارغ) */
+function comCap(){ const c=Number(SET&&SET.shopComCap); return c>0?Math.round(c):0 }
+function comBig(){ const b=SET&&SET.shopComBig; return Array.isArray(b) ? b.map(x=>({from:Number(x&&x.from)||0, amt:Number(x&&x.amt)||0})).filter(x=>x.from>0).sort((a,b)=>a.from-b.from) : [] }
+function comAdjU(tot, u){ const B=comBig().filter(x=>tot>=x.from); if(B.length) return Math.round(B[B.length-1].amt)*10000; const c=comCap(); return c>0?Math.min(u,c*10000):u }
 function tierCom(total, tiers){ return Math.round(tierU(total,tiers)/10000) }          /* عمولة طلب واحد */
 function tierSum(totals){ return Math.round((totals||[]).reduce((a,t)=>a+tierU(t),0)/10000) }  /* عمولة مجموعة طلبات */
 /* v406: عمولة الطلب الواصل تنحفظ بالسيرفر (shop_com) — تغيير النسبة بعدين ما يغيّر القديم */
@@ -27798,7 +27803,7 @@ function shopGuideHTML(){
     const lbl=one?'من قيمة كل فاتورة':(i===0?`أول ${f(x.upto)}`:(L?`فوگ ${f(lo)}`:`من ${f(lo)} لـ ${f(x.upto)}`));
     const sub=one?'':(i===0?'من قيمة الفاتورة':'على الجزء الزايد بس');
     if(!L) lo=x.upto; return `<div><b>${P(x.pct)}</b><span>${lbl}</span>${sub?`<small>${sub}</small>`:''}</div>` }).join('');
-  const EXV=one?[5000,10000]:[10000,25000,30000,50000,70000,100000];
+  const EXV=(one?[5000,10000]:[10000,25000,30000,50000,70000,100000]).concat(comBig().length?[200000]:[]);
   const rows=EXV.map(v=>`<tr><td>${f(v)}</td><td>${c(v)}</td><td>${P(Math.round(amt(v)/v*10000)/100)}</td></tr>`).join('');
   let how='';
   if(!one){
@@ -27837,6 +27842,7 @@ function shopGuideHTML(){
 <div class="tgd-sec"><div class="tgd-h"><em>💰</em><b>العمولة والمحاسبة</b><i>03</i></div>
 <p class="tgd-tn">${one?`العمولة ${P(T[0].pct)} من قيمة كل فاتورة.`:'العمولة <b>بالشرائح</b>: كل ما تكبر الفاتورة، <b>تنزل النسبة</b>.'}</p>
 <div class="tgd-tiers${one?' one':''}">${cards}</div>
+${comBig().length?`<div class="tgd-box s">🛡️ <b>الفواتير الچبيرة عمولتها ثابتة:</b>${comBig().map((x,i,a)=>`<div>${a[i+1]?`من ${f(x.from)} لـ ${f(a[i+1].from-1)}`:`${f(x.from)} وفوگ`} ← <b>${f(x.amt)} د.ع</b></div>`).join('')}</div>`:(comCap()?`<div class="tgd-box s">🛡️ <b>أعلى عمولة على الطلب الواحد ${f(comCap())} د.ع</b> — مهما چانت الفاتورة چبيرة.</div>`:'')}
 <table class="tgd-ex tgd-tex"><tr><th>قيمة الفاتورة (د.ع)</th><th>العمولة (د.ع)</th><th>النسبة الحقيقية</th></tr>${rows}</table>
 ${how}
 <div class="tgd-box p">🎁 <b>أول 10 أيام بدون عمولة:</b> تبدي من <b>أول طلب يجيك</b>، وبعدها تبدي العمولة ${one?P(T[0].pct):'بالشرائح'}.</div>
@@ -33140,7 +33146,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v732', seen={}, n=0, q=[], t=null;
+  var VER='v733', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33397,7 +33403,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v732', t0=Date.now();
+  var VER='v733', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
