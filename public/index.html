@@ -122,8 +122,12 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .io9-y{border:0;background:#5B1FC8;color:#fff}.io9-n{border:1.5px solid #F5C2BD;background:#fff;color:#B42318}
 .io9-y i,.io9-n i{font-style:normal;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
 .io9-y i{background:rgba(255,255,255,.22)}.io9-n i{background:#FEECEA}
-.io9-y span,.io9-n span{display:flex;flex-direction:column;gap:1px}.io9-y small,.io9-n small{font-size:12.5px;font-weight:700;opacity:.88}
+.io9-y>span,.io9-n>span,.io9-t>span{display:flex;flex-direction:column;gap:1px;text-align:start}.io9-y small,.io9-n small{font-size:12.5px;font-weight:700;opacity:.88}
 html[data-theme=dark] .io9-n{background:#1f1a30}html[data-theme=dark] .io9-q{color:#eee}
+.io9-big{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px 14px}.io9-big>.io9-t{flex-direction:row;align-items:center;gap:12px}.io9-big>.io9-ba{flex-direction:row}.io9-ba>span{display:inline}
+.io9-ba{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.14);font-size:14px;font-weight:800}
+.io9-ba>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.io9-ba>span:last-child{flex:none;direction:rtl}
+.io9-ba s{opacity:.7;font-weight:700}.io9-ba b{font-size:16px;font-weight:900}
 .sb7-rep{flex:1 0 100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:14px;background:#F3EEFF;border:1.5px solid #CDBDF2}
 .sb7-rq{font-size:12px;font-weight:700;color:#7A7392}
 .sb7-ra{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:14.5px;font-weight:800;color:#1F1640;line-height:1.5}.sb7-ra svg{flex:none;width:18px;height:18px;color:#5B1FC8;margin-top:3px}.sb7-ra b{color:#5B1FC8}
@@ -18428,13 +18432,17 @@ function ioPaint(){
   const pst=i.prop&&i.prop.status, hd=`<button class="wgx" onclick="ioClose()" aria-label="سكّر">×</button><div class="io5-h"><span class="sb5-th">${im?`<img src="${esc(im)}" alt="">`:_PCI.bag}</span><span><b>${esc(i.name||'')}${q>1?' ×'+q:''}</b></span></div>`;
   /* 5/12 عبد اختار 3: الموظف يضغط شنو گال الزبون — «وافق» لو «ما يريدها» */
   if(pst==='replied'&&!_io.sel){ const g=(q>1&&!i.kg)?_ioGuess(i,q):0;
-    const yes=(q>1&&!i.kg)?(g?`<button type="button" class="io9-y" onclick="ioQtySet(${g},this)"><i>✓</i><span>وافق<small>ننطيه ${g} بس — والمبلغ ينقص</small></span></button>`
+    /* 5/12 عبد: «سوي 2 و 3 دمج» — زر «وافق» بداخله شلون راح يصير الطلب */
+    const ln=itLine(i), pr=Number(i.price||0);
+    const yes=(q>1&&!i.kg)?(g?`<button type="button" class="io9-y io9-big" onclick="ioQtySet(${g},this)"><span class="io9-t"><i>✓</i><span>وافق<small>ننطيه ${g} بس</small></span></span>
+        <span class="io9-ba"><span>${esc(i.name||'')}</span><span><s>×${q}</s> ← <b>×${g}</b></span></span>
+        <span class="io9-ba"><span>المبلغ</span><span><s>${ln.toLocaleString()}</s> ← <b>${(pr*g).toLocaleString()}</b></span></span></button>`
                               :`<button type="button" class="io9-y" onclick="ioQtyEd()"><i>✓</i><span>وافق<small>تختار شكد ننطيه</small></span></button>`)
              :(!i.kg?`<button type="button" class="io9-y" onclick="_io.q='';ioPick()"><i>✓</i><span>وافق<small>اختار البديل ونرسله للزبون</small></span></button>`:'');
     return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
     <div class="io8-l">الزبون رد:</div><div class="io8-bub">${esc(i.prop.reply||'')}</div>
     <div class="io9-q">شنو گال الزبون؟</div>${yes}
-    <button type="button" class="io9-n" onclick="ioDo('remove')"><i>✕</i><span>ما يريدها<small>نشيلها من الطلب</small></span></button>
+    <button type="button" class="io9-n" onclick="ioDo('remove')"><i>✕</i><span>ما يريدها<small>نشيلها من الطلب — المبلغ ينقص ${itLine(i).toLocaleString()}</small></span></button>
     <div class="io7-ln">${(g&&q>2)?`<button type="button" onclick="ioQtyEd()">يريد عدد ثاني؟</button>`:''}<button type="button" onclick="ioClose();chatOpen('${o.id}','shop')">اكتب له</button></div></div>`) }
   if(pst==='pending') return void(_ioSheet().innerHTML=`<div class="wgcard io5 io6">${hd}
     <div class="io8-w">${_PCI2.clock}<b>ننتظر جواب الزبون</b><u data-exp="${esc(i.prop.exp)}">${_mmss(i.prop.exp)}</u></div>
@@ -18490,13 +18498,13 @@ function ioQtyEd(){
 }
 async function ioQtySave(btn){
   const o=(myOrders||[]).find(x=>x&&_io&&x.id===_io.oid); const i=o&&(o.items||[])[_io.ix]; if(!i||_io.busy) return;
-  const n=_io.n, t0=btn?btn.textContent:''; _io.busy=true; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
+  const n=_io.n, h0=btn?btn.innerHTML:''; _io.busy=true; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
   try{
     const r=await rpc('shop_item_qty',{p_order:o.id,p_idx:_io.ix,p_qty:n})||{};
     if(o.customerUid) pushTo(o.customerUid,'تحديث على طلبك','«'+(i.name||'')+'» صار '+n+' بدل '+Math.max(1,Number(i.qty||1))+(r.total?' · المبلغ '+Number(r.total).toLocaleString()+' د.ع':''),{type:'status', order_id:String(o.id)});
     i.qty_from=i.qty_from||i.qty; i.qty=n; if(r.total!=null) o.total=Number(r.total); if(i.prop&&['replied','expired'].includes(i.prop.status)) i.prop={...i.prop,status:'handled'};
     toast('تمام ✓'); ioClose(); try{ renderOrdDet() }catch(_){}
-  }catch(e){ toast(errMsg(e)); if(_io) _io.busy=false; if(btn){ btn.disabled=false; btn.textContent=t0||'احفظ' } }
+  }catch(e){ toast(errMsg(e)); if(_io) _io.busy=false; if(btn){ btn.disabled=false; btn.innerHTML=h0||'احفظ' } }
 }
 async function ioSwap(n,btn){
   const r=_io&&_io.rows&&_io.rows[n]; if(!r||_io.busy) return; const o=(myOrders||[]).find(x=>x.id===_io.oid); const i=o&&(o.items||[])[_io.ix]; if(!i) return;
@@ -33132,7 +33140,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v731', seen={}, n=0, q=[], t=null;
+  var VER='v732', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33389,7 +33397,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v731', t0=Date.now();
+  var VER='v732', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
