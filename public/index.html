@@ -1232,7 +1232,21 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .rx-ra0{align-self:flex-start;border:0;background:none;color:#A35200;font:inherit;font-size:12px;font-weight:800;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .city-soon{margin:24px 16px;padding:22px 18px;border-radius:20px;background:#EEFAF4;border:1px solid #BFE8D4;text-align:center;display:flex;flex-direction:column;gap:6px}
 .city-soon b{font-size:19px;font-weight:900;color:#0B5E45}.city-soon span{font-size:14px;font-weight:700;color:#3D7A64;line-height:1.7}
-.citypk button.on{background:#0E7A53!important;border-color:#0E7A53!important;color:#fff!important}
+/* v745: زر المدينة فوق — لوحة الإدارة (شريط أبيض تحت العنوان، يطلع بالرئيسية والانضمام والمشتركين والطلبات) */
+.acrow{background:#fff;padding:2px 14px 10px;border-bottom:1px solid #EDEAF3}
+.acrow:empty{display:none}
+#aApp:has(.page.on:not(#a_over):not(#a_people):not(#a_orders):not(#a_join)) .acrow{display:none}
+.acbar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#F3F0FA}
+.acbar button{flex:1 1 0;min-width:0;border:0;border-radius:11px;padding:8px 4px;background:none;color:#5B5375;font:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background-color .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.acbar button i{font-style:normal;font-size:11.5px;font-weight:800;line-height:18px;min-width:22px;padding:0 7px;border-radius:20px;background:#E4DEF2;color:#5B5375;font-variant-numeric:tabular-nums}
+.acbar button.on{background:#2A0B6B;color:#fff;box-shadow:0 4px 10px rgba(42,11,107,.22)}
+.acbar button.on i{background:rgba(255,255,255,.18);color:#fff}
+.acbar button:focus-visible{outline:2px solid #7C3AED;outline-offset:2px}
+.pr2 .t i.pcity{font-style:normal;font-weight:800;color:#0E7A53}
+.dr1-city{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#F8F6FC;border:1px solid #EEE9F7}
+.dr1-city>span{display:block;font-size:12.5px;font-weight:800;color:#2E2550}
+.dr1-city>span small{font-weight:600;color:#8A82A3}
+.dr1-city .secpk button{font-size:12.5px;padding:5px 16px}
 /* v698: شريط «ناقصك …» فوق بالسلة */
 .bl2 .dlv-big{font-size:11.5px;font-weight:700;color:#B84E00}
 .mo5{background:#fff;border:1px solid #ECE5FA;border-radius:18px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 4px 16px rgba(74,31,168,.06)}
@@ -8211,7 +8225,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
     <div class="page" id="d_set"> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.7 3.9-5.6 7.5-5.6s6.6 1.9 7.5 5.6"/></svg> حسابي</h3> <div id="ds_photo" style="text-align:center;margin-bottom:10px"></div> <div class="set-row"><span>الاسم</span><span class="v" id="ds_name">—</span></div> <div class="set-row"><span>الهاتف</span><span class="v" id="ds_phone">—</span></div> <div class="set-row"><span>المركبة</span><span class="v" id="ds_veh">—</span></div> <div class="set-row"><span>الإصدار</span><span class="v appVerTxt"></span></div>
 </div> <div class="panel" style="display:none"><!-- قديم: التسديد صار من «تسديد التطبيق» --><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v1"/><path d="M3 8.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 10.5h-4a1.8 1.8 0 0 0 0 3.6h4z"/></svg> حسابي مع الإدارة</h3> <div id="ds_debt"></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15.5h16M4.5 12h15"/><path d="M3.5 15.5c0 2 1.6 3.5 3.5 3.5h10c1.9 0 3.5-1.5 3.5-3.5"/><path d="M3.5 12C3.5 8.4 7.3 5.5 12 5.5s8.5 2.9 8.5 6.5"/></svg> اطلب لنفسك</h3> <div class="tgnote">تگدر تطلب أكل بنفس حسابك — ما تحتاج حساب ثاني.</div> <button class="big-btn" onclick="openShopping()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> افتح المحلات واطلب</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg> مراسلة الإدارة</h3> <div id="myChatD"></div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> الإشعارات</h3> <div class="tgnote">فعّل الإشعارات حتى توصلك الطلبات الجديدة والهاتف مسكّر.</div> <div class="set-row"><span>صوت داخل التطبيق</span><div class="tg on" id="dSndTg" onclick="this.classList.toggle('on')"></div></div> <div class="set-row"><span>إشعار المتصفح</span><span class="v" id="dPermTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div>  <div class="panel" style="margin-bottom:8px"><button class="big-btn out-btn" onclick="logout()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 17l5-5-5-5M20 12H8"/><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg> تسجيل الخروج أو تبديل الحساب</button></div><div class="del-acc"><button type="button" onclick="delMyAccount()">حذف الحساب نهائياً</button></div> </div> </div> <div class="nav" id="dNav"> <button class="on" onclick="dtab('avail',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>متاحة<span class="b" id="availCnt">0</span></button> <button onclick="dtab('mine',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M8.5 17.5h7l-3-8h-2"/><path d="M15.5 9.5h3l1 4"/></svg></span>طلباتي<span class="b" id="mineCnt">0</span></button> <button onclick="dtab('hist',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>السجل</button> <button onclick="dtab('set',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.7 3.9-5.6 7.5-5.6s6.6 1.9 7.5 5.6"/></svg></span>حسابي</button> </div>
 </div> <!-- ═══ ADMIN ═══ -->
-<div class="screen" id="aApp"> <div class="top"><div class="l"><img class="mini" src="792707e8.png" alt=""><div> <h2 id="aTitle">لوحة المؤسس</h2><p id="aSub">واصل ليمَك — عانة</p></div></div> <button class="out" id="aOut" onclick="logout()">خروج</button></div> <div class="body"> <div class="page on v2" id="a_over"><!-- v680: v2 من البداية — قبل: الصفحة القديمة («عمولات التطبيق» والأزرار الملونة) تومض نص ثانية قبل الرئيسية الجديدة (فيديو عبد 3/12) -->
+<div class="screen" id="aApp"> <div class="top"><div class="l"><img class="mini" src="792707e8.png" alt=""><div> <h2 id="aTitle">لوحة المؤسس</h2><p id="aSub">واصل ليمَك — عانة</p></div></div> <button class="out" id="aOut" onclick="logout()">خروج</button></div> <div class="acrow" id="aCityTop"></div> <div class="body"> <div class="page on v2" id="a_over"><!-- v680: v2 من البداية — قبل: الصفحة القديمة («عمولات التطبيق» والأزرار الملونة) تومض نص ثانية قبل الرئيسية الجديدة (فيديو عبد 3/12) -->
  <div id="aPushBan"></div>
  <div id="aHome"></div>
  <div id="aHead"></div>
@@ -23151,6 +23165,7 @@ function renderDrOne(){
         ${d.photo?`<img class="av" src="${d.photo}" alt="">`:`<div class="av">${esc((d.name||'؟').charAt(0))}</div>`}
         <div><b>${esc(d.name||'سائق')}</b><span dir="ltr">${esc(d.phone||'')}</span><span>${done} طلب وصّله</span></div>
       </div>
+      <div class="dr1-city"><span>المدينة <small>(توصله طلباتها بس)</small></span>${cityPickHTML('driver',d.id,d.city)}</div>
       ${trio(b)}
       ${depNote(d.id)}
       <button class="ub ub-s prt-bt" onclick="openStmt('driver','${d.id}','${esc(String(d.name||'').replace(/'/g,''))}')">📄 كشف الحساب بالتاريخ</button>
@@ -24011,9 +24026,12 @@ function _ahRange(p){
 async function ahLoad(force){
   if(ahBusy || !tCan('money')) return; if(!force && ahData && Date.now()-ahAt<60000) return;
   ahBusy=true;
-  try{ const [a,b]=_ahRange(); ahData=await rpc('admin_finance_summary',{p_from:a,p_to:b}); ahErr=''; ahAt=Date.now() }
+  const cc=aCity;   /* v745: الأرقام لمدينة وحدة لو مختار مدينة فوق */
+  try{ const [a,b]=_ahRange(); ahData=await rpc('admin_finance_summary',cc!=='all'?{p_from:a,p_to:b,p_city:cc}:{p_from:a,p_to:b}); ahErr=''; ahAt=Date.now() }
   catch(e){ ahErr=errMsg(e); }
-  ahBusy=false; renderAdminHome();
+  ahBusy=false;
+  if(cc!==aCity){ ahData=null; return ahLoad(true) }
+  renderAdminHome();
 }
 function ahSetPer(p){ ahPer=p; ahData=null; renderAdminHome(); ahLoad(true) }
 /* v329: المسجّلين — نعدّهم من القوائم الحية (نفس صفحة الأشخاص) فيتحدّثون أول بأول:
@@ -24858,7 +24876,7 @@ function renderPeople2(fromQ){
   const q=pQ.trim().toLowerCase(), m=x=>!q||String(x.name||'').toLowerCase().includes(q)||String(x.phone||'').includes(q)||_phMatch(x.phone,q);
   const row=o=>`<div class="pr2 ${o.cls||''}">
       ${_av(o.img,o.name)}
-      <div class="t" ${o.open?`onclick="${o.open}"`:''}><b>${esc(o.name||'—')} <em class="pill ${o.tag[1]}">${o.tag[0]}</em>${o.isNew?'<em class="pill p4new">جديد</em>':''}</b><span>${o.sub}</span>${o.jd?`<span class="jd">🗓️ ${o.jd}</span>`:''}${o.warn?`<span class="w">${o.warn}</span>`:''}${o.extra||''}</div>
+      <div class="t" ${o.open?`onclick="${o.open}"`:''}><b>${esc(o.name||'—')} <em class="pill ${o.tag[1]}">${o.tag[0]}</em>${o.isNew?'<em class="pill p4new">جديد</em>':''}</b><span>${acBadge(o.city)}${o.sub}</span>${o.jd?`<span class="jd">🗓️ ${o.jd}</span>`:''}${o.warn?`<span class="w">${o.warn}</span>`:''}${o.extra||''}</div>
       <div class="a">
         ${o.phone?`<a class="ic wa" href="https://wa.me/${dvbWa(o.phone)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a>`:''}
         <a class="ic" href="tel:${esc(o.phone||'')}" aria-label="اتصال"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8h3.1l1.6 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.6v3.1a1.9 1.9 0 0 1-2.1 1.9C10.9 19 5 13.1 4.3 5.9a1.9 1.9 0 0 1 1.9-2.1z"/></svg></a>
@@ -24870,7 +24888,7 @@ function renderPeople2(fromQ){
   if(pFil==='store') list=shp.filter(m).filter(subOk).sort(_byNew).map(sh=>row({jd:_jdTxt(sh),isNew:_isNew4h(sh),name:sh.name,img:sh.img,phone:sh.phone,
       tag:sh.approved?(isOpenNow(sh)?['مفتوح','shop']:['مغلق','shcl']):['موقوف','late'], cls:sh.approved?'':'off',   /* 4/12 عبد: «مغلق» أحمر و«مفتوح» أخضر */
       sub:'<span dir="ltr">'+esc(sh.phone||'')+'</span> · '+(sh.products||[]).length+' منتج · '+allOrders.filter(o=>o.shopId===sh.id).length+' طلب',
-      extra:pushBadge(sh.ownerUid||sh.owner_id)+secPickHTML(sh)+cityPickHTML('shop',sh.id,sh.city)+`<button type="button" class="jc-view sm" onclick="event.stopPropagation();openAdminShop('${sh.id}')">📋 المنيو والتفاصيل ›</button>`, open:`openAdminShop('${sh.id}')`,
+      city:shopCity(sh), extra:pushBadge(sh.ownerUid||sh.owner_id)+secPickHTML(sh)+`<button type="button" class="jc-view sm" onclick="event.stopPropagation();openAdminShop('${sh.id}')">📋 المنيو والتفاصيل ›</button>`, open:`openAdminShop('${sh.id}')`,
       tog:`<button class="ic" onclick="okShop('${sh.id}',${!sh.approved})" aria-label="${sh.approved?'إيقاف':'تفعيل'}">${sh.approved?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`}</button>`,
       del:`delShop('${sh.id}')`})).join('');
   else list=(pFil==='driver'?drv:cus).filter(m).filter(subOk).sort(_byNew).map(u=>{ const id=u.uid||u.id;
@@ -24881,13 +24899,83 @@ function renderPeople2(fromQ){
       if(pFil==='driver'){ sub+=' · '+allOrders.filter(o=>o.driverUid===id&&o.status==='delivered').length+' توصيلة'+(u.dob?' · العمر '+dwAge(u.dob):'');
         try{ const b=_bal(id); if(b.rem>0) warn='عليه '+_n(b.rem)+' د.ع للتطبيق' }catch(e){} }
       else sub+=' · '+allOrders.filter(o=>o.customerUid===id).length+' طلب'+(u.addr?' · '+esc(u.addr):'');
-      return row({jd:_jdTxt(u),isNew:_isNew4h(u),name:u.name,img:u.photo,phone:u.phone,tag:st,cls:(u.blocked&&!pend)?'off':'',sub,warn,extra:pFil==='driver'?pushBadge(id)+cityPickHTML('driver',id,u.city):'',
+      return row({jd:_jdTxt(u),isNew:_isNew4h(u),name:u.name,img:u.photo,phone:u.phone,tag:st,cls:(u.blocked&&!pend)?'off':'',sub,warn,city:acUserCity(u),extra:pFil==='driver'?pushBadge(id):'',
         open:pFil==='driver'?`openDrOne('${id}')`:'',
         tog:pend?(u.rejected_at?`<button class="ic" onclick="unReject('driver','${id}')" aria-label="تراجع عن الرفض" title="تراجع عن الرفض"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>`:`<button class="ic ok" onclick="okDrvJoin('${id}')" aria-label="موافقة" title="موافقة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`)
          :`<button class="ic" onclick="blockUser('${id}',${!u.blocked})" aria-label="${u.blocked?'تفعيل':'إيقاف'}">${u.blocked?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`}</button>`,
         del:`delUser('${id}')`}) }).join('');
   box.innerHTML=list||(q?`<div class="pg-empty">ما لگينا أحد بـ «${esc(pQ.trim())}»<br><button type="button" class="tm-view" style="margin-top:10px" onclick="pQ='';renderAdmin()">امسح البحث</button></div>`:('<div class="pg-empty">'+(pFil!=='customer'&&pSub==='wait'?'ماكو أحد ينتظر الموافقة':'ما بيه أحد')+'</div>'));   /* v621 */
 }
+/* ═══ v745: زر المدينة فوق لوحة الإدارة (الكل · عانة · راوة) — عبد 5/12 «اريد شي مرتب واحترافي»
+   تختار مدينة ← كل شي يتفلتر: الرئيسية والأرقام والطلبات والسواق والمحلات والزبائن وطلبات الانضمام.
+   الطريقة: وقت الرسم بس نبدّل القوائم (allOrders/allUsers/allShops/allSpecial) بنسخة المدينة، وبعدها ترجع الكاملة.
+   مدينة الطلب = مدينة المحل · اشتريلي = مكان الزبون · السايق = مدينته · المحل = مدينته · الزبون = موقعه
+   الإدارة والفريق يطلعون بكل المدن. تغيير مدينة السايق/المحل صار من صفحته (مو من السطر). ═══ */
+let aCity=(()=>{ try{ const c=localStorage.getItem('lw_acity'); return (c==='all'||(c&&CITIES[c]))?c:'all' }catch(e){ return 'all' } })();
+let _acD=0, _acSave=null;
+function acName(c){ c=c||aCity; return c==='all'?'كل المدن':((CITIES[c]&&CITIES[c].n)||'') }
+function _acRaw(i){ return _acSave?_acSave[i]:[allOrders,allUsers,allShops,allSpecial][i] }
+function _acShopMap(){ const m={}; (_acRaw(2)||[]).forEach(x=>{ m[x.id]=shopCity(x) }); return m }
+function _acLL(l){ try{ if(typeof l==='string') l=JSON.parse(l); if(l&&l.lat&&l.lng&&!_locDef(l)) return cityOfLL(Number(l.lat),Number(l.lng)) }catch(e){} return 'anah' }
+function acOrdCity(o,m){ const sid=o&&(o.shopId||o.shop_id); return (sid&&(m||_acShopMap())[sid])||'anah' }
+function acSpCity(o){ return _acLL(o&&o.loc) }
+function acUserCity(u,m){
+  if(!u) return null;
+  if(u.role==='driver') return CITIES[u.city]?u.city:'anah';
+  if(u.role==='customer') return _acLL(u.loc);
+  const sid=u.shopId||u.shop_id; if(sid) return (m||_acShopMap())[sid]||'anah';
+  return null;   /* الإدارة والفريق: بكل المدن */
+}
+function _acOn(){
+  if(_acD++>0 || aCity==='all' || !CITIES[aCity]) return;
+  const c=aCity;
+  try{
+    const m=_acShopMap(), S=[allOrders,allUsers,allShops,allSpecial];
+    allOrders=(S[0]||[]).filter(o=>acOrdCity(o,m)===c);
+    allUsers=(S[1]||[]).filter(u=>{ const x=acUserCity(u,m); return x===null||x===c });
+    allShops=(S[2]||[]).filter(x=>shopCity(x)===c);
+    allSpecial=(S[3]||[]).filter(o=>acSpCity(o)===c);
+    _acSave=S;
+  }catch(e){ __silent(e,'acOn') }
+}
+function _acOff(){
+  if(--_acD>0) return; _acD=0;
+  if(_acSave){ allOrders=_acSave[0]; allUsers=_acSave[1]; allShops=_acSave[2]; allSpecial=_acSave[3]; _acSave=null }
+}
+function _acWrap(f,paint){
+  if(typeof f!=='function'||f._ac) return f;
+  const w=function(){ _acOn(); try{ return f.apply(this,arguments) } finally{ _acOff(); if(paint&&!_acD) try{ acPaint() }catch(e){} } };
+  w._ac=1; return w;
+}
+/* طلبات اليوم لكل مدينة (الرقم الصغير جنب الاسم) — من القوائم الكاملة دايماً */
+function acCounts(){
+  const d0=new Date(); d0.setHours(0,0,0,0); const t0=d0.getTime(), m=_acShopMap(), n={all:0};
+  Object.keys(CITIES).forEach(k=>n[k]=0);
+  const ts=o=>_anyTs(o.created_at)||_anyTs(o.createdAt)||0;
+  (_acRaw(0)||[]).forEach(o=>{ if(ts(o)>=t0){ n.all++; const c=acOrdCity(o,m); n[c]=(n[c]||0)+1 } });
+  (_acRaw(3)||[]).forEach(o=>{ if(ts(o)>=t0){ n.all++; const c=acSpCity(o); n[c]=(n[c]||0)+1 } });
+  return n;
+}
+function acBarHTML(dk){
+  const n=acCounts(), L=[['all','الكل']].concat(Object.keys(CITIES).map(k=>[k,CITIES[k].n]));
+  return `<div class="acbar${dk?' dk':''}" role="tablist" aria-label="المدينة" title="الرقم = طلبات اليوم">${L.map(([k,l])=>
+    `<button type="button" role="tab" aria-selected="${aCity===k}" class="${aCity===k?'on':''}" onclick="acSet('${k}')">${l}<i>${(n[k]||0).toLocaleString('en-US')}</i></button>`).join('')}</div>`;
+}
+function acPaint(){ const e=document.getElementById('aCityTop'); if(e) e.innerHTML=acBarHTML() }
+function acBadge(c){ return (aCity==='all' && c && c!=='anah' && CITIES[c])?`<i class="pcity">${CITIES[c].n}</i> · `:'' }
+function acSet(c){
+  if(c===aCity || !(c==='all'||CITIES[c])) return;
+  aCity=c; try{ localStorage.setItem('lw_acity',c) }catch(e){}
+  try{ dutyPill() }catch(e){}
+  ahData=null; ahAt=0;
+  try{ renderAdmin() }catch(e){ __silent(e,'acSet') }
+  try{ ahLoad(true) }catch(e){}
+}
+renderAdmin=_acWrap(renderAdmin,1);
+renderAdminHome=_acWrap(renderAdminHome);
+renderPeople2=_acWrap(renderPeople2);
+renderJoin2=_acWrap(renderJoin2);
+renderAOrders=_acWrap(renderAOrders);
 async function delUser(id){
   const u=(allUsers||[]).find(x=>(x.uid||x.id)===id)||{};
   const yes=await askConfirm('تحذف <b>'+esc(u.name||'هذا الحساب')+'</b>؟<div style="margin-top:8px;font-size:12.5px">إذا عنده طلبات أو دفعات، حسابه يختفي وينقفل بس سجلات الفلوس تبقى محفوظة. وإذا ما عنده شي ينمسح نهائياً.</div>',
@@ -26501,7 +26589,7 @@ async function teamRemove(id){
 let _dtM=null, _dtSw=null, _dtTick=0;
 function dutyPill(){
   const el=document.getElementById('aSub'); if(!el) return;
-  if(amOwner() || !me || !me.isTeam){ el.textContent='واصل ليمَك — عانة'; return }
+  if(amOwner() || !me || !me.isTeam){ el.textContent='واصل ليمَك — '+acName(); return }
   const s=_dtM&&_dtM.status||{}; const on=s.st==='on';
   el.innerHTML=`<button type="button" class="dt-pill ${on?'on':(s.st==='late'?'late':'')}" onclick="dutyOpen()"><u></u>${on?'بالدوام · '+_tqDur(s.since):(s.st==='late'?'متأخر — سجّل حضورك':'دوامي')}</button>`;
 }
@@ -26743,6 +26831,7 @@ function openAdminShop(id){
       <div class="w"><span>الموقع</span><b>${hasLoc?'محدد ✓':'ما محدد'} <button type="button" class="as-lk" onclick="document.getElementById('asSheet').classList.remove('on');amFixShopLoc('${sh.id}')">📍 ${hasLoc?'صحّح':'حدد'} الموقع</button></b></div>
       ${sh.addr?`<div class="w"><span>العنوان</span><b>${esc(sh.addr)}</b></div>`:''}
       <div class="w"><span>القسم بالرئيسية (وين يطلع للزبون)</span>${secPickHTML(sh)}</div>
+      <div class="w"><span>المدينة <small>(يطلع لزبائنها بس، ويوصّل داخلها)</small></span>${cityPickHTML('shop',sh.id,sh.city)}</div>
       <div class="w"><span>إضافة المواد الجديدة</span><div class="secpk"><button type="button" class="${sh.prod_review?'':'on'}" onclick="setProdReview('${sh.id}',false,this)">المحل يضيف مباشرة</button><button type="button" class="${sh.prod_review?'on':''}" onclick="setProdReview('${sh.id}',true,this)">بموافقتي</button></div></div>
       <div class="w"><span>طلب يوصل أول ما يفتح <small>(الزبون يطلب والمحل مسكّر)</small></span><div class="secpk"><button type="button" class="${sh.accepts_closed?'':'on'}" onclick="setShopSched('${sh.id}','closed',false,this)">مطفي</button><button type="button" class="${sh.accepts_closed?'on':''}" onclick="setShopSched('${sh.id}','closed',true,this)">شغّال</button></div></div>
       <div class="w"><span>حجز بموعد <small>(الزبون يختار اليوم والساعة)</small></span><div class="secpk"><button type="button" class="${sh.accepts_sched?'':'on'}" onclick="setShopSched('${sh.id}','time',false,this)">مطفي</button><button type="button" class="${sh.accepts_sched?'on':''}" onclick="setShopSched('${sh.id}','time',true,this)">شغّال</button></div></div>
@@ -26834,7 +26923,7 @@ async function saveShopTagline(id){
 /* v744: الإدارة تختار مدينة السايق / المحل (عانة · راوة) */
 function cityPickHTML(kind,id,city){
   const cur=CITIES[city]?city:'anah';
-  return `<div class="secpk citypk" onclick="event.stopPropagation()"><i>المدينة:</i>${Object.keys(CITIES).map(k=>`<button type="button" class="${cur===k?'on':''}" onclick="setCity('${kind}','${id}','${k}',this)">${CITIES[k].n}</button>`).join('')}</div>`;
+  return `<div class="secpk citypk" onclick="event.stopPropagation()">${Object.keys(CITIES).map(k=>`<button type="button" class="${cur===k?'on':''}" onclick="setCity('${kind}','${id}','${k}',this)">${CITIES[k].n}</button>`).join('')}</div>`;
 }
 async function setCity(kind,id,c,btn){
   const L=kind==='shop'?(allShops||[]):(allUsers||[]), o=L.find(x=>(x.id===id)||(x.uid===id)); if(!o) return;
@@ -26845,6 +26934,7 @@ async function setCity(kind,id,c,btn){
     await rpc('admin_set_city',{p_kind:kind,p_id:id,p_city:c});
     o.city=c; toast('صار ب'+CITIES[c].n);
     if(btn){ btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn)) }
+    try{ renderAdmin() }catch(_){}   /* v745: القوائم والأرقام فوق تتحدّث حسب المدينة الجديدة */
   }catch(e){ toast('خطأ: '+errMsg(e)) }
 }
 /* v330: الإدارة تختار قسم المحل بالرئيسية */
@@ -33686,7 +33776,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v744', seen={}, n=0, q=[], t=null;
+  var VER='v745', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33943,7 +34033,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v744', t0=Date.now();
+  var VER='v745', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
