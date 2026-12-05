@@ -1107,6 +1107,7 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 #cApp.mkmode .stickybtn::after{display:none}
 #cApp.mkmode .stickybtn{bottom:calc(10px + env(safe-area-inset-bottom))}
 /* v698: شريط «ناقصك …» فوق بالسلة */
+.bl2 .dlv-big{font-size:11.5px;font-weight:700;color:#B84E00}
 .mo5{background:#fff;border:1px solid #ECE5FA;border-radius:18px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 4px 16px rgba(74,31,168,.06)}
 .mo5-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .mo5-top b{font-size:16px;font-weight:900;color:#1B1533;line-height:1.5}
@@ -8429,6 +8430,8 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
 let myFare = null, fareBusy = false;
 
 function fareNow(){ return Number(myFare || SET.deliveryFee || 1250) }
+/* v734: عبد 5/12 — الطلب الچبير أجرته أكثر (فوگ أجرة المسافة، الزيادة للسايق): 75,000 ← +500 · 100,000 ← +1,000 · 200,000 ← +1,500 (settings.dlvBig؛ نفس السيرفر dlv_big_add) */
+function dlvBigAdd(sub){ const b=SET&&SET.dlvBig; if(!Array.isArray(b)) return 0; const t=Number(sub)||0; let a=0, f=-1; b.forEach(x=>{ const fr=Number(x&&x.from)||0; if(fr>0&&t>=fr&&fr>f){ f=fr; a=Number(x.add)||0 } }); return Math.max(0,Math.round(a)) }
 
 let _fareAgain=false;
 async function loadFare(){
@@ -14812,7 +14815,7 @@ async function promoRefresh(force){
 }
 function promoNow(){ return (_pv.key===_pvKey() && _pv.res && _pv.res.ok) ? _pv.res : null }
 function billCalc(sub){
-  const p=promoNow(), svc=svcFee(sub), dlv=fareNow();
+  const p=promoNow(), svc=svcFee(sub), dlv=fareNow()+dlvBigAdd(sub);
   const disc=p?Number(p.discount||0):0, freeD=!!(p&&p.free_delivery);
   const dlvPay=freeD?0:dlv;
   return {sub,svc,dlv,dlvPay,disc,freeD,p,tot:sub-disc+svc+dlvPay,saved:disc+(freeD?dlv:0)};
@@ -14821,7 +14824,7 @@ function billHTML(sub){
   const b=billCalc(sub), full=sub+b.svc+b.dlv;
   return `<div class="bl2"><span>سعر المنتجات</span><b>${sub.toLocaleString()} د.ع</b></div>
     ${svcRow(sub)}
-    <div class="bl2"><span>أجرة التوصيل</span><b>${b.freeD?`<s class="pr-old">${b.dlv.toLocaleString()}</s> <em class="pr-free">مجاني</em>`:b.dlv.toLocaleString()+' د.ع'}</b></div>
+    <div class="bl2"><span>أجرة التوصيل${dlvBigAdd(sub)?` <small class="dlv-big">(طلب چبير +${dlvBigAdd(sub).toLocaleString()})</small>`:''}</span><b>${b.freeD?`<s class="pr-old">${b.dlv.toLocaleString()}</s> <em class="pr-free">مجاني</em>`:b.dlv.toLocaleString()+' د.ع'}</b></div>
     ${b.disc?`<div class="bl2 pr-disc"><span><i class="pr-dtag"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12.6 2.6 21 11l-9.4 9.4L3 12V4.5a1.9 1.9 0 0 1 1.9-1.9z"/><circle cx="8" cy="8" r="1.4"/></svg></i>خصم الكوبون${b.p&&b.p.code?' <em>'+esc(b.p.code)+'</em>':''}</span><b>− ${b.disc.toLocaleString()} د.ع</b></div>`:''}
     <div class="bl2 tot"><span>المجموع الكلي</span><b>${b.saved?`<s class="pr-was">${full.toLocaleString()}</s> `:''}${b.tot.toLocaleString()} د.ع</b></div>
     ${b.saved?`<div class="pr-saved"><span class="pr-spark">🎉</span><div><b>وفّرت ${b.saved.toLocaleString()} د.ع</b><span>على هذا الطلب</span></div></div>`:''}`;
@@ -14857,7 +14860,7 @@ function _promoEst(o){
   const sub=cartSub();
   if(o.kind==='percent'){ let d=Math.round(sub*Number(o.value||0)/100); if(o.max_discount) d=Math.min(d,Number(o.max_discount)); return d }
   if(o.kind==='fixed') return Math.min(Number(o.value||0),sub);
-  if(o.kind==='free_delivery') return fareNow();
+  if(o.kind==='free_delivery') return fareNow()+dlvBigAdd(sub);
   return 0;
 }
 function promoRepaint(){
@@ -18921,11 +18924,11 @@ function cdCalc(){
   const box=document.getElementById('cdCalc'); if(!box) return;
   const am=Number(String((document.getElementById('cdAmount')||{}).value||'').replace(/[^0-9]/g,''))||0;
   if(!am){ box.innerHTML=''; return }
-  const nl=!_cdLoc && _cdNoLoc(), dlv=_cdFare||(nl?(_cdBase||1000):null), N=n=>Number(n).toLocaleString();
+  const nl=!_cdLoc && _cdNoLoc(), big=dlvBigAdd(am), d0=_cdFare||(nl?(_cdBase||1000):null), dlv=d0?d0+big:null, N=n=>Number(n).toLocaleString();
   const fee=Number(SET.extCallFee||500);
   box.innerHTML=`<div class="cd-sum">
     <div class="cd-r"><span>مبلغ الطلب</span><b>${N(am)} د.ع</b></div>
-    <div class="cd-r"><span>التوصيل${nl?' (داخل المنطقة)':''}</span><b>${dlv?N(dlv)+' د.ع':(_cdLoc?'… نحسب':'حدد البيت')}</b></div>
+    <div class="cd-r"><span>التوصيل${nl?' (داخل المنطقة)':''}${big?` <small>(طلب چبير +${N(big)})</small>`:''}</span><b>${dlv?N(dlv)+' د.ع':(_cdLoc?'… نحسب':'حدد البيت')}</b></div>
     <div class="cd-r cd-t"><span>السائق يستلم من الزبون</span><b>${dlv?N(am+dlv)+' د.ع':'—'}</b></div>
     <div class="cd-c">أجرة الاستدعاء عليك: ${N(fee)} د.ع — تنضاف لفاتورتك (بدون عمولة على الأكل)</div>
   </div>`;
@@ -33146,7 +33149,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v733', seen={}, n=0, q=[], t=null;
+  var VER='v734', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -33403,7 +33406,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v733', t0=Date.now();
+  var VER='v734', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
