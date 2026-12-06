@@ -15940,6 +15940,8 @@ function spDrvCom(){ return SET.commissionEnabled ? Number(SET.commissionPerOrde
    نفس جدول اشتريلي (special_orders) بنوع type='parcel' — الأجرة يحسبها السيرفر:
    أعلى أجرة بين المكانين + 250 للسايق، ورسوم الخدمة 250 للتطبيق. ممنوع: فلوس، ذهب، ممنوعات ═══ */
 function isPc(o){ return !!o && o.type==='parcel' }
+/* v760: رسوم خدمة الأمانة 250 للتطبيق دايماً — حتى وقت «الخدمة مجانية» (عبد 7/12) */
+function pcSvc(){ const v=SET&&SET.parcelSvc; return Math.max(0,Number(v!=null?v:250)||0) }
 const PC_BOX='<img class="pc-3d" src="ic3-parcel.webp" alt="" onerror="this.onerror=null;this.src=\'ic3-parcel.png\'">';   /* v759: صندوق ثلاثي الأبعاد مثل أيقونات الأقسام */
 const _PXI=d=>`<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PC_I={
@@ -15975,7 +15977,7 @@ async function openParcel(){
   if(!(await ordGate())) return;
   if(!requireLoc()) return;
   const ml=(me&&me.loc&&me.loc.lat&&!_locDef(me.loc))?{lat:+me.loc.lat,lng:+me.loc.lng,zone:me.loc.zone}:null;
-  _pc={step:1,pickMode:ml?'me':'other',meLoc:ml,pick:ml,pickAddr:'',drop:null,dropAddr:'',rcvName:'',rcvPhone:'',kind:'',desc:'',note:'',photo:'',payer:'sender',fee:null,svc:spSvcFee(),busy:false};
+  _pc={step:1,pickMode:ml?'me':'other',meLoc:ml,pick:ml,pickAddr:'',drop:null,dropAddr:'',rcvName:'',rcvPhone:'',kind:'',desc:'',note:'',photo:'',payer:'sender',fee:null,svc:pcSvc(),busy:false};
   pcPaint(); pcFare();
 }
 function pcRead(){
@@ -16019,7 +16021,7 @@ function pcPaint(){
       <div class="pz-l">منو يدفع الأجرة؟</div>
       <div class="pz-pay">${big(P.payer==='sender',WAL,'أدفع أنا','وقت ما ياخذها السايق',"pcRead();_pc.payer='sender';pcPaint()")}${big(P.payer==='receiver',HAND,'يدفع المستلم','وقت ما توصله',"pcRead();_pc.payer='receiver';pcPaint()")}</div>
       <div class="pc-warn">${PC_I.ban}<span><b>ممنوع:</b> فلوس، ذهب، أي شي ممنوع قانونياً</span></div>`;
-    next=`<div class="pz-sum"><div><small>أجرة التوصيل${P.svc?' + الخدمة':''}</small><b id="pcFee">${P.fee!=null?_pcN(P.fee+P.svc)+' د.ع':'—'}</b></div>
+    next=`<div class="pz-sum"><div><small>التوصيل ${P.fee!=null?_pcN(P.fee):'—'} + الخدمة ${_pcN(P.svc)}</small><b id="pcFee">${P.fee!=null?_pcN(P.fee+P.svc)+' د.ع':'—'}</b></div>
       <button type="button" class="pz-go" onclick="pcSubmit(this)"${P.busy?' disabled':''}>${P.busy?'… جاري الإرسال':'أرسل الأمانة '+ARR}</button></div>`;
   }
   sh.innerHTML=`<div class="spds-in pz">
@@ -16056,8 +16058,8 @@ async function pcFare(){
   const f=async l=>{ try{ return Number(await rpc('calc_fare',{p_lat:l.lat,p_lng:l.lng}))||null }catch(e){ return null } };
   const a=P.pick?await f(P.pick):null, b=P.drop?await f(P.drop):null;
   const base=Math.max(a||0,b||0)||fareNow();
-  P.fee=base+ex; P.svc=spSvcFee();
-  const el=document.getElementById('pcFee'); if(el) el.textContent=_pcN(P.fee+P.svc)+' د.ع';
+  P.fee=base+ex; P.svc=pcSvc();
+  const el=document.getElementById('pcFee'); if(el){ el.textContent=_pcN(P.fee+P.svc)+' د.ع'; const sm=el.previousElementSibling; if(sm&&sm.tagName==='SMALL') sm.textContent='التوصيل '+_pcN(P.fee)+' + الخدمة '+_pcN(P.svc) }
 }
 async function pcPhoto(inp){
   const f=inp&&inp.files&&inp.files[0]; if(!f||!_pc) return;
@@ -34641,7 +34643,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v764', seen={}, n=0, q=[], t=null;
+  var VER='v765', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34898,7 +34900,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v764', t0=Date.now();
+  var VER='v765', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
