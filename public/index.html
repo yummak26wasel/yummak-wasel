@@ -7936,7 +7936,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
         <div class="tchips t5" id="tPick">
           <button type="button" class="tchip" data-v="restaurant" onclick="pickType('restaurant',this)"><i class="tci rs"></i><b>مطعم</b></button>
           <button type="button" class="tchip" data-v="market" onclick="pickType('market',this)"><i class="tci tc-mk"></i><b>سوبر ماركت</b></button>
-          <button type="button" class="tchip" data-v="pharmacy" onclick="pickType('pharmacy',this)"><i class="tci tc-ph"></i><b>مستلزمات طبية</b></button>
+          <button type="button" class="tchip" data-v="pharmacy" onclick="pickType('pharmacy',this)"><i class="tci tc-ph"></i><b>صيدلية</b></button>
           <button type="button" class="tchip" data-v="store" onclick="pickType('store',this)"><i class="tci sm"></i><b>متجر</b></button>
           <button type="button" class="tchip" data-v="cosmetics" onclick="pickType('cosmetics',this)"><i class="tci cs"></i><b>كوزمتك</b></button>
         </div>
@@ -13142,7 +13142,7 @@ function renderCats(){
     ['sweet',      'ic3-sweet.webp', 'حلويات'],
     ['market',     'ic3-market.webp', 'سوبر ماركت'],   /* v379 · v397: سلة التطبيق البنفسجية الحقيقية (من بنر «كل اللي تحتاجه من المتاجر») */
     ['veg',        'ic3-veg.webp',   'مخضر'],   /* v346 */
-    ['pharmacy',   'ic3-pharmacy.webp', 'مستلزمات طبية'],   /* v379 · v380: مستلزمات طبية مو أدوية (الأدوية ممنوع تتوصّل) */
+    ['pharmacy',   'ic3-pharmacy.webp', 'صيدلية'],   /* v749: عبد 6/12 «سويها صيدلية» */   /* v379 · v380: مستلزمات طبية مو أدوية (الأدوية ممنوع تتوصّل) */
     ['store',      'ic3-store.webp', 'متاجر'],
     ['cosmetics',  'ic3-cosmetics.webp',  'كوزمتك']   /* v379: الصورة بدون الكلمة المكتوبة بيها */
   ];
@@ -13154,7 +13154,7 @@ function renderCats(){
   const cab=document.getElementById('catAllBtn'); if(cab) cab.style.display=(cat!=='all')?'inline-flex':'none';
   const t=document.getElementById('listTtl');
   if(t) t.textContent={all:'كل المحلات',restaurant:'المطاعم',cafe:'الكافيهات',store:'المتاجر',
-                       sweet:'الحلويات',cosmetics:'كوزمتك',veg:'المخضر',gifts:'هدايا',market:'سوبر ماركت',pharmacy:'المستلزمات الطبية',
+                       sweet:'الحلويات',cosmetics:'كوزمتك',veg:'المخضر',gifts:'هدايا',market:'سوبر ماركت',pharmacy:'الصيدليات',
                        other:'الخدمات'}[cat]||'كل المحلات';
 }
 /* ══════════ معالج تسجيل السائق — ٨ خطوات ══════════ */
@@ -13800,8 +13800,8 @@ function renderDailyMeals(){
 /* v330: قسم المحل بالرئيسية (مطاعم · حلويات · متاجر · كوزمتك) — الإدارة تختاره من لوحتها.
    إذا الإدارة ما اختارت: حسب نوع المحل بالتسجيل (ونفس البحث بالاسم للحلويات والكوزمتك مثل قبل).
    القسم بس للعرض — قوانين المطعم (الشروط، الأيام المجانية، العمولة) تبقى حسب نوع التسجيل. */
-const SEC_LBL={restaurant:'مطاعم',cafe:'كافيه',sweet:'حلويات',market:'سوبر ماركت',pharmacy:'مستلزمات طبية',store:'متاجر',cosmetics:'كوزمتك',veg:'مخضر'};   /* v346: مخضر · v379: سوبر ماركت وصيدليات */
-const SEC_ONE={restaurant:'مطعم',cafe:'كافيه',sweet:'حلويات',market:'سوبر ماركت',pharmacy:'مستلزمات طبية',store:'متجر',cosmetics:'كوزمتك',veg:'مخضر'};
+const SEC_LBL={restaurant:'مطاعم',cafe:'كافيه',sweet:'حلويات',market:'سوبر ماركت',pharmacy:'صيدلية',store:'متاجر',cosmetics:'كوزمتك',veg:'مخضر'};   /* v346: مخضر · v379: سوبر ماركت وصيدليات */
+const SEC_ONE={restaurant:'مطعم',cafe:'كافيه',sweet:'حلويات',market:'سوبر ماركت',pharmacy:'صيدلية',store:'متجر',cosmetics:'كوزمتك',veg:'مخضر'};
 const SWEET_RE=/حلوي|كيك|دونات|آيس|ايس|شوكولا|معجن|حلا|بوظة/, COSM_RE=/كوزمت|تجميل|مكياج|عطور|كوزمي/, VEG_RE=/مخضر|خضار|خضرو|فواكه|فاكهة/;
 function shopSec(s){ if(!s) return ''; if(SEC_LBL[s.section]) return s.section; return SEC_LBL[s.type]?s.type:'store' }
 function inSec(s,c){
@@ -13932,7 +13932,7 @@ function renderShops(){
     if(ttlWrap) ttlWrap.style.display='none';
     try{ renderRecent() }catch(e){}
     if(HOME_V2 && (shops||[]).length){ box.innerHTML=homeListHTML(); return }   /* v747 */
-    const SECS=[['restaurant','مطاعم قريبة منك'],['cafe','كافيهات'],['sweet','حلويات'],['market','سوبر ماركت'],['veg','مخضر'],['pharmacy','مستلزمات طبية'],['store','متاجر قريبة منك'],['cosmetics','كوزمتك']]
+    const SECS=[['restaurant','مطاعم قريبة منك'],['cafe','كافيهات'],['sweet','حلويات'],['market','سوبر ماركت'],['veg','مخضر'],['pharmacy','صيدليات'],['store','متاجر قريبة منك'],['cosmetics','كوزمتك']]
       .map(([c,t])=>[c,t,shopsRotated(shops.filter(s=>shopSec(s)===c)).slice(0,6)]).filter(x=>x[2].length);
     if(!SECS.length){
       /* v324: المحلات بعدها تنجاب — هيكل تحميل بدل «ماكو محلات» */
@@ -33907,7 +33907,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v748', seen={}, n=0, q=[], t=null;
+  var VER='v749', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34164,7 +34164,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v748', t0=Date.now();
+  var VER='v749', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
