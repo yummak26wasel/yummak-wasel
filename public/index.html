@@ -100,6 +100,13 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .apk-f:not(:empty){position:sticky;bottom:0;margin-top:10px;padding-top:10px;background:var(--card,#fff);border-top:1px dashed #E6E1F0}
 .apk-sel{display:flex;align-items:center;justify-content:space-between;gap:10px}.apk-sel>b{font-size:14.5px;font-weight:900;color:#1F1640;min-width:0}
 .apk-st{display:flex;align-items:center;gap:10px;flex:none}.apk-st button{width:38px;height:38px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#5B1FC8;font:900 20px/1 Cairo,sans-serif}.apk-st button:disabled{opacity:.35}.apk-st b{min-width:22px;text-align:center;font-size:18px;font-weight:900}
+.apk-cu{margin:0 0 6px;padding:12px;border-radius:14px;background:#F6F2FF;border:1.5px solid #E4DAFB}.apk-cu>b{display:block;margin-bottom:8px;font-size:13.5px;font-weight:900;color:#3B1A8F}
+.apk-cu-r{display:flex;gap:8px}.apk-cu-r input{min-width:0;height:44px;border-radius:12px;border:1.5px solid #D9CEF5;background:#fff;padding:0 12px;font:700 14.5px Cairo,Tahoma,sans-serif;color:#1F1640}.apk-cu-r input:focus{outline:none;border-color:#5B1FC8}
+.apk-cu-r #apkCN{flex:1}.apk-cu-r #apkCP{width:96px;flex:none;text-align:center}
+.apk-or{display:flex;align-items:center;gap:8px;margin:10px 0 8px;color:#8A83A3;font-size:12.5px;font-weight:800}.apk-or:before,.apk-or:after{content:"";flex:1;height:1px;background:#E6E1F0}
+.apk-low{margin-top:10px;padding:10px;border-radius:12px;background:#FEF3F2;color:#B42318;font-size:13px;font-weight:800;text-align:center}
+.add-cu{display:block;margin-top:2px;font-size:11.5px;font-weight:800;color:#8A6D00}
+html[data-theme=dark] .apk-cu{background:rgba(255,255,255,.05);border-color:#3a3156}html[data-theme=dark] .apk-cu>b{color:#ddd}html[data-theme=dark] .apk-cu-r input{background:#1f1a30;border-color:#3a3156;color:#eee}
 .apk .spk-b>i.ck{transform:none;color:#5B1FC8;font-weight:900}.apk .sb5-ok{margin-top:10px}.apk .ioq-m{margin-top:8px}
 .add-ic{font-size:22px;font-weight:900;color:#5B1FC8!important}.trk-sm{display:block;font-size:11.5px;font-weight:700;color:var(--mut,#8A83A3)}
 .add-box{margin:8px 0 4px;display:flex;flex-direction:column;gap:6px}
@@ -19425,7 +19432,7 @@ async function apkOpen(oid,mode){
   _apk={oid:String(oid),mode,q:'',open:null,sel:null,n:1,msg:'',sh,busy:false};
   try{ const c=document.getElementById('chatSheet'); if(c) c.classList.remove('on') }catch(e){}
   let el=document.getElementById('apkSheet'); if(!el){ el=document.createElement('div'); el.id='apkSheet'; el.className='wgsh'; el.addEventListener('click',e=>{ if(e.target===el) apkClose() }); document.body.appendChild(el) }
-  el.innerHTML=`<div class="wgcard spk apk"><button class="wgx" onclick="apkClose()" aria-label="سكّر">×</button><h3>${mode==='shop'?'＋ ضيف مادة بطلب الزبون':'＋ ضيف شي للطلب'}</h3><small class="apk-s">${mode==='shop'?'توصل للزبون يوافق، وبعدها تنضاف والمبلغ يتحدث وحده':'تنضاف لطلبك والمبلغ يتحدث وحده — والمحل يوصله إشعار'}</small><div class="spk-l"><div class="spk-e">… لحظة</div></div><div class="apk-f"></div></div>`;
+  el.innerHTML=`<div class="wgcard spk apk"><button class="wgx" onclick="apkClose()" aria-label="سكّر">×</button><h3>${mode==='shop'?'＋ ضيف مادة بطلب الزبون':'＋ ضيف شي للطلب'}</h3><small class="apk-s">${mode==='shop'?'توصل للزبون يوافق، وبعدها تنضاف والمبلغ يتحدث وحده':'تنضاف لطلبك والمبلغ يتحدث وحده — والمحل يوصله إشعار'}</small>${mode==='shop'?`<div class="apk-cu"><b>✍️ اكتب اللي يريده الزبون وسعره</b><div class="apk-cu-r"><input id="apkCN" maxlength="60" placeholder="اسم المادة — مثلاً: كيس ثلج" autocomplete="off" oninput="_apkCu()"><input id="apkCP" inputmode="numeric" maxlength="9" placeholder="السعر" autocomplete="off" oninput="_apkCu()"></div></div><div class="apk-or"><span>أو اختار من قائمتك</span></div>`:''}<div class="spk-l"><div class="spk-e">… لحظة</div></div><div class="apk-f"></div></div>`;
   el.classList.add('on');
   if(mode!=='shop'){ try{ if(sh.menu_n>0 && !_lmHave(sh)) await _lmLoad(sh) }catch(e){} }
   _apkPaint();
@@ -19446,29 +19453,46 @@ function _apkPaint(){
   const rh=rows||'<div class="spk-e">ما لگينا شي بهذا الاسم</div>', rw=box.querySelector('.spk-rows');
   if(rw && document.getElementById('apkQ')) rw.innerHTML=rh;
   else box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="apkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_apk.q)}" oninput="_apk.q=this.value;_apkPaint()"><div class="spk-rows">${rh}</div></div>`;
-  const f=box.querySelector('.apk-f'); const sl=_apk.sel;
-  if(!sl){ f.innerHTML=''; return }
-  const p=(_apk.sh.products||[]).find(x=>String(x.id)===sl.pid); if(!p){ f.innerHTML=''; return }
-  const z=sl.size?pSizes(p).find(y=>y.n===sl.size):null, unit=Number(z?z.p:p.price), n=_apk.n, nm=(p.name||'')+(z?' ('+z.n+')':'');
-  f.innerHTML=`<div class="apk-sel"><b>${esc(nm)}</b><div class="apk-st"><button type="button" onclick="_apk.n=Math.max(1,_apk.n-1);_apkPaint()"${n<=1?' disabled':''}>−</button><b>${n}</b><button type="button" onclick="_apk.n=Math.min(20,_apk.n+1);_apkPaint()"${n>=20?' disabled':''}>+</button></div></div>
-    ${_apk.mode==='shop'?`<textarea id="apkM" class="ioq-m" rows="1" maxlength="160" placeholder="اكتب للزبون (اختياري) — مثلاً: مثل ما طلبت بالرسائل" oninput="_apk.msg=this.value">${esc(_apk.msg||'')}</textarea>`:''}
-    <button type="button" class="sb5-ok" onclick="apkGo(this)">${_apk.mode==='shop'?'دز للزبون يوافق':'ضيف للطلب'} · +${(unit*n).toLocaleString()} د.ع</button>`;
+  _apkFoot();
 }
-function _apkTap(pid){ const p=(_apk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return;
+function _apkNum(v){ return Number(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g,''))||0 }
+function _apkCu(){
+  const nm=((document.getElementById('apkCN')||{}).value||'').trim(), pr=_apkNum((document.getElementById('apkCP')||{}).value);
+  const was=_apk.sel&&_apk.sel.custom;
+  if(nm.length>=2 && pr>0){ if(!was) _apk.n=1; _apk.sel={custom:true,name:nm,price:pr} }
+  else if(was) _apk.sel=null;
+  if(!was && _apk.sel && _apk.sel.custom){ _apk.open=null; const el=document.getElementById('apkSheet'); if(el){ el.querySelectorAll('.spk-r.op').forEach(r=>r.classList.remove('op')); el.querySelectorAll('.spk-b>i.ck').forEach(i=>{ i.classList.remove('ck'); i.textContent='‹' }); el.querySelectorAll('.apk-sz').forEach(z=>z.remove()) } }
+  _apkFoot();
+}
+function _apkFoot(){
+  const el=document.getElementById('apkSheet'); if(!el||!_apk) return; const f=el.querySelector('.apk-f'); if(!f) return; const sl=_apk.sel;
+  if(!sl){ f.innerHTML=''; return }
+  let unit, nm;
+  if(sl.custom){ unit=Number(sl.price); nm=sl.name }
+  else { const p=(_apk.sh.products||[]).find(x=>String(x.id)===sl.pid); if(!p){ f.innerHTML=''; return }
+    const z=sl.size?pSizes(p).find(y=>y.n===sl.size):null; unit=Number(z?z.p:p.price); nm=(p.name||'')+(z?' ('+z.n+')':'') }
+  const n=_apk.n, low=sl.custom&&unit<250;
+  f.innerHTML=`<div class="apk-sel"><b>${esc(nm)}</b><div class="apk-st"><button type="button" onclick="_apk.n=Math.max(1,_apk.n-1);_apkFoot()"${n<=1?' disabled':''}>−</button><b>${n}</b><button type="button" onclick="_apk.n=Math.min(20,_apk.n+1);_apkFoot()"${n>=20?' disabled':''}>+</button></div></div>
+    ${_apk.mode==='shop'?`<textarea id="apkM" class="ioq-m" rows="1" maxlength="160" placeholder="اكتب للزبون (اختياري) — مثلاً: مثل ما طلبت بالرسائل" oninput="_apk.msg=this.value">${esc(_apk.msg||'')}</textarea>`:''}
+    ${low?'<div class="apk-low">السعر لازم 250 د.ع أو أكثر</div>':`<button type="button" class="sb5-ok" onclick="apkGo(this)">${_apk.mode==='shop'?'دز للزبون يوافق':'ضيف للطلب'} · +${(unit*n).toLocaleString()} د.ع</button>`}`;
+}
+function _apkCuClr(){ ['apkCN','apkCP'].forEach(k=>{ const e=document.getElementById(k); if(e) e.value='' }) }
+function _apkTap(pid){ const p=(_apk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return; _apkCuClr(); if(_apk.sel&&_apk.sel.custom) _apk.sel=null;
   if(pSizes(p).filter(z=>!z.out).length){ _apk.open=String(_apk.open)===pid?null:pid; _apkPaint(); return }
   _apk.sel={pid,size:null}; _apk.n=1; _apkPaint(); setTimeout(()=>{ try{ document.querySelector('#apkSheet .apk-f').scrollIntoView({block:'nearest'}) }catch(e){} },30) }
-function _apkPick(pid,size){ _apk.sel={pid,size}; _apk.n=1; _apkPaint(); setTimeout(()=>{ try{ document.querySelector('#apkSheet .apk-f').scrollIntoView({block:'nearest'}) }catch(e){} },30) }
+function _apkPick(pid,size){ _apkCuClr(); _apk.sel={pid,size}; _apk.n=1; _apkPaint(); setTimeout(()=>{ try{ document.querySelector('#apkSheet .apk-f').scrollIntoView({block:'nearest'}) }catch(e){} },30) }
 async function apkGo(btn){
   if(!_apk||!_apk.sel||_apk.busy) return; const a=_apk, o=(myOrders||[]).find(x=>String(x.id)===a.oid); if(!o) return;
-  const p=(a.sh.products||[]).find(x=>String(x.id)===a.sel.pid), z=a.sel.size&&p?pSizes(p).find(y=>y.n===a.sel.size):null, nm=((p&&p.name)||'')+(z?' ('+z.n+')':''), unit=Number(z?z.p:((p&&p.price)||0));
+  const cu=!!a.sel.custom, p=cu?null:(a.sh.products||[]).find(x=>String(x.id)===a.sel.pid), z=a.sel.size&&p?pSizes(p).find(y=>y.n===a.sel.size):null, nm=cu?a.sel.name:((p&&p.name)||'')+(z?' ('+z.n+')':''), unit=cu?Number(a.sel.price):Number(z?z.p:((p&&p.price)||0));
   a.busy=true; const t0=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
   try{
     const no=o.order_no?(' #'+o.order_no):'', d={type:'status', order_id:a.oid};
     if(a.mode==='shop'){
       const msg=((document.getElementById('apkM')||{}).value||'').trim();
-      const r=await rpc('shop_item_add_propose',{p_order:a.oid,p_pid:a.sel.pid,p_size:a.sel.size||null,p_qty:a.n,p_msg:msg||null})||{};
-      const cu=r.customer||o.customerUid; if(cu) pushTo(cu,'🛒 المحل يريد يضيف لطلبك','«'+(r.name||nm)+'» ×'+a.n+' · +'+(Number(r.price||unit)*a.n).toLocaleString()+' د.ع — وافق أو ارفض',d);
-      o.add_props=[...(o.add_props||[]),{id:r.id,pid:a.sel.pid,size:a.sel.size||null,name:r.name||nm,price:Number(r.price||unit),img:(z&&z.img)||(p&&p.img)||'',qty:a.n,msg:msg||null,status:'pending',exp:r.exp||new Date(Date.now()+300000).toISOString()}];
+      const r=cu?(await rpc('shop_item_add_custom',{p_order:a.oid,p_name:nm,p_price:unit,p_qty:a.n,p_msg:msg||null})||{})
+                :(await rpc('shop_item_add_propose',{p_order:a.oid,p_pid:a.sel.pid,p_size:a.sel.size||null,p_qty:a.n,p_msg:msg||null})||{});
+      const cuid=r.customer||o.customerUid; if(cuid) pushTo(cuid,'🛒 المحل يريد يضيف لطلبك','«'+(r.name||nm)+'» ×'+a.n+' · +'+(Number(r.price||unit)*a.n).toLocaleString()+' د.ع — وافق أو ارفض',d);
+      o.add_props=[...(o.add_props||[]),{id:r.id,pid:cu?undefined:a.sel.pid,custom:cu||undefined,size:a.sel.size||null,name:r.name||nm,price:Number(r.price||unit),img:(z&&z.img)||(p&&p.img)||'',qty:a.n,msg:msg||null,status:'pending',exp:r.exp||new Date(Date.now()+300000).toISOString()}];
       apkClose(); toast('انرسل للزبون ✓ — ننتظر موافقته'); try{ renderOrdDet() }catch(_){}
     }else{
       const r=await rpc('cust_item_add',{p_order:a.oid,p_pid:a.sel.pid,p_size:a.sel.size||null,p_qty:a.n})||{};
@@ -19490,7 +19514,7 @@ async function addAnswer(oid,id,ok,btn){
     try{ if(r.owner) __sendPush({user_id:r.owner},tt,bb,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,bb,d) }catch(e){}
     if(ok&&r.driver) try{ pushTo(r.driver,'تغيّر الطلب'+no,bb,d) }catch(e){}
     a.status=ok?'ok':'no';
-    if(ok){ o.items=[...(o.items||[]),{pid:a.pid,name:a.name,price:Number(a.price||0),qty:Number(a.qty||1),size:a.size||null,img:a.img||'',added:true,added_by:'shop'}];
+    if(ok){ o.items=[...(o.items||[]),{pid:a.pid,custom:a.custom||undefined,name:a.name,price:Number(a.price||0),qty:Number(a.qty||1),size:a.size||null,img:a.img||'',added:true,added_by:'shop'}];
       if(r.total!=null) o.total=Number(r.total); if(r.items_total!=null){ o.sub=Number(r.items_total); o.items_total=Number(r.items_total) } }
     toast(ok?'انضافت لطلبك ✓':'تمام — ما انضافت'); try{ renderTrack() }catch(_){}
   }catch(e){ toast(errMsg(e)); if(btn) btn.disabled=false }
@@ -19502,7 +19526,7 @@ function addCustHTML(o){
   const cards=A.map(a=>{ const pct=Math.max(0,Math.min(100,(Date.parse(a.exp)-Date.now())/3000));
     return `<div class="sb5-card sb5-prop"><div class="sb5-bar"><i data-expbar="${esc(a.exp)}" style="width:${pct}%"></i></div>
       <div class="sb6-h"><span><b>المحل يريد يضيف لطلبك</b><small>${a.msg?'«'+esc(a.msg)+'»':'مثل ما طلبت بالرسائل'}</small></span><span class="sb5-tm">${_PCI.clock}<b data-exp="${esc(a.exp)}">${_mmss(a.exp)}</b></span></div>
-      <div class="sb6-it">${th(a.img)}<span><b>${esc(a.name||'')} ×${Number(a.qty||1)}</b><i>+${(Number(a.price||0)*Number(a.qty||1)).toLocaleString()} د.ع</i></span></div>
+      <div class="sb6-it">${th(a.img)}<span><b>${esc(a.name||'')} ×${Number(a.qty||1)}</b><i>+${(Number(a.price||0)*Number(a.qty||1)).toLocaleString()} د.ع</i>${a.custom?`<small class="add-cu">مو بالقائمة — السعر كتبه المحل${Number(a.qty||1)>1?' ('+Number(a.price).toLocaleString()+' للواحدة)':''}</small>`:''}</span></div>
       <div class="sb6-ab"><button type="button" class="ok" onclick="addAnswer('${o.id}','${esc(a.id)}',true,this)">موافق، ضيفها</button><button type="button" class="no" onclick="addAnswer('${o.id}','${esc(a.id)}',false,this)">لا، ما أريد</button></div>
       <div class="sb5-ft">إذا ما جاوبت خلال 5 دقايق، ما تنضاف</div></div>` }).join('');
   const row=_addCan(o)?`<div class="trk-row" onclick="apkOpen('${o.id}','cust')"><div class="ic add-ic">＋</div><div class="tx">ضيف شي للطلب<small class="trk-sm">ينحسب بالمبلغ وحده — بدل ما تكتبه بالرسائل</small></div><span class="arw">‹</span></div>`:'';
@@ -19667,7 +19691,7 @@ function ioBtnHTML(o,ix,i){
   if(i.gone || pst==='pending') return '';
   /* 4/12 عبد اختار «2 دوائر»: دائرة ✓ كبيرة، و«خلصت؟» دائرة ✕ صغيرة تحتها */
   const ck=_ckCan(o)?`<button type="button" class="cb ck${i.ok?' on':''}" onclick="ioChk(${ix},this)" aria-label="${i.ok?'جاهزة':'جهّزتها'}"><b>✓</b><small>${i.ok?'جاهزة':'جهّزتها'}</small></button>`:'';
-  const out=(!i.sub_from && !i.ok && _ioCan(o))?`<button type="button" class="cb x" onclick="ioOpen(${ix})" aria-label="خلصت"><b>✕</b><small>خلصت؟</small></button>`:'';
+  const out=(!i.sub_from && !i.ok && !i.custom && _ioCan(o))?`<button type="button" class="cb x" onclick="ioOpen(${ix})" aria-label="خلصت"><b>✕</b><small>خلصت؟</small></button>`:'';
   return (ck||out)?`<div class="io-out io-cir">${ck}${out}</div>`:'';
 }
 function _ckTxt(o){ const L=(o.items||[]).filter(x=>x&&!x.gone), k=L.filter(x=>x.ok).length; return k?`<span class="odt-ck">✓ ${k} من ${L.length}</span>`:'' }
@@ -34617,7 +34641,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v762', seen={}, n=0, q=[], t=null;
+  var VER='v763', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34874,7 +34898,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v762', t0=Date.now();
+  var VER='v763', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
