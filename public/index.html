@@ -100,7 +100,7 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .apk-f:not(:empty){position:sticky;bottom:0;margin-top:10px;padding-top:10px;background:var(--card,#fff);border-top:1px dashed #E6E1F0}
 .apk-sel{display:flex;align-items:center;justify-content:space-between;gap:10px}.apk-sel>b{font-size:14.5px;font-weight:900;color:#1F1640;min-width:0}
 .apk-st{display:flex;align-items:center;gap:10px;flex:none}.apk-st button{width:38px;height:38px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#5B1FC8;font:900 20px/1 Cairo,sans-serif}.apk-st button:disabled{opacity:.35}.apk-st b{min-width:22px;text-align:center;font-size:18px;font-weight:900}
-.apk .sb5-ok{margin-top:10px}.apk .ioq-m{margin-top:8px}
+.apk .spk-b>i.ck{transform:none;color:#5B1FC8;font-weight:900}.apk .sb5-ok{margin-top:10px}.apk .ioq-m{margin-top:8px}
 .add-ic{font-size:22px;font-weight:900;color:#5B1FC8!important}.trk-sm{display:block;font-size:11.5px;font-weight:700;color:var(--mut,#8A83A3)}
 .add-box{margin:8px 0 4px;display:flex;flex-direction:column;gap:6px}
 .add-btn{width:100%;height:46px;border-radius:14px;border:1.5px dashed #B9A6EE;background:#FBF9FF;color:#5B1FC8;font:900 14.5px Cairo,Tahoma,sans-serif;cursor:pointer}
@@ -16989,6 +16989,18 @@ function trkCopyFB(t,done){
   }catch(e){ toast('ما گدرنا ننسخ الرمز') }
 }
 function renderTrack(){
+  const box=document.getElementById('trackBox');
+  const ae=document.activeElement;
+  if(box && ae && ae.id && ae.id.indexOf('prp_')===0 && box.contains(ae)){
+    if(!ae._rtq){ ae._rtq=1; ae.addEventListener('blur',()=>setTimeout(()=>{ try{ renderTrack() }catch(e){} },250),{once:true}) }
+    return;
+  }
+  const kp={}; if(box) box.querySelectorAll('textarea[id^="prp_"]').forEach(t=>{ if(t.value) kp[t.id]=t.value });
+  const r=_renderTrack0();
+  for(const k in kp){ const t=document.getElementById(k); if(t && !t.value) t.value=kp[k] }
+  return r;
+}
+function _renderTrack0(){
   const box=document.getElementById('trackBox'); if(!box||!trkId)return;
   if(String(trkId).indexOf('sp:')===0) return renderSpTrack(box, String(trkId).slice(3));
   const o=(myOrders||[]).find(x=>x.id===trkId);
@@ -19295,7 +19307,7 @@ function chatHTML(o,me2){
   const L=_chatOf(o), open=_chatOpen(o); if(!L.length && !open) return '';
   return `<div class="och">
     <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}"><p>${esc(m.t||'')}</p><span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
-    ${open?`<div class="och-in"><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')chatSend('${o.id}','${me2}')"><button type="button" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
+    ${open?`<div class="och-in"><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
 }
 /* v634: عبد 30/11 — «ما يكدر يضغط على الصورة وتكبر» (لوحة المحل): تضغط صورة المادة تطلع كبيرة ويّا اسمها الكامل. ضغطتين = تكبير أكثر */
 function imgView(src,name){
@@ -19320,15 +19332,26 @@ function chatOpen(oid,me2){
 }
 function chatPaint(oid,me2){
   const el=document.getElementById('chatSheet'); if(!el) return; const o=(myOrders||[]).find(x=>String(x.id)===String(oid)); if(!o) return;
-  const keep=(document.getElementById('och_'+oid)||{}).value||'';
+  /* 7/12 عبد: «الرسائل مرات اكتب بس متكتب» — كل تحديث للطلب كان يبني المربع من جديد فيسكّر الكيبورد. هسه: المربع يبقى وبس الرسائل تتحدث */
+  const i0=document.getElementById('och_'+oid);
+  if(i0 && el.contains(i0) && _chatOpen(o)){
+    const tmp=document.createElement('div'); tmp.innerHTML=chatHTML(o,me2);
+    const nl=tmp.querySelector('.och-l'), ol=el.querySelector('.och-l');
+    if(nl&&ol&&ol.innerHTML!==nl.innerHTML){ const bot=ol.scrollHeight-ol.scrollTop-ol.clientHeight<60; ol.innerHTML=nl.innerHTML; if(bot) ol.scrollTop=ol.scrollHeight }
+    if(!_addCan(o)){ const tp=el.querySelector('.och-tip'); if(tp) tp.remove() }
+    try{ localStorage.setItem('chs_'+oid, String(Date.now())) }catch(e){}
+    return;
+  }
+  const keep=(i0||{}).value||'';
   el.innerHTML=`<div class="wgcard"><button class="wgx" onclick="document.getElementById('chatSheet').classList.remove('on')" aria-label="سكّر">×</button><h3>💬 ${me2==='shop'?'الزبون':'المحل'}${o.order_no||o.orderNo?' · طلب #'+esc(String(o.order_no||o.orderNo)):''}</h3>${_addCan(o)?(me2==='shop'?`<div class="och-tip">الزبون طلب يضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','shop')">＋ ضيفه للطلب</button> حتى ينحسب بالمبلغ</div>`:`<div class="och-tip">تريد تضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','cust')">＋ ضيفه بنفسك</button> حتى ينحسب بالمبلغ صح</div>`):''}${chatHTML(o,me2)}</div>`;
   const inp=document.getElementById('och_'+oid); if(inp&&keep) inp.value=keep;
   const l=el.querySelector('.och-l'); if(l) l.scrollTop=l.scrollHeight;
   try{ localStorage.setItem('chs_'+oid, String(Date.now())) }catch(e){}
 }
+let _chBusy=false;
 async function chatSend(oid,me2){
-  const inp=document.getElementById('och_'+oid); const t=((inp||{}).value||'').trim(); if(!t) return;
-  if(inp){ inp.disabled=true }
+  const inp=document.getElementById('och_'+oid); const t=((inp||{}).value||'').trim(); if(!t||_chBusy) return;
+  _chBusy=true; if(inp){ inp.value=''; try{ inp.focus() }catch(_){} }
   try{
     const r=await rpc('order_chat_send',{p_order:oid,p_text:t})||{};
     const L=(me2==='shop'?(myOrders||[]):(myOrders||[])).find(x=>x.id===oid);
@@ -19338,8 +19361,8 @@ async function chatSend(oid,me2){
     else { const d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no); try{ if(r.owner) __sendPush({user_id:r.owner},tt,t,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,t,d) }catch(e){} }
     try{ chatPaint(oid,me2) }catch(_){}
     if(me2==='shop'){ try{ renderOrdDet() }catch(_){} } else { try{ renderTrack() }catch(_){} }
-    setTimeout(()=>{ const i2=document.getElementById('och_'+oid); if(i2){ i2.value=''; i2.disabled=false; i2.focus() } },60);
-  }catch(e){ toast(errMsg(e)); if(inp) inp.disabled=false }
+  }catch(e){ toast(errMsg(e)); const i2=document.getElementById('och_'+oid); if(i2 && !i2.value.trim()) i2.value=t }
+  finally{ _chBusy=false }
 }
 /* 3/12 عبد: «خليني أشوف صور الأيتمات كمسؤول» — صورة كل مادة بتفاصيل الطلب عند الإدارة (اضغط تكبر). الإدارة عندها منيو كل المحلات (allShops) */
 function _aoItImg(o,i){ try{ const sid=o.shopId||o.shop_id; const sh=(allShops||[]).find(s=>s.id===sid)||(shops||[]).find(s=>s.id===sid); const p=((sh&&sh.products)||[]).find(x=>String(x.id)===String(i.pid)); if(!p) return i.img||''; return _varImgOps(p,i) }catch(e){ return i.img||'' } }
@@ -19419,8 +19442,10 @@ function _apkPaint(){
   const box=el.querySelector('.wgcard'); const L=_apkList();
   const rows=L.map(p=>{ const sz=pSizes(p).filter(z=>!z.out), op=String(_apk.open)===String(p.id), on=_apk.sel&&String(_apk.sel.pid)===String(p.id)&&!sz.length;
     const pr=sz.length?('من '+Math.min(...sz.map(z=>Number(z.p))).toLocaleString()):Number(p.price).toLocaleString();
-    return `<div class="spk-r${op||on?' op':''}"><button type="button" class="spk-b" onclick="_apkTap('${esc(String(p.id))}')"><span class="spk-im">${p.img?`<img src="${esc(tImg?tImg(p.img):p.img)}" alt="" loading="lazy">`:'🛍️'}</span><span class="spk-t"><b>${esc(p.name||'')}</b><em>${pr} د.ع</em></span><i>${on?'✓':'‹'}</i></button>${op&&sz.length?`<div class="apk-sz">${sz.map(z=>`<button type="button" class="${_apk.sel&&_apk.sel.pid===String(p.id)&&_apk.sel.size===z.n?'on':''}" onclick="_apkPick('${esc(String(p.id))}','${esc(z.n)}')">${esc(z.n)} · ${Number(z.p).toLocaleString()}</button>`).join('')}</div>`:''}</div>` }).join('');
-  box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="apkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_apk.q)}" oninput="_apk.q=this.value;_apkPaint();const i=document.getElementById('apkQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)">${rows||'<div class="spk-e">ما لگينا شي بهذا الاسم</div>'}</div>`;
+    return `<div class="spk-r${op||on?' op':''}"><button type="button" class="spk-b" onclick="_apkTap('${esc(String(p.id))}')"><span class="spk-im">${p.img?`<img src="${esc(tImg?tImg(p.img):p.img)}" alt="" loading="lazy">`:'🛍️'}</span><span class="spk-t"><b>${esc(p.name||'')}</b><em>${pr} د.ع</em></span><i${on?' class="ck"':''}>${on?'✓':'‹'}</i></button>${op&&sz.length?`<div class="apk-sz">${sz.map(z=>`<button type="button" class="${_apk.sel&&_apk.sel.pid===String(p.id)&&_apk.sel.size===z.n?'on':''}" onclick="_apkPick('${esc(String(p.id))}','${esc(z.n)}')">${esc(z.n)} · ${Number(z.p).toLocaleString()}</button>`).join('')}</div>`:''}</div>` }).join('');
+  const rh=rows||'<div class="spk-e">ما لگينا شي بهذا الاسم</div>', rw=box.querySelector('.spk-rows');
+  if(rw && document.getElementById('apkQ')) rw.innerHTML=rh;
+  else box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="apkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_apk.q)}" oninput="_apk.q=this.value;_apkPaint()"><div class="spk-rows">${rh}</div></div>`;
   const f=box.querySelector('.apk-f'); const sl=_apk.sel;
   if(!sl){ f.innerHTML=''; return }
   const p=(_apk.sh.products||[]).find(x=>String(x.id)===sl.pid); if(!p){ f.innerHTML=''; return }
@@ -19508,7 +19533,7 @@ async function propReply(oid,ix,btn){
     if(L){ const c=_chatOf(L).slice(); c.push({f:'cust',t,at:new Date().toISOString()}); L.shop_chat=c; (L.items||[]).forEach(it=>{ if(it&&!it.gone&&it.prop&&it.prop.kind==='msg'&&['pending','expired'].includes(it.prop.status)) it.prop={...it.prop,status:'replied',reply:t} }) }
     const no=r.order_no?(' #'+r.order_no):'', d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no);
     try{ if(r.owner) __sendPush({user_id:r.owner},tt,t,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,t,d) }catch(e){}
-    toast('انرسل للماركت ✓'); try{ renderTrack() }catch(_){}
+    if(el) el.value=''; toast('انرسل للماركت ✓'); try{ renderTrack() }catch(_){}
   }catch(e){ toast(errMsg(e)); if(btn){ btn.disabled=false; btn.textContent='دز' } }
 }
 function propCardsHTML(o){
@@ -19572,8 +19597,9 @@ function _spkPaint(){
   const rows=L.map(p=>{ const sz=pSizes(p).filter(z=>!z.out), op=String(_spk.open)===String(p.id);
     const pr=sz.length?('من '+Math.min(...sz.map(z=>Number(z.p))).toLocaleString()):Number(p.price).toLocaleString();
     return `<div class="spk-r${op?' op':''}"><button type="button" class="spk-b" onclick="_spkTap('${esc(String(p.id))}')"><span class="spk-im">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'🛍️'}</span><span class="spk-t"><b>${esc(p.name||'')}</b><em>${pr} د.ع</em></span><i>‹</i></button>${op&&sz.length?`<div class="spk-z">${sz.map(z=>`<button type="button" onclick="_spkGo('${esc(String(p.id))}','${esc(z.n)}')">${esc(z.n)} · ${Number(z.p).toLocaleString()}</button>`).join('')}</div>`:''}</div>` }).join('');
-  const keep=(document.getElementById('spkQ')||{}).value;
-  box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="spkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_spk.q)}" oninput="_spk.q=this.value;_spkPaint();const i=document.getElementById('spkQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)">${rows||'<div class="spk-e">ما لگينا مادة بهذا الاسم</div>'}</div>`;
+  const rh=rows||'<div class="spk-e">ما لگينا مادة بهذا الاسم</div>', rw=box.querySelector('.spk-rows');
+  if(rw && document.getElementById('spkQ')){ rw.innerHTML=rh; return }
+  box.querySelector('.spk-l').outerHTML=`<div class="spk-l"><input id="spkQ" class="spk-q" type="search" placeholder="🔍 دوّر بالاسم…" value="${esc(_spk.q)}" oninput="_spk.q=this.value;_spkPaint()"><div class="spk-rows">${rh}</div></div>`;
 }
 function _spkTap(pid){ const p=(_spk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return; if(pSizes(p).filter(z=>!z.out).length){ _spk.open=String(_spk.open)===pid?null:pid; _spkPaint(); return } _spkGo(pid,null) }
 async function _spkGo(pid,size){
@@ -34591,7 +34617,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v761', seen={}, n=0, q=[], t=null;
+  var VER='v762', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34848,7 +34874,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v761', t0=Date.now();
+  var VER='v762', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
