@@ -1236,7 +1236,7 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 #cApp #p_home .secats .secmap{display:inline-flex;align-items:center;gap:5px}
 #cApp #p_home #catCards.catrow{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px 0;overflow:visible;padding:2px 0 4px;margin:0 0 6px}
 #cApp #p_home #catCards .catc,#cApp #p_home #catCards .catc.on{flex:0 0 20%!important;width:20%!important;gap:7px;position:relative}
-#cApp #p_home #catCards .catc img{width:62px;height:62px;padding:12px;border-radius:18px}
+#cApp #p_home #catCards .catc img{width:62px;height:62px;padding:6px;border-radius:18px}   /* v748: الأيقونات الجديدة أكبر شوية */
 #cApp #p_home #catCards .catc span{font-size:12px;text-align:center;line-height:1.35;padding:0 2px}
 #cApp #p_home #catCards .catc .cat-x{top:-4px;left:calc(50% - 38px)}
 .sr-hd{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px}
@@ -13134,17 +13134,17 @@ function bnAuto(){
 function bnScroll(){ bScroll() }
 
 function renderCats(){
-  const C=[
+  const C=[   /* v748: أيقونات الأقسام الجديدة (ic3-*) من عبد 6/12 */
     /* v346: شلنا «الكل» — تضغط القسم المختار مرة ثانية (علامة ✕) وترجع لكل المحلات */
-    ['special',    'cat-buy-1.webp', 'اشتريلي'],   /* v628: عبد 30/11 — اشتريلي أول قسم */
-    ['restaurant', 'cat-food-1.webp','مطاعم'],   /* v586: webp صغيرة (‎~5KB) بدل png (‎40–150KB) — بالنت الضعيف أيقونات الرئيسية جانت تطلع فارغة */
-    ['cafe',       'cat-cafe.webp',  'كافيه'],   /* v513: قسم الكافيهات */
-    ['sweet',      'cat-sweet-1.webp', 'حلويات'],
-    ['market',     'cat-market-4.webp', 'سوبر ماركت'],   /* v379 · v397: سلة التطبيق البنفسجية الحقيقية (من بنر «كل اللي تحتاجه من المتاجر») */
-    ['veg',        'cat-veg.webp',   'مخضر'],   /* v346 */
-    ['pharmacy',   'cat-medsup.webp', 'مستلزمات طبية'],   /* v379 · v380: مستلزمات طبية مو أدوية (الأدوية ممنوع تتوصّل) */
-    ['store',      'cat-store-1.webp', 'متاجر'],
-    ['cosmetics',  'cat-cosm-2.webp',  'كوزمتك']   /* v379: الصورة بدون الكلمة المكتوبة بيها */
+    ['special',    'ic3-special.webp', 'اشتريلي'],   /* v628: عبد 30/11 — اشتريلي أول قسم */
+    ['restaurant', 'ic3-restaurant.webp','مطاعم'],   /* v586: webp صغيرة (‎~5KB) بدل png (‎40–150KB) — بالنت الضعيف أيقونات الرئيسية جانت تطلع فارغة */
+    ['cafe',       'ic3-cafe.webp',  'كافيه'],   /* v513: قسم الكافيهات */
+    ['sweet',      'ic3-sweet.webp', 'حلويات'],
+    ['market',     'ic3-market.webp', 'سوبر ماركت'],   /* v379 · v397: سلة التطبيق البنفسجية الحقيقية (من بنر «كل اللي تحتاجه من المتاجر») */
+    ['veg',        'ic3-veg.webp',   'مخضر'],   /* v346 */
+    ['pharmacy',   'ic3-pharmacy.webp', 'مستلزمات طبية'],   /* v379 · v380: مستلزمات طبية مو أدوية (الأدوية ممنوع تتوصّل) */
+    ['store',      'ic3-store.webp', 'متاجر'],
+    ['cosmetics',  'ic3-cosmetics.webp',  'كوزمتك']   /* v379: الصورة بدون الكلمة المكتوبة بيها */
   ];
   const el=document.getElementById('catCards'); if(!el)return;
   el.innerHTML=C.map(([v,img,l])=>
@@ -33907,7 +33907,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v747', seen={}, n=0, q=[], t=null;
+  var VER='v748', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34164,7 +34164,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v747', t0=Date.now();
+  var VER='v748', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
