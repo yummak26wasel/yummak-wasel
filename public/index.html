@@ -1235,7 +1235,7 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 /* v753: شعار المحل بصفحة المحل (الإدارة) */
 .as-logo{display:flex;align-items:center;gap:12px;margin-top:6px}
 .as-lgi{width:64px;height:64px;border-radius:16px;background:#fff;border:1px solid #EEE9F7;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8A82A3;font-weight:800;flex:none}
-.as-lgi img{width:100%;height:100%;object-fit:contain;padding:4px}
+.as-lgi img{width:100%;height:100%;object-fit:cover;box-sizing:border-box}
 .as-lgb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #D9CCF5;background:#F7F3FF;color:#5B21B6;font-size:13px;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer}
 .as-lgb.busy{opacity:.6;pointer-events:none}
 .as-spin{width:22px;height:22px;border-radius:50%;border:3px solid #E4DEF2;border-top-color:#5B21B6;animation:rxspin .8s linear infinite}
@@ -1270,7 +1270,7 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .sr-list{gap:8px!important}
 .sr-card{padding:10px!important;gap:12px!important;border-radius:18px!important}
 .sr-logo{flex:0 0 64px!important;height:64px!important;border-radius:16px!important;background:#fff!important;border:1px solid #EEE9F7}
-.sr-logo img{object-fit:contain!important;padding:4px}
+.sr-logo img{width:100%!important;height:100%!important;object-fit:cover!important;padding:0!important;box-sizing:border-box}   /* v754: الصورة تملي المربع بدون فراغ (عبد 6/12) */
 .sr-t b{font-size:15.5px!important}
 .sr-t{gap:1px!important}
 .sr-m{gap:6px!important;margin-top:3px!important}
@@ -34031,7 +34031,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v753', seen={}, n=0, q=[], t=null;
+  var VER='v754', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34288,7 +34288,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v753', t0=Date.now();
+  var VER='v754', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
