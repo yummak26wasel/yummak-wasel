@@ -17085,7 +17085,7 @@ function _renderTrack0(){
     <div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17v.1"/></svg></div>
     <div class="tx">عندي مشكلة بالطلب</div><span class="arw">\u2039</span>
   </div>`:''}
-  ${propCardsHTML(o)}${addCustHTML(o)}${changesHTML(o)}${_isMarket((shops||[]).find(s=>s.id===o.shopId))?chatRowHTML(o,'cust'):''}
+  ${propCardsHTML(o)}${addCustHTML(o)}${changesHTML(o)}${o.source!=='external'?chatRowHTML(o,'cust'):''}
   <div class="trk-row" onclick="trkToggleDet()">
     <div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h12v17l-2.7-1.8-2.8 1.8-2.8-1.8L6 20.5z"/><path d="M9.5 8.5h5M9.5 12.5h5"/></svg></div>
     <div class="tx">تفاصيل الطلب <span style="color:var(--mut);font-weight:700">(${cnt})</span>${(()=>{ if(!['accepted','ready','assigned'].includes(o.status)) return ''; const L=(o.items||[]).filter(x=>x&&!x.gone), k=L.filter(x=>x.ok).length; return k?`<span class="trk-ck">✓ جهّزوا ${k} من ${L.length}</span>`:'' })()}</div>
@@ -19145,7 +19145,7 @@ function renderOrdDet(){
       </div>`;
     }).join('')}
     ${addShopHTML(o)}
-    ${_isMarket(myShopDoc)?chatRowHTML(o,'shop'):''}
+    ${o.source!=='external'?chatRowHTML(o,'shop'):''}
     <div class="odt-sum">
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg><span>مجموع الأصناف</span><b>${sub.toLocaleString()} د.ع</b></div>
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.6 7h11v9.5h-11z"/><path d="M13.6 10.5h4l2.8 3v3h-6.8z"/><circle cx="6.6" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg><span>رسوم خدمة التوصيل</span><b>${dlv.toLocaleString()} د.ع</b></div>
@@ -34641,7 +34641,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v763', seen={}, n=0, q=[], t=null;
+  var VER='v764', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34898,7 +34898,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v763', t0=Date.now();
+  var VER='v764', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
