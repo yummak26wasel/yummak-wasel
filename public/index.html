@@ -1232,6 +1232,13 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .rx-ra0{align-self:flex-start;border:0;background:none;color:#A35200;font:inherit;font-size:12px;font-weight:800;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .city-soon{margin:24px 16px;padding:22px 18px;border-radius:20px;background:#EEFAF4;border:1px solid #BFE8D4;text-align:center;display:flex;flex-direction:column;gap:6px}
 .city-soon b{font-size:19px;font-weight:900;color:#0B5E45}.city-soon span{font-size:14px;font-weight:700;color:#3D7A64;line-height:1.7}
+/* v753: شعار المحل بصفحة المحل (الإدارة) */
+.as-logo{display:flex;align-items:center;gap:12px;margin-top:6px}
+.as-lgi{width:64px;height:64px;border-radius:16px;background:#fff;border:1px solid #EEE9F7;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8A82A3;font-weight:800;flex:none}
+.as-lgi img{width:100%;height:100%;object-fit:contain;padding:4px}
+.as-lgb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #D9CCF5;background:#F7F3FF;color:#5B21B6;font-size:13px;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer}
+.as-lgb.busy{opacity:.6;pointer-events:none}
+.as-spin{width:22px;height:22px;border-radius:50%;border:3px solid #E4DEF2;border-top-color:#5B21B6;animation:rxspin .8s linear infinite}
 /* v752: «عالمي» — عبد 6/12 «طبقهن كلهن» */
 /* 1) الراس يختفي وقت النزول بالرئيسية + شريط بحث لازق · الشمس انشالت */
 #cApp .hdr #themeBtn{visibility:hidden;pointer-events:none}
@@ -27057,6 +27064,7 @@ function openAdminShop(id){
       <div><span>الطلبات</span><b>${ords.length} · انسلّم ${done}</b></div>
       <div><span>المنتجات</span><b>${ps.length}${ps.filter(p=>p.avail===false).length?' · '+ps.filter(p=>p.avail===false).length+' غير متوفر':''}</b></div>
       <div class="w"><span>الموظفين</span><b id="asStaff">…</b></div>
+      <div class="w"><span>شعار المحل <small>(يطلع بالرئيسية وبكارت المحل)</small></span><div class="as-logo"><span class="as-lgi" id="asLogo">${sh.img?`<img src="${esc(sImg(sh.img))}" alt="">`:'—'}</span><label class="as-lgb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg> غيّر الشعار<input type="file" accept="image/*" hidden onchange="admShopLogo('${sh.id}',this)"></label></div></div>
       <div class="w"><span>الموقع</span><b>${hasLoc?'محدد ✓':'ما محدد'} <button type="button" class="as-lk" onclick="document.getElementById('asSheet').classList.remove('on');amFixShopLoc('${sh.id}')">📍 ${hasLoc?'صحّح':'حدد'} الموقع</button></b></div>
       ${sh.addr?`<div class="w"><span>العنوان</span><b>${esc(sh.addr)}</b></div>`:''}
       <div class="w"><span>القسم بالرئيسية (وين يطلع للزبون)</span>${secPickHTML(sh)}</div>
@@ -27149,6 +27157,24 @@ async function saveShopTagline(id){
   finally{ if(b){ b.disabled=false; b.textContent='حفظ' } }
 }
 
+/* v753: الإدارة تغيّر شعار المحل — عبد 6/12 «انطيني صلاحية اني اغيرها» */
+async function admShopLogo(id,inp){
+  const f=inp&&inp.files&&inp.files[0]; if(!f) return;
+  const box=document.getElementById('asLogo'), lb=inp.closest('label');
+  if(lb) lb.classList.add('busy'); if(box) box.innerHTML='<i class="as-spin"></i>';
+  try{
+    const url=await uploadImage(f,'shops',{size:700,quality:0.86});
+    await rpc('admin_set_shop_img',{p_shop:id, p_img:url});
+    const upd=L=>{ try{ (L||[]).forEach(x=>{ if(x&&x.id===id){ x.img=url; x.image_url=url } }) }catch(_){} };
+    upd(allShops); upd(typeof shops!=='undefined'?shops:null); upd(typeof shopsAllRaw!=='undefined'?shopsAllRaw:null);
+    if(box) box.innerHTML=`<img src="${esc(url)}" alt="">`;
+    toast('انحفظ الشعار ✓ — يطلع للزبائن خلال دقيقة');
+    try{ renderAdmin() }catch(_){}
+  }catch(e){
+    if(box) box.innerHTML='—';
+    toast(/function|schema|Could not find/i.test(errMsg(e))?'لازم تحديث السيرفر أول':'ما انحفظ: '+errMsg(e));
+  }finally{ if(lb) lb.classList.remove('busy'); if(inp) inp.value='' }
+}
 /* v744: الإدارة تختار مدينة السايق / المحل (عانة · راوة) */
 function cityPickHTML(kind,id,city){
   const cur=CITIES[city]?city:'anah';
@@ -34005,7 +34031,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v752', seen={}, n=0, q=[], t=null;
+  var VER='v753', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34262,7 +34288,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v752', t0=Date.now();
+  var VER='v753', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
