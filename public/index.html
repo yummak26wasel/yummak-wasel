@@ -25717,7 +25717,7 @@ function shRender(){
   /* v607: عبد — أول أسبوع بدون شفتات (settings.shiftsOffUntil). السيرفر هم: drv_can_see و drivers_for_broadcast ما يفرّقون، والغياب ما ينخصم */
   if(SET && SET.shiftsOffUntil && Date.now() < new Date(SET.shiftsOffUntil).getTime()){
     if(!shData || Date.now()-shAt>60000) shLoad();
-    box.innerHTML=(typeof shBcHTML==='function'?shBcHTML():'')+'<div class="sh-card"><div class="sh-st"><span class="sh-dot on"></span><div><b>هذا الأسبوع بدون شفتات</b><span>كل السواق المتاحين توصلهم الطلبات سوا لحد نهاية الجمعة — بس خلّي نفسك «متاح»</span></div></div></div>';
+    box.innerHTML=(typeof shBcHTML==='function'?shBcHTML():'')+'<div class="sh-card"><div class="sh-st"><span class="sh-dot on"></span><div><b>الشفتات موقفة هسه</b><span>كل السواق المتاحين توصلهم الطلبات سوا — بس خلّي نفسك «متاح»</span></div></div></div>';
     return }
   if(!shData){ box.innerHTML=''; shLoad(); return }
   if(Date.now()-shAt>60000) shLoad();
@@ -34039,7 +34039,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v756', seen={}, n=0, q=[], t=null;
+  var VER='v757', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34296,7 +34296,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v756', t0=Date.now();
+  var VER='v757', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
