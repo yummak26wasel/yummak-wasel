@@ -16454,12 +16454,14 @@ async function takeSpecialOrder(id){
     return true;
   }catch(e){ claimFail(e,'ما گدرنا نستلم الطلب',id); return false }
 }
-/* 7/12 عبد: «صور الزبائن وصور السواق … مفروض بس اضغط عليها تتكبر» — أي صورة بروفايل (إدارة، تتبع، تفاصيل الطلب، قوائم السواق)
-   تتكبر بضغطة. ما نمس صورتك انت بالإعدادات ولا أزرار رفع الصور (هاي ضغطتها تغيّر الصورة) */
+/* 7/12 عبد: «صور الزبائن وصور السواق … مفروض بس اضغط عليها تتكبر» — صور البروفايل بلوحة الإدارة تتكبر بضغطة. ما نمس صورتك انت بالإعدادات ولا أزرار رفع الصور (هاي ضغطتها تغيّر الصورة) */
 document.addEventListener('click',function(e){
   const t=e.target; if(!t||t.tagName!=='IMG') return;
   if(!t.matches('img.pav,img.avat,img.av,img.odt-av,.av>img,.dvb-av>img,.dv2-av>img,.rowav img,.trk-drv img')) return;
   if(t.getAttribute('onclick')||t.closest('#s_av,#ui_av,.stf-avb,label,.up,.leaflet-marker-icon,.maplibregl-marker')) return;
+  /* عبد: «لا أقصد فقط بالإدارة أگدر أكبّرهن» — بس داخل لوحة الإدارة (أو شاشة تنفتح منها والإدارة هي الظاهرة) */
+  const A=document.getElementById('aApp'); if(!A) return;
+  if(!t.closest('#aApp') && getComputedStyle(A).display==='none') return;
   if(!t.src||!t.naturalWidth) return;
   e.preventDefault(); e.stopPropagation(); viewPhoto(t.src);
 },true);
@@ -34739,7 +34741,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v772', seen={}, n=0, q=[], t=null;
+  var VER='v773', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34996,7 +34998,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v772', t0=Date.now();
+  var VER='v773', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
