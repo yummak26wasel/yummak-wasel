@@ -103,6 +103,9 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .h2seg{display:flex;gap:6px;padding:4px;margin:4px 0 10px;border-radius:14px;background:#F3F0F9}.h2seg button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:#6B6485;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.h2seg button.on{background:#fff;color:#4A1FB8;box-shadow:0 1px 4px rgba(40,20,90,.12)}
 .h2lb{margin:6px 2px 6px;font-size:13px;font-weight:900;color:#3B1A8F}#h2Box{margin-top:6px}
 html[data-theme=dark] .h2seg{background:rgba(255,255,255,.06)}html[data-theme=dark] .h2seg button.on{background:#2a2340;color:#d9ccff}html[data-theme=dark] .h2lb{color:#d9ccff}
+.och-cam{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1.5px solid #E2DCEE;background:#fff;color:#4B2BB0;cursor:pointer}.och-cam.up{opacity:.45;pointer-events:none;animation:ochUp 1s ease-in-out infinite alternate}@keyframes ochUp{to{opacity:.85}}
+.och-img{display:block;max-width:210px;max-height:260px;width:auto;border-radius:10px;margin:2px 0 4px;object-fit:cover;cursor:zoom-in;background:rgba(0,0,0,.05)}.och-ie{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin:2px 0}
+html[data-theme=dark] .och-cam{background:#1f1a30;border-color:#3a3156;color:#cdbdff}
 .och-it{display:block;margin-bottom:3px;font-style:normal;font-size:11.5px;font-weight:800;opacity:.75}
 .och-q{display:block;margin-bottom:4px;padding:3px 8px;border-inline-start:3px solid #B9A6EE;border-radius:6px;background:rgba(91,31,200,.07);font-style:normal;font-size:12px;font-weight:700;color:#5A5175}
 html[data-theme=dark] .och-q{background:rgba(255,255,255,.06);color:#cfc6ea}
@@ -12752,7 +12755,7 @@ function _custChatWatch(arr){
   if(!hit) return;
   try{ beep() }catch(e){} try{ navigator.vibrate&&navigator.vibrate([120,80,120]) }catch(e){}
   const L=_chatOf(hit).filter(m=>m&&m.f==='cust'), last=L[L.length-1]||{};
-  toast('💬 الزبون رد'+(hit.order_no?' (طلب #'+hit.order_no+')':'')+': «'+String(last.t||'').slice(0,60)+'»');
+  toast('💬 الزبون رد'+(hit.order_no?' (طلب #'+hit.order_no+')':'')+': «'+String(last.t||(last.img?'📷 صورة':'')).slice(0,60)+'»');
   try{ if(typeof _odId!=='undefined'&&String(_odId)===String(hit.id)) setTimeout(()=>{ try{ renderOrdDet() }catch(_){} },0) }catch(e){}
 }
 function listenStoreOrders(){
@@ -19336,8 +19339,8 @@ function chatHTML(o,me2){
   const L=_chatThread(o), open=_chatOpen(o); if(!L.length && !open) return '';
   const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   return `<div class="och">
-    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}<p>${esc(m.t||'')}</p><span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
-    ${open?`<div class="och-in"><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
+    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)" onload="const l=this.closest('.och-l');if(l&&l.scrollHeight-l.scrollTop-l.clientHeight<this.offsetHeight+160)l.scrollTop=l.scrollHeight" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'och-ie',textContent:'📷 الصورة ما تحمّلت'}))">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
+    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
 }
 /* v634: عبد 30/11 — «ما يكدر يضغط على الصورة وتكبر» (لوحة المحل): تضغط صورة المادة تطلع كبيرة ويّا اسمها الكامل. ضغطتين = تكبير أكثر */
 function imgView(src,name){
@@ -19353,7 +19356,7 @@ function chatRowHTML(o,me2){
   try{ const sh=document.getElementById('chatSheet'); if(sh&&sh.classList.contains('on')&&sh.dataset.oid===String(o.id)) setTimeout(()=>chatPaint(o.id,me2),0) }catch(e){}
   const last=L[L.length-1]; let seen=0; try{ seen=+localStorage.getItem('chs_'+o.id)||0 }catch(e){}
   const unread=!!(last && last.f!==me2 && new Date(last.at).getTime()>seen);
-  return `<button type="button" class="chr${unread?' new':''}" onclick="chatOpen('${o.id}','${me2}')"><i>💬</i><span><b>${me2==='shop'?'رسائل ويا الزبون':'راسل المحل'}${L.length?' ('+L.length+')':''}</b>${last?`<em>${last.f===me2?'إنت: ':''}${esc(last.t)}</em>`:''}</span>${unread?'<u></u>':''}<s>‹</s></button>`;
+  return `<button type="button" class="chr${unread?' new':''}" onclick="chatOpen('${o.id}','${me2}')"><i>💬</i><span><b>${me2==='shop'?'رسائل ويا الزبون':'راسل المحل'}${L.length?' ('+L.length+')':''}</b>${last?`<em>${last.f===me2?'إنت: ':''}${esc(last.t||(last.img?'📷 صورة':''))}</em>`:''}</span>${unread?'<u></u>':''}<s>‹</s></button>`;
 }
 function chatOpen(oid,me2){
   let el=document.getElementById('chatSheet'); if(!el){ el=document.createElement('div'); el.id='chatSheet'; el.className='wgsh'; el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('on') }); document.body.appendChild(el) }
@@ -19379,16 +19382,39 @@ function chatPaint(oid,me2){
   try{ localStorage.setItem('chs_'+oid, String(Date.now())) }catch(e){}
 }
 let _chBusy=false;
-async function chatSend(oid,me2){
-  const inp=document.getElementById('och_'+oid); const t=((inp||{}).value||'').trim(); if(!t||_chBusy) return;
-  _chBusy=true; if(inp){ inp.value=''; try{ inp.focus() }catch(_){} }
+/* 7/12 عبد: «وضيف يكدر يرسلها صورة» — الصورة تنضغط وتنرفع لمجلد chat، والسيرفر يقبل بس هذا المسار */
+function _chImg(p){ p=String(p||''); return /^https?:/.test(p)?p:(SB_URL+'/storage/v1/object/public/'+IMG_BUCKET+'/'+p) }
+async function _chatUp(file){
+  const blob=await shrinkImage(file,1100,false,0.78);
+  const tok=(window.__waselToken&&window.__waselToken())||SB_KEY, A='abcdefghijklmnopqrstuvwxyz0123456789';
+  let rnd=''; const u=new Uint8Array(8); try{ crypto.getRandomValues(u) }catch(e){ for(let i=0;i<8;i++) u[i]=Math.random()*256 } u.forEach(x=>rnd+=A[x%36]);
+  const name='chat/'+Date.now()+'_'+rnd+'.jpg';
+  const ac=new AbortController(), at=setTimeout(()=>ac.abort(),90000); let r;
+  try{ r=await fetch(SB_URL+'/storage/v1/object/'+IMG_BUCKET+'/'+name,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob,signal:ac.signal}) }
+  catch(e){ clearTimeout(at); throw new Error(e&&e.name==='AbortError'?'النت ضعيف — ما انرفعت الصورة، جرّب مرة ثانية':'ماكو نت — ما انرفعت الصورة') }
+  clearTimeout(at);
+  if(!r.ok){ let m=await r.text(); try{ m=JSON.parse(m).message||m }catch(e){} throw new Error(m) }
+  return name;
+}
+async function chatImg(oid,me2,inp){
+  const f=inp&&inp.files&&inp.files[0]; if(inp) inp.value=''; if(!f||_chBusy) return;
+  const cam=inp&&inp.closest('.och-cam'); if(cam) cam.classList.add('up');
+  toast('… جاري رفع الصورة'); let path;
+  try{ path=await _chatUp(f) }catch(e){ if(cam) cam.classList.remove('up'); toast('ما انرفعت الصورة: '+errMsg(e)); return }
+  if(cam) cam.classList.remove('up');
+  return chatSend(oid,me2,path);
+}
+async function chatSend(oid,me2,img){
+  const inp=document.getElementById('och_'+oid); const t=((inp||{}).value||'').trim(); if((!t&&!img)||_chBusy) return;
+  _chBusy=true; if(inp){ inp.value=''; try{ if(!img) inp.focus() }catch(_){} }
+  const body=t||'📷 صورة';
   try{
-    const r=await rpc('order_chat_send',{p_order:oid,p_text:t})||{};
+    const r=await rpc('order_chat_send',img?{p_order:oid,p_text:t,p_img:img}:{p_order:oid,p_text:t})||{};
     const L=(me2==='shop'?(myOrders||[]):(myOrders||[])).find(x=>x.id===oid);
-    if(L){ const c=_chatOf(L).slice(); c.push({f:me2,t,at:new Date().toISOString()}); L.shop_chat=c }
+    if(L){ const c=_chatOf(L).slice(); c.push(Object.assign({f:me2,t,at:new Date().toISOString()},img?{img}:{})); L.shop_chat=c }
     const no=r.order_no?(' #'+r.order_no):'';
-    if(me2==='shop'){ if(r.customer) pushTo(r.customer,'💬 رسالة من المحل'+no, t, {type:'status', order_id:String(oid)}) }
-    else { const d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no); try{ if(r.owner) __sendPush({user_id:r.owner},tt,t,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,t,d) }catch(e){} }
+    if(me2==='shop'){ if(r.customer) pushTo(r.customer,'💬 رسالة من المحل'+no, body, {type:'status', order_id:String(oid)}) }
+    else { const d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no); try{ if(r.owner) __sendPush({user_id:r.owner},tt,body,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,body,d) }catch(e){} }
     try{ chatPaint(oid,me2) }catch(_){}
     if(me2==='shop'){ try{ renderOrdDet() }catch(_){} } else { try{ renderTrack() }catch(_){} }
   }catch(e){ toast(errMsg(e)); const i2=document.getElementById('och_'+oid); if(i2 && !i2.value.trim()) i2.value=t }
@@ -34699,7 +34725,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v769', seen={}, n=0, q=[], t=null;
+  var VER='v770', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34956,7 +34982,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v769', t0=Date.now();
+  var VER='v770', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
