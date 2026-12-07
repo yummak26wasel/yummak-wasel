@@ -103,6 +103,9 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .h2seg{display:flex;gap:6px;padding:4px;margin:4px 0 10px;border-radius:14px;background:#F3F0F9}.h2seg button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:#6B6485;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.h2seg button.on{background:#fff;color:#4A1FB8;box-shadow:0 1px 4px rgba(40,20,90,.12)}
 .h2lb{margin:6px 2px 6px;font-size:13px;font-weight:900;color:#3B1A8F}#h2Box{margin-top:6px}
 html[data-theme=dark] .h2seg{background:rgba(255,255,255,.06)}html[data-theme=dark] .h2seg button.on{background:#2a2340;color:#d9ccff}html[data-theme=dark] .h2lb{color:#d9ccff}
+.och-it{display:block;margin-bottom:3px;font-style:normal;font-size:11.5px;font-weight:800;opacity:.75}
+.och-q{display:block;margin-bottom:4px;padding:3px 8px;border-inline-start:3px solid #B9A6EE;border-radius:6px;background:rgba(91,31,200,.07);font-style:normal;font-size:12px;font-weight:700;color:#5A5175}
+html[data-theme=dark] .och-q{background:rgba(255,255,255,.06);color:#cfc6ea}
 .apk-cats{display:flex;gap:7px;overflow-x:auto;margin:0 -2px 8px;padding:2px 2px 6px;scrollbar-width:none;position:sticky;top:-1px;z-index:2;background:var(--card,#fff)}.apk-cats::-webkit-scrollbar{display:none}
 .apk-cats button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid #E6E1F0;background:#fff;color:#4A4360;font:800 13px Cairo,Tahoma,sans-serif;white-space:nowrap;cursor:pointer}.apk-cats button.on{background:#5B1FC8;border-color:#5B1FC8;color:#fff}
 html[data-theme=dark] .apk-cats{background:var(--card,#16121f)}html[data-theme=dark] .apk-cats button{background:#1f1a30;border-color:#3a3156;color:#ddd}html[data-theme=dark] .apk-cats button.on{background:#5B1FC8;color:#fff}
@@ -19320,10 +19323,20 @@ function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned'].i
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
 const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',replied:'الزبون رد برسالة',handled:'المحل رتّبها',cancel:''};
+/* 7/12 عبد: «مفروض يكدر يرد له على رسالته اللي رسلها للزبون مو هيج من جديد» — رسائل المحل عن المواد (خلصت؟) كانت محفوظة بالمادة مو بالمحادثة،
+   فالمحادثة تطلع بيها بس ردود الزبون بدون السؤال. هسه تنعرض بالمحادثة بوقتها، ورد الزبون يبين على أي رسالة */
+function _chatThread(o){
+  const L=_chatOf(o).map(m=>({...m})), V=[];
+  (o.items||[]).forEach(i=>{ const pr=i&&i.prop; if(!pr||!pr.msg||!pr.at) return; const nm=pr.name||i.name||'';
+    V.push({f:'shop',t:String(pr.msg),at:pr.at,it:nm});
+    if(pr.reply){ const m=L.find(x=>x.f==='cust'&&!x.q&&x.t===pr.reply); if(m) m.q=String(pr.msg) } });
+  return L.concat(V).sort((a,b)=>(Date.parse(a.at)||0)-(Date.parse(b.at)||0));
+}
 function chatHTML(o,me2){
-  const L=_chatOf(o), open=_chatOpen(o); if(!L.length && !open) return '';
+  const L=_chatThread(o), open=_chatOpen(o); if(!L.length && !open) return '';
+  const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   return `<div class="och">
-    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}"><p>${esc(m.t||'')}</p><span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
+    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}<p>${esc(m.t||'')}</p><span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
     ${open?`<div class="och-in"><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
 }
 /* v634: عبد 30/11 — «ما يكدر يضغط على الصورة وتكبر» (لوحة المحل): تضغط صورة المادة تطلع كبيرة ويّا اسمها الكامل. ضغطتين = تكبير أكثر */
@@ -34686,7 +34699,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v768', seen={}, n=0, q=[], t=null;
+  var VER='v769', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34943,7 +34956,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v768', t0=Date.now();
+  var VER='v769', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
