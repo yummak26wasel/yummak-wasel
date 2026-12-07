@@ -100,6 +100,9 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .apk-f:not(:empty){position:sticky;bottom:0;margin-top:10px;padding-top:10px;background:var(--card,#fff);border-top:1px dashed #E6E1F0}
 .apk-sel{display:flex;align-items:center;justify-content:space-between;gap:10px}.apk-sel>b{font-size:14.5px;font-weight:900;color:#1F1640;min-width:0}
 .apk-st{display:flex;align-items:center;gap:10px;flex:none}.apk-st button{width:38px;height:38px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#5B1FC8;font:900 20px/1 Cairo,sans-serif}.apk-st button:disabled{opacity:.35}.apk-st b{min-width:22px;text-align:center;font-size:18px;font-weight:900}
+.h2seg{display:flex;gap:6px;padding:4px;margin:4px 0 10px;border-radius:14px;background:#F3F0F9}.h2seg button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:#6B6485;font:800 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}.h2seg button.on{background:#fff;color:#4A1FB8;box-shadow:0 1px 4px rgba(40,20,90,.12)}
+.h2lb{margin:6px 2px 6px;font-size:13px;font-weight:900;color:#3B1A8F}#h2Box{margin-top:6px}
+html[data-theme=dark] .h2seg{background:rgba(255,255,255,.06)}html[data-theme=dark] .h2seg button.on{background:#2a2340;color:#d9ccff}html[data-theme=dark] .h2lb{color:#d9ccff}
 .apk-cu{margin:0 0 6px;padding:12px;border-radius:14px;background:#F6F2FF;border:1.5px solid #E4DAFB}.apk-cu>b{display:block;margin-bottom:8px;font-size:13.5px;font-weight:900;color:#3B1A8F}
 .apk-cu-r{display:flex;gap:8px}.apk-cu-r input{min-width:0;height:44px;border-radius:12px;border:1.5px solid #D9CEF5;background:#fff;padding:0 12px;font:700 14.5px Cairo,Tahoma,sans-serif;color:#1F1640}.apk-cu-r input:focus{outline:none;border-color:#5B1FC8}
 .apk-cu-r #apkCN{flex:1}.apk-cu-r #apkCP{width:96px;flex:none;text-align:center}
@@ -8407,7 +8410,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
       <button class="qact" onclick="stab('cats',null)"><span class="qi p"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>التصنيفات</button>
       <button class="qact" onclick="stab('staff',null)"><span class="qi p"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c0-3 2.6-4.8 5.8-4.8s5.8 1.8 5.8 4.8"/><path d="M16.5 11.2a2.6 2.6 0 1 0 0-5.2M17.5 19.5c0-2.2-.8-3.6-2-4.4"/></svg></span>الموظفين</button>
     </div>
-    <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg> بيانات المتجر</h3> <div class="set-row"><span>اسم المتجر</span><span class="v" id="ss_name">—</span></div> <div class="set-row"><span>النوع</span><span class="v" id="ss_type">—</span></div> <div class="set-row"><span>تقييم الزبائن</span><span class="v" id="ss_rate">—</span></div> <div class="set-row"><span>الهاتف</span><span class="v" id="ss_phone">—</span></div> <div class="set-row" onclick="openMap('shop')" style="cursor:pointer"><span>الموقع</span><span class="v" id="ss_loc">تحديد ›</span></div> <div class="set-row"><span>المتجر مفتوح</span><div class="tg" id="openTg" onclick="toggleOpen()"></div></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> الإشعارات</h3> <div class="tgnote">فعّل الإشعارات حتى توصلك الطلبات الجديدة والهاتف مسكّر.</div> <div class="set-row"><span>إشعار الجهاز</span><span class="v" id="sPermTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></svg> أوقات الدوام</h3> <div id="sh_status"></div> <div class="timerow"> <div class="tf"><label>يفتح الساعة</label><input type="time" id="hOpen" value="09:00"></div> <div class="tf"><label>يسكّر الساعة</label><input type="time" id="hClose" value="23:00"></div> </div> <div style="font-size:12px;color:var(--mut);font-weight:600;margin:10px 2px 9px">
+    <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg> بيانات المتجر</h3> <div class="set-row"><span>اسم المتجر</span><span class="v" id="ss_name">—</span></div> <div class="set-row"><span>النوع</span><span class="v" id="ss_type">—</span></div> <div class="set-row"><span>تقييم الزبائن</span><span class="v" id="ss_rate">—</span></div> <div class="set-row"><span>الهاتف</span><span class="v" id="ss_phone">—</span></div> <div class="set-row" onclick="openMap('shop')" style="cursor:pointer"><span>الموقع</span><span class="v" id="ss_loc">تحديد ›</span></div> <div class="set-row"><span>المتجر مفتوح</span><div class="tg" id="openTg" onclick="toggleOpen()"></div></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> الإشعارات</h3> <div class="tgnote">فعّل الإشعارات حتى توصلك الطلبات الجديدة والهاتف مسكّر.</div> <div class="set-row"><span>إشعار الجهاز</span><span class="v" id="sPermTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></svg> أوقات الدوام</h3> <div id="sh_status"></div> <div class="h2seg" id="h2Seg"><button type="button" class="on" onclick="h2Set(false)">دوام واحد</button><button type="button" onclick="h2Set(true)">دوامين — أعزل الظهر</button></div> <div class="h2lb" id="h2Lb1" hidden>☀️ دوام الصبح</div> <div class="timerow"> <div class="tf"><label>يفتح الساعة</label><input type="time" id="hOpen" value="09:00"></div> <div class="tf"><label>يسكّر الساعة</label><input type="time" id="hClose" value="23:00"></div> </div> <div id="h2Box" hidden><div class="h2lb">🌙 دوام العصر</div><div class="timerow"> <div class="tf"><label>يرجع يفتح</label><input type="time" id="hOpen2" value="16:00"></div> <div class="tf"><label>يسكّر الساعة</label><input type="time" id="hClose2" value="23:00"></div> </div></div> <div style="font-size:12px;color:var(--mut);font-weight:600;margin:10px 2px 9px">
           أيام الدوام — اضغط اليوم حتى تشغّله أو تطفيه</div> <div class="daysrow" id="daysRow"></div> <button class="big-btn" onclick="saveHours()">حفظ أوقات الدوام</button> <div class="tgnote" style="margin-top:11px">
           خارج هذي الأوقات محلك يظهر <b>مغلق</b> تلقائياً وما يگدر أحد يطلب منه.
           ومفتاح «المتجر مفتوح» فوق يسكّره فوراً بأي وقت.</div> </div> <div class="panel" id="schPanel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg> الطلب المسبق</h3><p class="spo-sub">الزبون يطلب منك لوكت ثاني — شغّل اللي يناسبك</p><div class="spo" id="spoClosed" role="switch" onclick="toggleSched('closed')"><span class="spo-i n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg></span><span class="spo-t"><b>طلب يوصل أول ما تفتح</b><small id="spoClosedSub">الزبون يطلب وإنت مغلق، ويوصله وكت ما تفتح</small></span><span class="tg" id="schClosedTg"></span></div><div class="spo" id="spoTime" role="switch" onclick="toggleSched('time')"><span class="spo-i t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2v2.6l1.8 1.1"/></svg></span><span class="spo-t"><b>حجز بموعد</b><small>يختار اليوم والساعة من دوامك</small></span><span class="tg" id="schedTg"></span></div><div class="spo-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2M12 7.8v.1"/></svg><span>كل طلب مسبق لازم تأكّده — إذا ما أكّدته ينلغي ويتبلّغ الزبون.</span></div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg> موقع المحل على الخريطة</h3> <div id="sh_locstate"></div> <div class="mapbox" id="sh_map" onclick="openMap('shop')" style="margin-bottom:10px"><div class="pinc"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div></div> <button class="big-btn" onclick="openMap('shop')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> حدد موقع محلك</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="M3.5 17 9 12l3.5 3 3-2.5 5 4.5"/></svg> صورة المحل</h3> <div class="photobox" id="shBox2" onclick="document.getElementById('shPhoto2').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg></div><div class="tx">اضغط لاختيار صورة</div> <div class="sub">تظهر للزبائن بقائمة المحلات</div> </div> <input type="file" id="shPhoto2" accept="image/*" style="display:none" onchange="pickShopPhoto(this,'shBox2')"> <button class="big-btn" onclick="saveShopImg()">حفظ الصورة</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg> صورة الغلاف</h3> <div class="photobox" id="cvBox" onclick="document.getElementById('cvPhoto').click()"> <div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 15 8 11l3 2.6 3-2 6.5 5"/></svg></div><div class="tx">اضغط لاختيار غلاف</div> <div class="sub">تظهر بأعلى صفحة محلك — تختلف عن الشعار</div> </div> <input type="file" id="cvPhoto" accept="image/*" style="display:none" onchange="pickCoverPhoto(this)"> <button class="big-btn" onclick="saveShopCover()">حفظ الغلاف</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 15.5h16M4.5 12h15"/><path d="M3.5 15.5c0 2 1.6 3.5 3.5 3.5h10c1.9 0 3.5-1.5 3.5-3.5"/><path d="M3.5 12C3.5 8.4 7.3 5.5 12 5.5s8.5 2.9 8.5 6.5"/></svg> اطلب لنفسك</h3> <div class="tgnote">تگدر تطلب أكل من أي محل بنفس حسابك — ما تحتاج حساب ثاني.</div> <button class="big-btn" onclick="openShopping()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 4h2l2.4 11.3a2 2 0 0 0 2 1.7h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg> افتح المحلات واطلب</button> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 12.6c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4 21.4l1.4-3.8A6.9 6.9 0 0 1 3.5 12.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg> مراسلة الإدارة</h3> <div id="myChat"></div> </div> <div class="panel"><h3 class="ttl"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تنبيه داخل التطبيق</h3> <div class="set-row"><span>صوت عند وصول طلب</span><div class="tg on" id="sndTg" onclick="this.classList.toggle('on')"></div></div> <div class="set-row"><span>إشعار المتصفح</span><span class="v" id="permTxt">—</span></div> <div class="btns"><button class="btn" onclick="enablePush()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg> تفعيل الإشعارات</button> <button class="btn gh" onclick="testAlarm()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9.6a3.4 3.4 0 0 1 0 4.8M18 7a7 7 0 0 1 0 10"/></svg> جرّب الصوت</button></div></div> <div class="del-acc"><button type="button" onclick="delMyShopAccount()">حذف الحساب نهائياً</button></div> </div> </div> <button type="button" class="ext-fab" id="extFab" onclick="openCallDrv()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg><span>استدعاء دلفيري</span></button><div class="nav" id="sNav"> <button class="on" onclick="stab('dash',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>الرئيسية</button> <button onclick="stab('finance',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="12" rx="2.2"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>المالية</button> <button onclick="stab('menu',this)"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.1"/><circle cx="3.6" cy="12" r="1.1"/><circle cx="3.6" cy="18" r="1.1"/></svg></span>قائمتي</button> <button onclick="stab('cats',this)"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>التصنيفات</button> <button onclick="stab('staff',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.5c0-3 2.6-4.8 5.8-4.8s5.8 1.8 5.8 4.8"/><path d="M16.5 11.2a2.6 2.6 0 1 0 0-5.2M17.5 19.5c0-2.2-.8-3.6-2-4.4"/></svg></span>الموظفين</button> <button onclick="stab('set',this)"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>متجري</button> </div>
@@ -13854,7 +13857,7 @@ function shopCardHTML(s){
       : (SEC_ONE[shopSec(s)]||'متجر');
     const actLbl = s.type==='restaurant' ? 'قائمة المطعم' : 'تسوق الآن';
     const hoursTxt = op
-      ? ('يفتح لين '+(H.close?(typeof fmt12==='function'?fmt12(H.close):H.close):'—'))
+      ? ('يفتح لين '+(H.close?(typeof fmt12==='function'?fmt12(shopCloseNow(s)):H.close):'—'))
       : (shopSoon(s) ? 'قريباً إن شاء الله' : (typeof nextOpenTxt==='function'?nextOpenTxt(s):'مغلق'));   /* v538 */
     const _bo = shopBestOffer(s);
     const discPct = Number(s.discount||s.discountPercent||0) || _bo.pct;
@@ -18859,7 +18862,7 @@ function renderStore(){
     if(_a){ _a.classList.toggle('on',!!sh.accepts_sched); _a.setAttribute('aria-checked',String(!!sh.accepts_sched)) }
     if(_b){ _b.classList.toggle('on',!!sh.accepts_closed); _b.setAttribute('aria-checked',String(!!sh.accepts_closed)) }
     const _cs=document.getElementById('spoClosedSub');   /* v654: نگله بالضبط شوكت يوصل — حسب ساعة فتح محله */
-    if(_cs) _cs.textContent = sh.hours ? ('يطلب وإنت مغلق، ويوصله الساعة '+opHr(shopHours(sh).open)+' لمن تفتح') : 'حدد أوقات دوامك أول حتى نعرف شوكت تفتح'; }
+    if(_cs) _cs.textContent = sh.hours ? ('يطلب وإنت مغلق، ويوصله '+shopOpensTxt(sh)+' لمن تفتح') : 'حدد أوقات دوامك أول حتى نعرف شوكت تفتح'; }
   const H=shopHours(sh);
   const ho=document.getElementById('hOpen'), hc=document.getElementById('hClose');
   /* نزامن دائماً من قاعدة البيانات، إلا إذا المستخدم قاعد يعدّل */
@@ -18868,9 +18871,11 @@ function renderStore(){
       ho.dataset.wired='1';
       ho.addEventListener('input',()=>{ ho.dataset.dirty='1' });
       hc.addEventListener('input',()=>{ ho.dataset.dirty='1' });
+      ['hOpen2','hClose2'].forEach(k=>{ const e=document.getElementById(k); if(e) e.addEventListener('input',()=>{ ho.dataset.dirty='1' }) });
     }
     if(ho.dataset.dirty!=='1'){
       ho.value=H.open; hc.value=H.close;
+      { const o2=document.getElementById('hOpen2'), c2=document.getElementById('hClose2'); if(o2&&c2){ if(H.open2){ o2.value=H.open2; c2.value=H.close2 } h2Set(!!H.open2,true) } }
       hoursDays=H.days.slice();
       renderDays();
     }
@@ -20550,7 +20555,7 @@ async function toggleSched(kind){
   const v=!myShopDoc[col];
   if(kind==='closed' && v && !myShopDoc.hours) return toast('حدد أوقات دوامك أول (تحت بـ«أوقات الدوام») حتى نعرف شوكت تفتح');
   if(v){ const ok=await askConfirm(kind==='closed'
-      ? 'تشغّل «طلب يوصل أول ما تفتح»؟<div style="margin-top:6px;font-size:13px">الزبون يطلب وإنت مغلق، ويوصله لمن تفتح'+(myShopDoc.hours?' الساعة '+opHr(shopHours(myShopDoc).open):'')+'. لازم تأكّد الطلب أول ما تفتح، وإذا ما أكّدته ينلغي.</div>'
+      ? 'تشغّل «طلب يوصل أول ما تفتح»؟<div style="margin-top:6px;font-size:13px">الزبون يطلب وإنت مغلق، ويوصله لمن تفتح'+(myShopDoc.hours?' '+shopOpensTxt(myShopDoc):'')+'. لازم تأكّد الطلب أول ما تفتح، وإذا ما أكّدته ينلغي.</div>'
       : 'تشغّل «حجز بموعد»؟<div style="margin-top:6px;font-size:13px">الزبون يختار يوم وساعة من أوقات دوامك. لازم تأكّد كل حجز، وإذا ما أكّدته ينلغي.</div>',
       {title:kind==='closed'?'طلب يوصل أول ما تفتح':'حجز بموعد', ok:'إي، شغّله'}); if(!ok) return }
   try{ await db.collection('shops').doc(me.shopId).update({[col]:v}); myShopDoc[col]=v; try{ renderStore() }catch(_){}
@@ -22859,11 +22864,20 @@ function fmt12(t){
   const ap=h<12?'ص':'م'; h=h%12||12;
   return h+':'+mm+' '+ap;
 }
+/* 7/12 عبد: «عدنا محلات عدهم دوامين ويعزلون الظهر» — open2/close2 اختيارية = دوام العصر (نفس shop_open_at بالسيرفر) */
+let _h2On=false;
+function h2Set(on,quiet){ _h2On=!!on; const b=document.getElementById('h2Box'), l=document.getElementById('h2Lb1'), g=document.getElementById('h2Seg'); if(b) b.hidden=!on; if(l) l.hidden=!on; if(g) g.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===(on?1:0))); const ho=document.getElementById('hOpen'); if(ho&&!quiet) ho.dataset.dirty='1' }
 function shopHours(sh){
-  const h=sh&&sh.hours;
+  const h=sh&&sh.hours, two=!!(h&&h.open2&&h.close2&&h.open2!==h.close2);
   return {open:(h&&h.open)||'09:00', close:(h&&h.close)||'23:00',
+          open2:two?h.open2:null, close2:two?h.close2:null,
           days:(h&&Array.isArray(h.days))?h.days:[0,1,2,3,4,5,6]};
 }
+function _hIn(o,c,cur,d,days){ if(o===null||c===null) return false; if(o===c) return days.includes(d); if(c>o) return days.includes(d)&&cur>=o&&cur<c; return (cur>=o&&days.includes(d))||(cur<c&&days.includes((d+6)%7)) }
+/* وقت تسكير الدوام اللي هسه بيه */
+function shopCloseNow(sh){ const H=shopHours(sh); if(!H.open2) return H.close; const n=new Date(), cur=n.getHours()*60+n.getMinutes(); return _hIn(toMin(H.open2),toMin(H.close2),cur,n.getDay(),H.days)?H.close2:H.close }
+/* «الساعة 8 ص» أو «الساعة 8 ص أو 4 م» */
+function shopOpensTxt(sh){ const H=shopHours(sh); return 'الساعة '+opHr(H.open)+(H.open2?' أو '+opHr(H.open2):'') }
 /** هل المحل مفتوح هسه؟ */
 function isOpenNow(sh){
   if(!sh || sh.open===false) return false;
@@ -22873,11 +22887,13 @@ function isOpenNow(sh){
   const d=now.getDay(), cur=now.getHours()*60+now.getMinutes();
   const o=toMin(H.open), c=toMin(H.close);
   if(o===null||c===null) return true;
-  if(c>o){ return H.days.includes(d) && cur>=o && cur<c }
+  let in1;
+  if(c>o){ in1 = H.days.includes(d) && cur>=o && cur<c }
   // دوام يمتد بعد منتصف الليل
-  if(cur>=o) return H.days.includes(d);
-  const y=(d+6)%7;
-  return H.days.includes(y) && cur<c;
+  else if(cur>=o) in1 = H.days.includes(d);
+  else in1 = H.days.includes((d+6)%7) && cur<c;
+  if(in1) return true;
+  return !!(H.open2 && _hIn(toMin(H.open2),toMin(H.close2),cur,d,H.days));
 }
 function nextOpenTxt(sh){
   /* المفتاح اليدوي أقوى من الجدول — نقولها صراحة */
@@ -22888,6 +22904,8 @@ function nextOpenTxt(sh){
   const now=new Date(), d=now.getDay();
   if(H.days.includes(d) && (now.getHours()*60+now.getMinutes())<toMin(H.open))
     return 'يفتح اليوم '+fmt12(H.open);
+  if(H.open2 && H.days.includes(d) && (now.getHours()*60+now.getMinutes())<toMin(H.open2))
+    return 'يرجع يفتح اليوم '+fmt12(H.open2);
   for(let i=1;i<=7;i++){
     const nd=(d+i)%7;
     if(H.days.includes(nd)) return 'يفتح '+(i===1?'باچر':DAYS[nd])+' '+fmt12(H.open);
@@ -22908,10 +22926,19 @@ async function saveHours(){
   const o=document.getElementById('hOpen').value, c=document.getElementById('hClose').value;
   if(!o||!c) return toast('حدد وقت الفتح والتسكير');
   if(!hoursDays.length) return toast('اختر يوم واحد على الأقل');
+  const hv={open:o,close:c,days:hoursDays.slice()};
+  if(_h2On){
+    const o2=(document.getElementById('hOpen2')||{}).value, c2=(document.getElementById('hClose2')||{}).value;
+    if(!o2||!c2) return toast('حدد وقت دوام العصر');
+    if(toMin(c)<=toMin(o)) return toast('دوام الصبح لازم يسكّر بعد ما يفتح');
+    if(toMin(o2)<toMin(c)) return toast('دوام العصر لازم يبدي بعد ما يخلص دوام الصبح');
+    if(o2===c2) return toast('وقت فتح وتسكير دوام العصر نفسه');
+    hv.open2=o2; hv.close2=c2;
+  }
   try{
-    await db.collection('shops').doc(me.shopId).update({hours:{open:o,close:c,days:hoursDays.slice()}});
+    await db.collection('shops').doc(me.shopId).update({hours:hv});
     const _ho=document.getElementById('hOpen'); if(_ho) _ho.dataset.dirty='';
-    if(myShopDoc) myShopDoc.hours={open:o,close:c,days:hoursDays.slice()};
+    if(myShopDoc) myShopDoc.hours=hv;
     toast('انحفظت أوقات الدوام');
     renderStore();
   }catch(e){ toast('خطأ:'+e.message) }
@@ -27671,7 +27698,7 @@ function openAdminShop(id){
     <div class="as-grid">
       <div><span>صاحب المحل</span><b>${esc(own.name||'—')}</b></div>
       <div><span>الهاتف</span><b dir="ltr">${sh.phone?`<a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a>`:'—'}</b></div>
-      <div><span>الدوام</span><b>${H.open?f12(H.open)+' – '+f12(H.close):'—'}</b></div>
+      <div><span>الدوام</span><b>${H.open?f12(H.open)+' – '+f12(H.close)+(H.open2?' و '+f12(H.open2)+' – '+f12(H.close2):''):'—'}</b></div>
       <div><span>التقييم</span><b>${rate}</b></div>
       <div><span>الطلبات</span><b>${ords.length} · انسلّم ${done}</b></div>
       <div><span>المنتجات</span><b>${ps.length}${ps.filter(p=>p.avail===false).length?' · '+ps.filter(p=>p.avail===false).length+' غير متوفر':''}</b></div>
@@ -28830,16 +28857,18 @@ function shopOpenAt(sh,t){
   const H=shopHours(sh), d=t.getDay(), cur=t.getHours()*60+t.getMinutes();
   const o=toMin(H.open), c=toMin(H.close);
   if(o===null||c===null||o===c) return H.days.includes(d);
-  if(c>o) return H.days.includes(d) && cur>=o && cur<c;
-  return (cur>=o && H.days.includes(d)) || (cur<c && H.days.includes((d+6)%7));
+  if(_hIn(o,c,cur,d,H.days)) return true;
+  return !!(H.open2 && _hIn(toMin(H.open2),toMin(H.close2),cur,d,H.days));
 }
 /* أول فتحة جاية للمحل (نفس shop_next_open) */
 function shopNextOpen(sh,from){
   if(!sh||!sh.hours) return null;
   const H=shopHours(sh), o=toMin(H.open); if(o===null) return null;
   const f=from||new Date();
+  const o2=H.open2?toMin(H.open2):null;
   for(let i=0;i<=8;i++){ const t=new Date(f); t.setHours(0,0,0,0); t.setDate(t.getDate()+i);
-    if(!H.days.includes(t.getDay())) continue; t.setMinutes(o); if(t>f) return t }
+    if(!H.days.includes(t.getDay())) continue; const t1=new Date(t); t1.setMinutes(o); if(t1>f) return t1;
+    if(o2!==null){ const t2=new Date(t); t2.setMinutes(o2); if(t2>f) return t2 } }
   return null;
 }
 /* «أول ما يفتح» متاح؟ المحل مسكّر هسه (بالجدول أو بالمفتاح) ومحدد أوقاته */
@@ -34643,7 +34672,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v766', seen={}, n=0, q=[], t=null;
+  var VER='v767', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34900,7 +34929,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v766', t0=Date.now();
+  var VER='v767', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
