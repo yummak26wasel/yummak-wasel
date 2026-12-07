@@ -16446,12 +16446,13 @@ async function takeSpecialOrder(id){
   if(me.approved!==true) return toast('حسابك بعده قيد المراجعة — تگدر تشتغل بعد موافقة الإدارة');   /* v445 */
   if(me.blocked===true) return toast('حسابك موقوف — تواصل ويّا الإدارة');
   if(drvBusy()){ toast('عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة'); return false }
+  try{ stopAlarm() }catch(_){}
   try{
     await rpc('claim_special',{p_order:id});
     try{ const o=(specialAvailOrders||[]).find(x=>x.id===id); if(o&&o.customerUid) pushTo(o.customerUid,'السائق استلم طلبك',((me&&me.name)||'السائق')+' استلم طلبك وراح يشتريه',{type:'assigned'}) }catch(e){}
     toast('استلمت طلب الشراء');
     return true;
-  }catch(e){ claimFail(e,'ما گدرنا نستلم الطلب'); return false }
+  }catch(e){ claimFail(e,'ما گدرنا نستلم الطلب',id); return false }
 }
 function viewPhoto(src){
   let v=document.getElementById('photoView');
@@ -21614,9 +21615,13 @@ function _kickTbls(L){ try{ if(!L||!L.length||!window.__sbKick) return; const go
 function _rpcKick(fn){ _kickTbls(RPC_KICK[fn]) }
 
 /* v609: عبد — «سائق ثاني سبقك» جان شريط يختفي بثانيتين، والسائق يظن الطلب انمسح. هسه نافذة تبقى لحد ما يضغط تمام */
-function claimFail(e, fb){
+function claimFail(e, fb, id){
   const m=String((e&&e.message)||fb||'ما گدرنا نستلم الطلب');
   if(/سبقك|ما عاد متاح/.test(m)){
+    /* 7/12 نبهان: «جاي اوافق علطلب ويبقى يطلع، صوت وما يقبل طلب، بعدين ياخذه سايق ثاني» — الطلب كان يبقى بقائمته ويرن، فيضغط مرة ثانية.
+       هسه: ينشال من قائمته فوراً والصوت يوگف */
+    try{ stopAlarm() }catch(_){}
+    if(id){ try{ availOrders=(availOrders||[]).filter(x=>x.id!==id); specialAvailOrders=(specialAvailOrders||[]).filter(x=>x.id!==id); if(dofCur&&dofCur.o&&dofCur.o.id===id) dofClose(false); renderDriver() }catch(_){} }
     try{ return askConfirm('ضغطت موافق، بس <b>سائق ثاني ضغط قبلك بثواني</b> وأخذ الطلب.<br><br>الطلب ما انمسح، هو هسه عند السائق الثاني. الطلب الجاي يوصلك عادي 👍', {title:'سائق ثاني سبقك', ok:'تمام', noCancel:true}) }catch(_){}
   }
   toast(m);
@@ -21636,7 +21641,7 @@ async function claim(id){
     _claimWon(id,_2nd,true);
   }catch(e){
     if(/📦/.test(String(errMsg(e)||''))){ try{ dofClose&&dofClose() }catch(_){} if(_boxSt) _boxSt.status=null; return boxAskFor(id) }
-    claimFail(e) }
+    claimFail(e,null,id) }
 }
 /* الطلب صار للسائق — ننقله محلياً ونفتح شاشة الرحلة فوراً (الحفظ والإشعار بالخلفية) */
 function _claimWon(id,_2nd,pushCust){
@@ -34725,7 +34730,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v770', seen={}, n=0, q=[], t=null;
+  var VER='v771', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34982,7 +34987,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v770', t0=Date.now();
+  var VER='v771', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
