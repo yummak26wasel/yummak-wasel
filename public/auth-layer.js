@@ -14,6 +14,31 @@ let _sb = null;
 let _live = null;          /* آخر توكن حي */
 let _selfOut = false;      /* v445: إحنا اللي طلّعنا المستخدم (زر خروج) — مو انتهاء جلسة */
 
+/* ── v774: «يطلعني من التطبيق وحدي» ──
+   مكتبة Supabase تمسح الجلسة إذا تجديد التوكن رجع أي خطأ غير 502/503/504 — حتى لو الخطأ مو من السيرفر
+   (صفحة خطأ من الجسر/أمازون/شبكة الموبايل، 500، 429، 52x...). النتيجة: الزبون يطلع لشاشة الدخول بدون سبب.
+   هسه: بس الرفض الحقيقي من سيرفر الدخول (التوكن مرفوض فعلاً) يطلّع. أي خطأ ثاني = «النت ضعيف» والمكتبة تعيد المحاولة.
+   وكمان نعرف إذا التجديد شغّال هسه (__tokBusy) حتى التحديث التلقائي ما يقطعه بالنص */
+window.__tokBusy = 0;
+function _tokFetch(input, init){
+  const url = typeof input === 'string' ? input : ((input && (input.href || input.url)) || '');
+  const isTok = /\/auth\/v1\/token\?grant_type=refresh_token/.test(url);
+  if(!isTok) return window.fetch(input, init);
+  window.__tokBusy++;
+  const done = () => { window.__tokBusy = Math.max(0, window.__tokBusy - 1) };
+  return window.fetch(input, init).then(async r => {
+    done();
+    if(r.ok) return r;
+    let j = null;
+    try{ j = await r.clone().json() }catch(e){}
+    const txt = j ? [j.error_code, j.code, j.error, j.msg, j.message, j.error_description].filter(Boolean).join(' ') : '';
+    const real = !!j && r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408 &&
+                 /refresh.?token|invalid_grant|session_(not_found|expired)|user_(not_found|banned)|banned/i.test(txt);
+    if(real) return r;
+    return new Response(JSON.stringify({ message: 'temporary ' + r.status }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+  }, e => { done(); throw e });
+}
+
 /* ── تحميل SDK وتهيئة العميل ── */
 async function _client(){
   if(_sb) return _sb;
@@ -29,7 +54,8 @@ async function _client(){
   }
 
   _sb = window.supabase.createClient(SB_URL, SB_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true }
+    auth: { persistSession: true, autoRefreshToken: true },
+    global: { fetch: _tokFetch }
   });
 
   /* أي تغيّر بالجلسة (دخول · تجديد · خروج) نحدّث التوكن */
@@ -83,11 +109,26 @@ window.__waselToken = function(){
 /* ── sb-layer ينادي هذي لمن يوصلها خطأ "توكن منتهي" —
    نطلب من Supabase تجديد الجلسة صراحة، ونحدّث التوكن الحي
    والمحفوظ محلياً. ترجع true لو التجديد نجح. ── */
-window.__waselRefresh = async function(){
+/* v774: ترجع true (تجدد) · 'net' (النت ضعيف — الجلسة بعدها سليمة، لا تطلّعه) · false (الجلسة ماتت فعلاً).
+   failedTok = التوكن اللي انرفض: إذا التوكن الحي صار غيره (تجدد بطلب ثاني) ما نجدد مرة ثانية.
+   وإذا أكثر من طلب يطلب تجديد بنفس اللحظة، تجديد واحد يخدمهم كلهم (قبل: كل طلب يجدد = توكنات تتبدل بسرعة) */
+let _rfP = null;
+window.__waselRefresh = function(failedTok){
+  if(failedTok && _live && _live !== failedTok) return Promise.resolve(true);
+  if(_rfP) return _rfP;
+  _rfP = _refreshOnce().then(r => { setTimeout(() => { _rfP = null }, 1500); return r });
+  return _rfP;
+};
+async function _refreshOnce(){
   try{
     const sb = await _client();
     const { data, error } = await sb.auth.refreshSession();
-    if(error || !data || !data.session) return false;
+    if(error){
+      const st = Number(error.status) || 0;
+      if(error.name === 'AuthRetryableFetchError' || st === 0 || st >= 500 || st === 429 || st === 408) return 'net';
+      return false;
+    }
+    if(!data || !data.session) return false;
     _live = data.session.access_token;
     _save({
       uid: data.session.user.id,
@@ -95,8 +136,8 @@ window.__waselRefresh = async function(){
       token: _live
     });
     return true;
-  }catch(e){ return false }
-};
+  }catch(e){ return 'net' }
+}
 
 /* ── توحيد الرقم: أي صيغة ← 964XXXXXXXXX ── */
 function _norm(v){

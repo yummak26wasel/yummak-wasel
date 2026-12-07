@@ -47,6 +47,18 @@ const SB_BRIDGE = (typeof location !== 'undefined' && location.protocol === 'htt
         .catch(no)
         .finally(() => { clearTimeout(t); if(sig) sig.removeEventListener('abort', onA) });
     });
+    /* v774: تجديد الدخول — ما نقطع الطلب الأول ونعيده (إذا الأول وصل للسيرفر، الثاني يجي متأخر والسيرفر يعتبره
+       «توكن مستعمل» ويطلّع الزبون). نخلي الأول شغّال، وإذا ما رد بـ 6 ثواني نطلق الثاني من الطريق الثاني وناخذ الأسرع */
+    if(m === 'POST' && /^\/auth\/v1\/token\?grant_type=refresh_token/.test(path)){
+      return new Promise((ok, no) => {
+        let left = 2, won = false, t2 = null, lastE = null;
+        const win = (r, w) => { if(won) return; won = true; clearTimeout(t2); if(w !== first) flip(w); ok(r) };
+        const lose = e => { lastE = e; if(--left <= 0 && !won) no(lastE) };
+        const run2 = () => { if(won || t2 === -1) return; t2 = -1; go(second, 0).then(r => win(r, second), lose) };
+        go(first, 0).then(r => win(r, first), e => { if(init.signal && init.signal.aborted) return no(e); run2(); lose(e) });
+        t2 = setTimeout(run2, 6000);
+      });
+    }
     return go(first, safe ? 12000 : 0).catch(e => {
       if(init.signal && init.signal.aborted) throw e;   /* اللي طلب استسلم بنفسه */
       flip(second);                                     /* الطلبات الجاية من الطريق الثاني */
@@ -301,6 +313,7 @@ async function _req(path, opt = {}, _retried){
   const _isGet = !o.method || String(o.method).toUpperCase()==='GET';
   const _tries = _isGet ? 2 : 1, _tmo = _isGet ? 20000 : 45000;
   let r, _lastErr;
+  const _usedTok = _token();
   for(let _i=0; _i<_tries; _i++){
     const _ac = new AbortController(); const _t = setTimeout(()=>_ac.abort(), _tmo);
     try{
@@ -320,10 +333,13 @@ async function _req(path, opt = {}, _retried){
     if(!_retried && /JWT expired|PGRST30[0-9]|row-level security/.test(bodyTxt) &&
        typeof window !== 'undefined' && typeof window.__waselRefresh === 'function'){
       const _old = _token();
-      const fresh = await window.__waselRefresh();
-      if(fresh) return _req(path, opt, true);
-      /* التجديد فشل والتوكن منتهي فعلاً: نتجاهله ونعيد المحاولة بالمفتاح العام (شاشة الدخول تشتغل) */
-      if(_old && /JWT expired|PGRST30[0-9]/.test(bodyTxt)){ _badTok = _old; return _req(path, opt, true) }
+      const fresh = await window.__waselRefresh(_usedTok);
+      if(fresh === true) return _req(path, opt, true);
+      /* v774: التجديد ما صار لأن النت ضعيف — الجلسة سليمة. قبل: نكمل بالمفتاح العام فالحساب «ما ينلگه»
+         والتطبيق يطلّع الزبون لشاشة الدخول. هسه نعتبره خطأ اتصال والطلب ينعاد بعدين بنفس الحساب */
+      if(fresh === 'net' && /JWT expired|PGRST30[0-9]/.test(bodyTxt)) throw new Error('الاتصال ضعيف — انتهت المهلة');
+      /* الجلسة ماتت فعلاً (التوكن مرفوض من السيرفر): نتجاهله ونعيد المحاولة بالمفتاح العام (شاشة الدخول تشتغل) */
+      if(!fresh && _old && /JWT expired|PGRST30[0-9]/.test(bodyTxt)){ _badTok = _old; return _req(path, opt, true) }
     }
     throw new Error(bodyTxt);
   }

@@ -9235,6 +9235,8 @@ if('serviceWorker' in navigator){
      ١) إذا انفتح التطبيق هسه وبعده ما لمس شي ← نعيد التحميل فوراً.  ٢) الزبون: إذا طلع من التطبيق دقيقة أو أكثر ورجع ← يتحدث وهو راجع.
      (السلة محفوظة. وما نحدّث إذا جان يصوّر/يختار صورة بآخر 3 دقايق) */
   var __t0=Date.now(), __touched=false, __updWait=false, __hidAt=0, __fileAt=0;
+  /* v774: التحديث ما يقطع «تجديد الدخول» بالنص — إذا انقطع، السيرفر يعتبر التوكن مستعمل ويطلّع الزبون. ننتظر لحد 10 ثواني */
+  function __updReload(){ var w0=Date.now(), waited=false; (function go(){ if((window.__tokBusy||0)>0 && Date.now()-w0<10000){ waited=true; return setTimeout(go,300) } setTimeout(function(){ location.reload() }, waited?700:0) })() }
   ['pointerdown','keydown','touchstart'].forEach(function(t){ document.addEventListener(t,function(){ __touched=true },{capture:true,passive:true}) });
   document.addEventListener('click',function(e){ try{ var el=e.target; if(el&&el.closest&&el.closest('input[type=file],label')) __fileAt=Date.now() }catch(_){} },true);
   document.addEventListener('change',function(e){ try{ if(e.target&&e.target.type==='file') __fileAt=Date.now() }catch(_){} },true);
@@ -9242,17 +9244,17 @@ if('serviceWorker' in navigator){
     if(!__updWait) return;
     if(document.visibilityState==='hidden'){ __hidAt=Date.now(); return }
     var cust=false; try{ cust=!!(me&&me.role==='customer') }catch(_){}
-    if(cust && __hidAt && Date.now()-__hidAt>=60000 && Date.now()-__fileAt>180000) location.reload();
+    if(cust && __hidAt && Date.now()-__hidAt>=60000 && Date.now()-__fileAt>180000) __updReload();
   });
   navigator.serviceWorker.addEventListener('message',function(ev){
     if(!(ev.data&&ev.data.type==='leemak-update')) return;
     __updWait=true;
-    if(!__touched && Date.now()-__t0<20000){ location.reload(); return }
+    if(!__touched && Date.now()-__t0<20000){ __updReload(); return }
     if(document.getElementById('updBar')) return;
     var b=document.createElement('button'); b.id='updBar';
     b.textContent='فيه تحديث جديد — اضغط للتحديث';
     b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:100000;background:#3F0A92;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:700 13px inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)';
-    b.onclick=function(){ location.reload() };
+    b.onclick=function(){ b.textContent='جاري التحديث…'; __updReload() };
     document.body.appendChild(b);
   });
 }
@@ -9260,7 +9262,7 @@ if('serviceWorker' in navigator){
 function boot(){
   window.__step='auth';
   busy(true);
-  auth.onAuthStateChanged(async u=>{
+  const _bootCb=async u=>{
     if(signingUp) return;                 // التسجيل يكمّل بنفسه
     window.__step=u?'user':'login';
     if(!u){ uid=null; me=null; bootClear(); busy(false); document.getElementById('auth').classList.add('on'); try{ suRestore() }catch(_){} try{ dwResume() }catch(_){}
@@ -9286,7 +9288,7 @@ function boot(){
       }
     }catch(e){ __silent(e,'bootFast') }
     try{
-      const d=await db.collection('users').doc(uid).get();
+      const d=await bootUserDoc();
       if(!d.exists){ await auth.signOut(); busy(false);
         document.getElementById('auth').classList.add('on');
         return showErr('حسابك ما اكتمل — اضغط «إنشاء حساب» بنفس الرقم وكلمة المرور حتى يكمّل') }
@@ -9322,9 +9324,17 @@ function boot(){
       window.__step='enter';
       busy(false); enter();
       window.__step='ready';
-    }catch(e){ busy(false); document.getElementById('auth').classList.add('on'); showErr('خطأ: '+e.message) }
-  });
+    }catch(e){
+      /* v774: نت ضعيف وقت الفتح — الحساب يبقى، نعيد المحاولة وحدنا بدل ما نوگفه بشاشة الدخول */
+      if(_bootNet(e) && auth.currentUser && (window.__bootSlowTry=(window.__bootSlowTry||0)+1)<=8){
+        window.__step='retry'; busy(true); setTimeout(()=>{ try{ _bootSlowAgain(u) }catch(_){} }, Math.min(15000, 2500*window.__bootSlowTry)); return }
+      busy(false); document.getElementById('auth').classList.add('on'); showErr('خطأ: '+e.message) }
+  };
+  _bootSlowAgain=_bootCb;
+  auth.onAuthStateChanged(_bootCb);
 }
+var _bootSlowAgain=function(){};
+function _bootNet(e){ const m=String((e&&e.message)||e||''); return (e instanceof TypeError) || /الاتصال ضعيف|انتهت المهلة|ماكو اتصال|Failed to fetch|NetworkError|Load failed|network|timeout|abort|JWT expired|PGRST30/i.test(m) }
 /* ═══ v353: نسخة محفوظة من الحساب والإعدادات (مثل التطبيقات العالمية) ═══
    التطبيق يفتح فوراً من آخر نسخة، وبعدين يجيب الجديد من النت بالخلفية ويحدّث الشاشة.
    إذا الحساب انحذف أو تغيّر نوعه، يرجع يفتح من جديد بالطريقة العادية */
@@ -9335,10 +9345,25 @@ function bootLoad(id){ try{ const b=JSON.parse(localStorage.getItem(_BOOT_K)||'n
   if(b && b.uid===id && b.me && b.me.role && Date.now()-(b.at||0) < 30*864e5) return b }catch(e){} return null }
 function bootClear(){ try{ localStorage.removeItem(_BOOT_K) }catch(e){} }
 let _bootTry=0, _bootRole=null;   /* نوع الحساب الي فتحنا بيه من النسخة المحفوظة */
+/* v774: «الحساب ما ينلگه» = نطلّع الزبون — بس إذا متأكدين 100%.
+   قبل: إذا تجديد الدخول فشل لحظياً (نت ضعيف/التطبيق راجع من الخلفية) القراءة تروح بدون حساب وترجع فاضية،
+   والتطبيق يحسبها «الحساب انحذف» ويطلّعه لشاشة الدخول. هسه: نجدد الدخول ونقرا مرة ثانية،
+   وإذا التجديد ما نجح = مشكلة نت (نرمي خطأ والقراءة تنعاد بعدين) — ما نطلّع أحد */
+async function bootUserDoc(){
+  let d=await db.collection('users').doc(uid).get();
+  if(d.exists) return d;
+  let ok=false;
+  try{ ok=(typeof window.__waselRefresh==='function') ? await window.__waselRefresh() : true }catch(_){ ok='net' }
+  if(ok!==true && ok!==false) throw new Error('الاتصال ضعيف — انتهت المهلة');
+  if(ok===true){ d=await db.collection('users').doc(uid).get(); if(d.exists) return d }
+  /* ok===false: الجلسة مرفوضة فعلاً من السيرفر — نرجع «ماكو» والشاشة ترجع للدخول */
+  if(ok===true){ await new Promise(z=>setTimeout(z,2500)); d=await db.collection('users').doc(uid).get() }
+  return d;
+}
 async function bootRefresh(){
   if(!uid||!me) return;
   try{
-    const d=await db.collection('users').doc(uid).get();
+    const d=await bootUserDoc();
     if(!d.exists){ bootClear(); try{ await auth.signOut() }catch(_){} location.reload(); return }
     const fresh={uid,...d.data()};
     if(fresh.role!==(_bootRole||me.role) || !betaOk(fresh.phone, fresh.role)){ bootClear(); location.reload(); return }
@@ -21579,11 +21604,12 @@ async function _fx(url, opt, o){
   throw last;
 }
 async function rpc(fn, args, _retried){
+  const _tk=(window.__waselToken&&window.__waselToken())||null;
   const r = await _fx(SB_URL+'/rest/v1/rpc/'+fn, {
     method:'POST',
     headers:{
       'apikey': SB_KEY,
-      'Authorization':'Bearer '+((window.__waselToken&&window.__waselToken())||SB_KEY),
+      'Authorization':'Bearer '+(_tk||SB_KEY),
       'Content-Type':'application/json'
     },
     body: JSON.stringify(args||{})
@@ -21592,8 +21618,9 @@ async function rpc(fn, args, _retried){
   if(!r.ok){
     if(!_retried && /JWT expired|PGRST301/.test(t) &&
        typeof window.__waselRefresh==='function'){
-      const fresh = await window.__waselRefresh();
-      if(fresh) return rpc(fn, args, true);
+      const fresh = await window.__waselRefresh(_tk);
+      if(fresh===true) return rpc(fn, args, true);
+      if(fresh==='net') throw new Error('الاتصال ضعيف — انتهت المهلة');
     }
     let m=t;
     try{ m=JSON.parse(t).message||t }catch(e){}
@@ -34741,7 +34768,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v773', seen={}, n=0, q=[], t=null;
+  var VER='v774', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -34998,7 +35025,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v773', t0=Date.now();
+  var VER='v774', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
