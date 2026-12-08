@@ -1437,6 +1437,30 @@ html[data-theme=dark] #cApp .stickybtn::after{background:#120e1c}
 .hs-ss button.on{border-color:#5B21B6;background:#F7F3FF}.hs-ss button.on i{border:6px solid #5B21B6}
 .hs-ss b{display:block;font-size:15px;font-weight:900;color:#1B1533}.hs-ss small{font-size:12.5px;font-weight:600;color:#8A82A3}
 .hs-ok{width:100%;margin-top:16px;border:0;border-radius:15px;background:#2A0B6B;color:#fff;font:inherit;font-size:15.5px;font-weight:900;padding:13px;cursor:pointer}
+/* v778: قائمة الترتيب تنزل من الزر البرتقالي */
+#hsDropBg{position:fixed;left:0;right:0;bottom:0;top:0;z-index:9400;background:rgba(24,12,52,.32);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+#hsDropBg.on{opacity:1;visibility:visible}
+#hsDrop{position:fixed;z-index:9401;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(30,12,80,.26),0 2px 6px rgba(30,12,80,.08);
+  opacity:0;visibility:hidden;transform:translateY(-10px) scale(.97);transform-origin:var(--cx,90%) 0;
+  transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s;overflow:visible}
+#hsDrop.on{opacity:1;visibility:visible;transform:none}
+#hsDrop::before{content:'';position:absolute;top:-7px;left:calc(var(--cx,90%) - 8px);width:16px;height:16px;background:#fff;border-radius:4px 0 0 0;transform:rotate(45deg)}
+#hsDrop .hsd-in{position:relative;max-height:inherit;overflow:auto;padding:12px;border-radius:20px;text-align:right}
+#hsDrop .hsd-t{font-size:13px;font-weight:900;color:#6B6185;margin:0 2px 7px}
+#hsDrop .hsd-t.s{margin-top:11px}
+#hsDrop .hs-ss{gap:5px}
+#hsDrop .hs-ss button{padding:8px 10px;border-radius:12px;gap:9px}
+#hsDrop .hs-ss button i{width:17px;height:17px}#hsDrop .hs-ss button.on i{border-width:5px}
+#hsDrop .hs-ss b{font-size:13.5px}
+#hsDrop .sr-chips{margin:0;padding:0;flex-wrap:wrap;overflow:visible;gap:6px}
+#hsDrop .sr-chips button{font-size:12.5px;padding:6px 12px}
+#hsDrop .hs-ok{margin-top:11px;padding:10px;border-radius:12px;font-size:14px}
+#cApp #p_home .ymk-filt.open{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+html[data-theme=dark] #hsDrop,html[data-theme=dark] #hsDrop::before{background:#1f1a30}
+html[data-theme=dark] #hsDrop .hsd-t{color:#EDE8FA}
+html[data-theme=dark] #hsDrop .hs-ss button{background:#241e38;border-color:#3a3354}html[data-theme=dark] #hsDrop .hs-ss button.on{background:#2f2650;border-color:#8B5CF6}
+html[data-theme=dark] #hsDrop .hs-ss b{color:#EDE8FA}
+html[data-theme=dark] #hsDrop .sr-chips button:not(.on){background:#241e38;color:#EDE8FA;border-color:#3a3354}
 /* 4+6) نفس المسافة ونفس حجم العنوان لكل أقسام الرئيسية */
 #cApp #p_home .off-sec,#cApp #p_home .dm-sec,#cApp #p_home .ymk-sec,#cApp #p_home .sr-hd{margin:26px 0 12px!important}
 #cApp #p_home .dm-t h3,#cApp #p_home .ymk-sec h3,#cApp #p_home .sr-hd h3{font-size:19px!important;font-weight:800!important;color:#1B1533!important}
@@ -8218,7 +8242,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
     <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" placeholder="دور على مطعم أو متجر..." oninput="renderShops()">
   </div>
-  <button class="ymk-filt" id="hsFiltBtn" onclick="hsSortOpen()" aria-label="رتّب المحلات">
+  <button class="ymk-filt" id="hsFiltBtn" onclick="hsSortOpen()" aria-label="رتّب المحلات" aria-haspopup="dialog" aria-expanded="false">
     <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
   </button>
 </div>
@@ -14231,17 +14255,44 @@ function _hsSort(L){
   return L;
 }
 function hsFiltDot(){ const b=document.getElementById('hsFiltBtn'); if(b) b.classList.toggle('dot', hsSort!=='rec'||hsFil!=='all') }
+/* v778: عبد 8/12 — «الاقتراحات تنزل من فوگ من زر أفضل»: الترتيب والفلتر صاروا قائمة تنزل من الزر البرتقالي
+   (بدل اللوحة اللي تصعد من جوه). تضغط برّاها أو تنزل بالصفحة ← تتسكّر */
 function hsSortOpen(){
-  const sh=_lmSheet('hsSortSh');
+  let dd=document.getElementById('hsDrop');
+  if(dd && dd.classList.contains('on')) return hsDropClose();
+  let bg=document.getElementById('hsDropBg');
+  if(!dd){ bg=document.createElement('div'); bg.id='hsDropBg'; bg.onclick=hsDropClose; document.body.appendChild(bg);
+    dd=document.createElement('div'); dd.id='hsDrop'; dd.setAttribute('role','dialog'); dd.setAttribute('aria-label','رتّب المحلات'); document.body.appendChild(dd) }
+  hsDropPaint(); hsDropPlace();
+  const b=document.getElementById('hsFiltBtn'); if(b){ b.classList.add('open'); b.setAttribute('aria-expanded','true') }
+  requestAnimationFrame(()=>{ bg.classList.add('on'); dd.classList.add('on') });
+}
+function hsDropPaint(){
+  const dd=document.getElementById('hsDrop'); if(!dd) return;
   const all=(shops||[]); const hasOff=x=>{ const t=_srOff(x); return !!t && t.indexOf('خصم')===0 }, hasFree=x=>_srOff(x)==='توصيل مجاني';
   const S=[['rec','المقترح لك','حسب نشاط المحل وتقييمه'],['near','الأقرب لك','حسب موقعك'],['rate','الأعلى تقييماً','اللي عندهم 5 تقييمات أو أكثر']];
   const F=[['all','الكل',1],['open','مفتوح هسه',1],['offer','فيها عروض',all.some(hasOff)],['free','توصيل مجاني',all.some(hasFree)]].filter(x=>x[2]);
-  sh.innerHTML=`<div class="spds-in hs-sh"><div class="spds-grab"></div><h3>رتّب المحلات</h3>
-    <div class="hs-ss">${S.map(([k,l,d])=>`<button type="button" class="${hsSort===k?'on':''}" onclick="hsSort='${k}';hsSortOpen();renderShops();hsFiltDot()"><i></i><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
-    <h4>اعرض بس</h4><div class="sr-chips">${F.map(([k,l])=>`<button type="button" class="${hsFil===k?'on':''}" onclick="hsFil='${k}';hsSortOpen();renderShops();hsFiltDot()">${l}</button>`).join('')}</div>
-    <button type="button" class="hs-ok" onclick="_shClose('hsSortSh');hsGoList()">شوف المحلات</button></div>`;
-  requestAnimationFrame(()=>sh.classList.add('on'));
+  dd.innerHTML=`<div class="hsd-in"><div class="hsd-t">رتّب المحلات</div>
+    <div class="hs-ss">${S.map(([k,l,d])=>`<button type="button" class="${hsSort===k?'on':''}" onclick="hsSort='${k}';hsDropPick()"><i></i><b>${l}</b></button>`).join('')}</div>
+    <div class="hsd-t s">اعرض بس</div><div class="sr-chips">${F.map(([k,l])=>`<button type="button" class="${hsFil===k?'on':''}" onclick="hsFil='${k}';hsDropPick()">${l}</button>`).join('')}</div></div>`;
 }
+/* تختار ← تتعلّم لحظة وتتسكّر وتنزل للمحلات (بدون زر «شوف المحلات») */
+function hsDropPick(){ hsDropPaint(); renderShops(); hsFiltDot(); try{ buzz(8) }catch(e){} setTimeout(()=>{ hsDropClose(); hsGoList() },160) }
+function hsDropPlace(){
+  const dd=document.getElementById('hsDrop'), bg=document.getElementById('hsDropBg'), b=document.getElementById('hsFiltBtn'); if(!dd||!b) return;
+  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth||innerWidth, W=Math.min(vw-24,272), L=Math.max(12,Math.min(r.right-W, vw-12-W));
+  const top=Math.round(r.bottom+10);
+  dd.style.top=top+'px'; dd.style.left=L+'px'; dd.style.width=W+'px'; dd.style.maxHeight=(innerHeight-top-14)+'px';
+  dd.style.setProperty('--cx', Math.round(r.left+r.width/2-L)+'px');
+  if(bg) bg.style.top=Math.round(r.bottom)+'px';
+}
+function hsDropClose(){
+  const dd=document.getElementById('hsDrop'), bg=document.getElementById('hsDropBg');
+  if(dd) dd.classList.remove('on'); if(bg) bg.classList.remove('on');
+  const b=document.getElementById('hsFiltBtn'); if(b){ b.classList.remove('open'); b.setAttribute('aria-expanded','false') }
+}
+(function(){ const a=document.getElementById('cApp'); if(a) a.addEventListener('scroll',()=>{ const dd=document.getElementById('hsDrop'); if(dd&&dd.classList.contains('on')) hsDropClose() },{passive:true});
+  window.addEventListener('resize',()=>{ const dd=document.getElementById('hsDrop'); if(dd&&dd.classList.contains('on')) hsDropPlace() }) })();
 function hsGoList(){ try{ if(cat!=='all') pickCat('all') }catch(e){} setTimeout(()=>{ try{ const t=document.querySelector('#shopList .sr-hd')||document.getElementById('shopList'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}) }catch(e){} },80) }
 /* v752: الراس يختفي وقت تنزل بالرئيسية، ويبقى شريط البحث لازق فوق */
 function hsMiniGo(){ const a=document.getElementById('cApp'); try{ a.scrollTo({top:0,behavior:'smooth'}) }catch(e){ a.scrollTop=0 } setTimeout(()=>{ const q=document.getElementById('q'); if(q) try{ q.focus() }catch(e){} },380) }
@@ -34878,7 +34929,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v777', seen={}, n=0, q=[], t=null;
+  var VER='v778', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35135,7 +35186,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v777', t0=Date.now();
+  var VER='v778', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
