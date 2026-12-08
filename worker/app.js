@@ -162,16 +162,50 @@ async function notePush(ids, env) {
    إحنا بدون قناة الطلبات → تطلع على القناة العادية بصوت إشعار عادي. الطلبات نفسها تبقى مثل ما هي.
    أي خطأ = يمر لـ leemak-api مثل قبل. */
 const QUIET_T = new Set(['cash', 'cash_ok', 'staff_cash', 'com', 'deposit', 'pay_ok', 'pay_remind', 'pay_rejected', 'comp', 'disc']);
+/* 8/12 عبد: «صوت إشعار للزبائن يزعجهم» — leemak-api يدز كل شي على قناة «orders» (رنة الطلب)، فالزبون جان يسمع رنة الطلب
+   على «طلبك جاهز» و«السائق وصل» والعروض. هسه: أي إشعار لحساب زبون (كل أجهزته مسجّلة كـ customer) يطلع بصوت التلفون العادي،
+   وعروض الإدارة للزبائن هم. السواق والمحلات والطلبات الجديدة تبقى برنة الطلب مثل ما هي. أي خطأ = يمر لـ leemak-api مثل قبل. */
+async function quietSend(msgs) {
+  let sent = 0;
+  for (let i = 0; i < msgs.length; i += 100) {
+    const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(msgs.slice(i, i + 100)) });
+    const j = await r.json().catch(() => null);
+    sent += ((j && j.data) || []).filter(x => x && x.status === 'ok').length;
+  }
+  return sent;
+}
 async function quietPush(req, env) {
   let b = null;
   try { b = await req.clone().json(); } catch (e) { return null; }
-  if (!b || !QUIET_T.has(String(b.tag || '')) || !UUID_RE.test(String(b.user_id || '')) || !env.PUSH) return null;
+  if (!b || !env.PUSH) return null;
+  const tg = String(b.tag || '');
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
   if (!jwt) return null;
-  const ur = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt }, signal: AbortSignal.timeout(4000) });
-  if (!ur.ok) return null;                              /* مو مسجّل — leemak-api يرفضه مثل قبل */
+  /* عرض من الإدارة لكل الزبائن */
+  if (b.role === 'customer' && !b.user_id) {
+    const ur = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt }, signal: AbortSignal.timeout(4000) });
+    if (!ur.ok) return null;
+    const ar = await fetch(SB_URL + '/rest/v1/rpc/sec_admin', { method: 'POST', headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(4000) });
+    if (!ar.ok || (await ar.json().catch(() => false)) !== true) return null;
+    const idx = await pushIndex(env); const msgs = [];
+    for (const [u, list] of idx) for (const e of list) {
+      if (e[2] !== 'customer') continue;
+      let tag = ''; try { tag = await acctTag(env, idx, e, u, tg || 'promo', ''); } catch (x) { tag = ''; }
+      if (tag === null) continue;
+      const t = await env.PUSH.get(e[0]); if (!t) continue;
+      msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 80), body: String(b.body || '').slice(0, 400),
+                  priority: 'high', sound: 'default', data: { url: b.url || '/', tag: tg || 'promo', type: tg || 'promo' } });
+    }
+    if (!msgs.length) return null;
+    return jres({ ok: true, sent: await quietSend(msgs), devices: msgs.length, quiet: true });
+  }
+  if (!UUID_RE.test(String(b.user_id || ''))) return null;
   const uid = String(b.user_id);
   const L = await env.PUSH.list({ prefix: 'u:' + uid + ':' });
+  const custOnly = L.keys.length > 0 && L.keys.every(k => ((k.metadata || {}).r || '') === 'customer');
+  if (!QUIET_T.has(tg) && !(custOnly && tg !== 'new_order')) return null;   /* new_order = طلب جديد لموظف محل (حسابه زبون) — يبقى يرن */
+  const ur = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt }, signal: AbortSignal.timeout(4000) });
+  if (!ur.ok) return null;                              /* مو مسجّل — leemak-api يرفضه مثل قبل */
   let idx = null; try { idx = await pushIndex(env); } catch (e) {}
   const msgs = [];
   for (const k of L.keys) {
@@ -183,13 +217,10 @@ async function quietPush(req, env) {
     const t = await env.PUSH.get(k.name);
     if (!t) continue;
     msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 80), body: String(b.body || '').slice(0, 400),
-                priority: 'high', sound: 'default', data: { url: b.url || '/', tag: String(b.tag), type: String(b.tag) } });
+                priority: 'high', sound: 'default', data: Object.assign({}, (b.data && typeof b.data === 'object') ? b.data : {}, { url: b.url || (b.data && b.data.url) || '/', tag: tg, type: String((b.data && b.data.type) || tg) }) });
   }
   if (!msgs.length) return jres({ ok: true, sent: 0, quiet: true });
-  const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(msgs) });
-  const j = await r.json().catch(() => null);
-  const sent = ((j && j.data) || []).filter(x => x && x.status === 'ok').length;
-  return jres({ ok: true, sent, quiet: true });
+  return jres({ ok: true, sent: await quietSend(msgs), quiet: true });
 }
 
 /* ═══ 2/12 (worker): نبهان 1/12 — «يطلعلي بس إشعار وما يطلعلي الطلب».
