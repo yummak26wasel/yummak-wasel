@@ -3495,6 +3495,11 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
 .cat-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #EFECF7;
   border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(22,32,92,.04)}
 .cat-row.hid{opacity:.6}
+.cat-row.cro{padding:13px 15px}
+.cro-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cro-subs i{font-style:normal;font-size:12px;font-weight:700;color:var(--g);background:#F4F0FB;border-radius:999px;padding:5px 11px;line-height:1.4}
+.cro-subs i u{text-decoration:none;opacity:.55;margin-inline-start:2px}
+html[data-theme=dark] .cro-subs i{background:#2a2342;color:#CDBFF5}
 .cat-row.drag{opacity:.75;box-shadow:0 8px 20px rgba(91,43,201,.18);border-color:#C9B8F0}
 .cat-nm{flex:1;min-width:0;text-align:right}
 .cat-nm b{display:block;font-size:14px;font-weight:800;color:var(--txt);line-height:1.5}
@@ -9493,7 +9498,7 @@ function applyStaffUI(){
   /* v445: نلگى الأزرار بالاسم — قبل كانت بالرقم والترتيب تغيّر (الموظف يدخل على «المالية» بدل الطلبات) */
   const B=n=>nav.querySelector(`button[onclick*="stab('${n}'"]`);
   const show=(n,v)=>{ const b=B(n); if(b) b.style.display=v?'':'none' };
-  show('finance', !!st.can_reports); show('menu', !!st.can_products); show('cats', !!st.can_categories);
+  show('finance', !!st.can_reports); show('menu', !!st.can_products); show('cats', !!st.can_categories || _stfCatRO());
   show('staff', false);   /* الموظفين لصاحب المحل بس */
   show('set', false);     /* إعدادات المتجر لصاحب المحل بس */
   /* نوع النشاط يخص صاحب المحل بس */
@@ -9614,6 +9619,21 @@ function stfCatSub(mid,id){ _stfSel.delete(mid); _stfSel.has(id)?_stfSel.delete(
 function stfCatAll(){ _stfSel.clear(); _stfOpen=null; stfCatsPaint() }
 /* الموظف: يشوف أقسامه بس (القسم الرئيسي يطلع كـ«مجلد» إذا عنده قسم فرعي منه) */
 function _stfCats(){ return (me&&me.staff&&Array.isArray(me.staff.cats)&&me.staff.cats.length)?me.staff.cats.map(String):null }
+/* v776: عبد — «بينله تصنيفات الموظف للقسم الي يعمل بيه»: الموظف اللي إله أقسام وما عنده «إدارة التصنيفات»
+   يطلعله تبويب التصنيفات بأقسامه بس — للعرض، بدون إضافة ولا تعديل ولا حذف */
+function _stfCatRO(){ return !!(me && me.staff && me.staff.can_categories!==true && _stfCats()) }
+function _catsROPaint(box){
+  const tops=_cTop(myCats), cnt=document.getElementById('catCount');
+  const hp=document.querySelector('#q_cats .stf-hd p'); if(hp) hp.textContent='أقسامك بالمحل — للعرض بس';
+  const nt=document.querySelector('#q_cats .stf-note'); if(nt) nt.style.display='none';
+  if(cnt) cnt.textContent=tops.length;
+  if(!tops.length){ box.innerHTML='<div class="stf-empty">ماكو أقسام إلك بعد<br>صاحب المحل يحددها من «الموظفين»</div>'; return }
+  const nOf=c=>{ if(!c._ro) return _catCntAll(c.id); const u=new Set(); _cSubs(myCats,c.id).forEach(x=>(_catPids[x.id]||[]).forEach(i=>u.add(i))); return u.size };
+  box.innerHTML=tops.map(c=>{ const subs=_cSubs(myCats,c.id);
+    return `<div class="cat-row cro"><div class="cat-nm"><b>${esc(c.name||'')}</b><span>${nOf(c)} منتج${subs.length?' · '+(subs.length===1?'قسم فرعي واحد':subs.length+' أقسام فرعية'):''}</span>`
+      +(subs.length?`<div class="cro-subs">${subs.map(x=>`<i>${esc(x.name||'')} <u>${_catCntAll(x.id)}</u></i>`).join('')}</div>`:'')
+      +`</div></div>` }).join('');
+}
 function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return;
   const ok=new Set(myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))).map(c=>String(c.id)));
   const fold=new Set(myCats.filter(c=>ok.has(String(c.id))&&c.parent_id&&!ok.has(String(c.parent_id))).map(c=>String(c.parent_id)));
@@ -9966,6 +9986,10 @@ function _topCat(){
 
 function renderCatsPage(){
   const box=document.getElementById('catsBox')||document.getElementById('catList'); if(!box) return;
+  try{ _catRecount() }catch(e){}
+  if(_stfCatRO()) return _catsROPaint(box);   /* v776 */
+  try{ const hp=document.querySelector('#q_cats .stf-hd p'); if(hp) hp.textContent='أقسام متجرك اللي تظهر للزبون';
+       const nt=document.querySelector('#q_cats .stf-note'); if(nt) nt.style.display='' }catch(e){}
   const cnt=document.getElementById('catCount');
   const _tops=_cTop(myCats);   /* v390: الأقسام الفرعية تطلع داخل قسمها */
   if(cnt) cnt.textContent=_tops.length;
@@ -18518,7 +18542,7 @@ function stab(p,el){
   if(p==='orders' && me && me.staff && me.staff.can_orders!==true) return toast('ما عندك صلاحية إدارة الطلبات');
   /* v445: باقي الصلاحيات تنفحص هم (قبل: بس الطلبات) */
   if(me && me.staff){ const need={menu:'can_products',cats:'can_categories',finance:'can_reports'}[p];
-    if(need && me.staff[need]!==true) return toast('ما عندك صلاحية لهذا القسم');
+    if(need && me.staff[need]!==true && !(p==='cats' && _stfCatRO())) return toast('ما عندك صلاحية لهذا القسم');
     if(p==='staff'||p==='set') return toast('هذا القسم لصاحب المحل بس') }
   if(p!=='orddet') _odId=null;
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
@@ -34788,7 +34812,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v775', seen={}, n=0, q=[], t=null;
+  var VER='v776', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35045,7 +35069,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v775', t0=Date.now();
+  var VER='v776', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
