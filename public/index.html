@@ -1123,6 +1123,25 @@ html[data-theme=dark] .usg-g>div{color:#c9c3dc}html[data-theme=dark] .usg-g i{ba
 .bx2-pa .wa svg{width:16px;height:16px}
 .bx2-wa{flex:none;width:36px;height:36px;border-radius:50%;background:#E9F9EF;color:#128C4A;border:1.5px solid #BDEBCF;display:flex;align-items:center;justify-content:center}
 .bx2-wa svg{width:18px;height:18px}
+.bx2-exb{flex:none;border:1.5px solid #E3DAF7;background:#F6F2FE;color:#5B1FC8;border-radius:99px;padding:7px 13px;font:900 12px Cairo,Tahoma,sans-serif;cursor:pointer}
+.bx2-exx{flex:none;border:1.5px solid #F3C4C0;background:#fff;color:#C8313A;border-radius:99px;padding:7px 12px;font:900 12px Cairo,Tahoma,sans-serif;cursor:pointer}
+.bx2-pa .ex{grid-column:1/-1;background:#F6F2FE;color:#5B1FC8;border:1.5px solid #E3DAF7}
+.bx2-ms.exd small{color:#5B1FC8}
+.bx2-exs{text-align:right;padding-bottom:20px!important}
+.bx2-exq{font-size:14px;font-weight:900;color:#1B1533;margin:4px 2px 10px}
+.bx2-exc{display:flex;flex-wrap:wrap;gap:8px}
+.bx2-exc button{flex:1 1 28%;padding:12px 6px;border-radius:14px;border:1.5px solid #E7E1F3;background:#fff;color:#1B1533;font:900 13.5px Cairo,Tahoma,sans-serif;cursor:pointer}
+.bx2-exc button.on{background:#5B1FC8;border-color:#5B1FC8;color:#fff}
+.bx2-exn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:#F7F5FB;border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:800;color:#4A4360}
+.bx2-exn input{width:84px;border:1.5px solid #E7E1F3;border-radius:11px;padding:8px;text-align:center;font:900 15px Cairo,Tahoma,sans-serif;background:#fff;color:#1B1533}
+.bx2-exu{margin:12px 0 4px;font-size:13px;font-weight:800;color:#0E7A53;background:#EAF8EF;border-radius:12px;padding:11px 12px;line-height:1.6}
+.bx2-exgo{width:100%;margin-top:10px;padding:14px;border:0;border-radius:16px;background:#5B1FC8;color:#fff;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer}
+.bx2-exgo:disabled{opacity:.5}
+html[data-theme=dark] .bx2-exc button,html[data-theme=dark] .bx2-exn input{background:#1f1a30;color:#EDE8FA;border-color:#3a3354}
+html[data-theme=dark] .bx2-exc button.on{background:#7B4BE0;border-color:#7B4BE0;color:#fff}
+html[data-theme=dark] .bx2-exn{background:#231d36;color:#CFC6E8}
+html[data-theme=dark] .bx2-exq{color:#EDE8FA}
+html[data-theme=dark] .bx2-exb,html[data-theme=dark] .bx2-pa .ex{background:#2a2342;color:#CDBFF5;border-color:#3d3360}
 /* v670: مربع «شكد دفع؟» للتأمينات */
 .dep-adm button.e{background:#fff;color:#5B2BC9;border:1px solid #DDD3F5}
 .dep-adm span b{font-weight:900;white-space:nowrap}
@@ -11525,7 +11544,8 @@ async function openBoxAdmin(sel,quiet){
   try{ document.getElementById('bxDay').textContent=new Date(day+'T12:00:00').toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}) }catch(e){}
   document.getElementById('bxTabs').innerHTML='';   /* v741: صورة وحدة باليوم — ماكو الصبح/العصر */
   document.getElementById('bxTabs').style.display='none';
-  const ck=Array.isArray(r.checks)?r.checks:[], ms=Array.isArray(r.missing)?r.missing:[];
+  const ck=Array.isArray(r.checks)?r.checks:[], ms=Array.isArray(r.missing)?r.missing:[], ex=Array.isArray(r.excused)?r.excused:[];
+  window._bxNm={}; ck.concat(ms,ex).forEach(x=>{ if(x&&x.driver_id) _bxNm[x.driver_id]=x.name||'سائق' });
   const nP=ck.filter(c=>c.status==='pending').length, nO=ck.filter(c=>c.status==='ok').length;
   const vis=ck.filter(c=>c.status!=='ok' || _bxShowOk);
   const tm=t=>{ try{ return new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } };
@@ -11538,10 +11558,11 @@ async function openBoxAdmin(sel,quiet){
     +(vis.length?`<div class="bx2-grid">`+vis.map(c=>{ const L=ST[c.status]||ST.pending;
       return `<div class="bx2-ph ${L[1]}"><div class="bx2-pim"><img data-ref="${esc(c.photo)}" alt="" onclick="this.closest('.bx2-pim').classList.toggle('big')"><span class="bx2-st ${L[1]}">${L[0]}</span></div>
         <div class="bx2-pm"><b>${esc(c.name||'سائق')}</b><small>${BXI.clock}${tm(c.at)}</small></div>
-        <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button>${_bxWa(c,c.status==='rejected'?'no':'')?`<a class="wa" href="${_bxWa(c,c.status==='rejected'?'no':'')}" target="_blank" rel="noopener">${BX_WA}راسله واتساب</a>`:''}</div></div>`
+        <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button>${c.status==='rejected'&&!c.excuse_until?`<button class="ex" onclick="boxExcOpen('${esc(c.driver_id)}')">${BXI.clock}سماح بدون صورة</button>`:''}${_bxWa(c,c.status==='rejected'?'no':'')?`<a class="wa" href="${_bxWa(c,c.status==='rejected'?'no':'')}" target="_blank" rel="noopener">${BX_WA}راسله واتساب</a>`:''}</div></div>`
     }).join('')+`</div>`:'')
-    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${m.live_min!=null?('فتح التطبيق قبل '+m.live_min+' د'):''}</small></div><em>ما صوّر</em>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
-    +(!ck.length&&!ms.length?'<div class="bx2-load">ماكو سواق مداومين بهاي الفترة</div>':'');
+    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${m.live_min!=null?('فتح التطبيق قبل '+m.live_min+' د'):''}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">سماح</button>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
+    +(ex.length?`<div class="bx2-sec">مسموح لهم بدون صورة</div>`+ex.map(m=>`<div class="bx2-ms exd"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${esc(_bxUntil(m.until))}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">تغيير</button><button type="button" class="bx2-exx" onclick="boxExcCancel('${esc(m.driver_id)}',this)">إلغاء</button></div>`).join(''):'')
+    +(!ck.length&&!ms.length&&!ex.length?'<div class="bx2-load">ماكو سواق مداومين بهاي الفترة</div>':'');
   body.querySelectorAll('.bx2-pim img').forEach(async im=>{ try{ const u=await docUrl(im.dataset.ref); if(u) im.src=u }catch(e){} });
 }
 /* v678: عبد 3/12 — «خل زر أكدر أراسلهم»: واتساب للسايق من شاشة الصناديق، والرسالة مكتوبة جاهزة */
@@ -11553,6 +11574,46 @@ function _bxWa(m,kind){
         :kind==='no'?`هلا ${nm} 🌹 صورة صندوق التوصيل ما انقبلت — صوّر الصندوق مرة ثانية من التطبيق 📦`
         :`هلا ${nm} 🌹 `;
   return 'https://wa.me/'+d+'?text='+encodeURIComponent(t);
+}
+/* v777: عبد 8/12 — «مفروض اليه صلاحية اقبل او احدد مدة شكد بدون صورة»: سماح للسائق يشتغل بدون صورة الصندوق
+   (اليوم بس، أو عدد أيام). السماح يخلص الساعة ٥ الصبح (بداية يوم الصناديق). السيرفر: admin_box_excuse */
+function _bxUntil(u){ try{ const d=new Date(u); return 'لحد ٥ الصبح يوم '+d.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Baghdad'}) }catch(e){ return '' } }
+function _bxUntilFor(days){ const D=new Date(Date.now()+(3-5)*3600e3); D.setUTCHours(0,0,0,0); return new Date(D.getTime()+days*864e5+(5-3)*3600e3) }
+let _bxEx={id:'',days:1};
+const BX_EXD=[[1,'اليوم بس'],[2,'يومين'],[3,'3 أيام'],[7,'أسبوع'],[30,'شهر']];
+function boxExcOpen(id){
+  _bxEx={id:String(id),days:1};
+  const el=_stSheet('boxExc'), nm=(window._bxNm||{})[id]||'سائق';
+  el.innerHTML=`<div class="szcard bx2-exs"><button class="szx" onclick="document.getElementById('boxExc').classList.remove('on')">×</button>
+    <div class="bx2-ah"><div class="bx2-ic">${BXI.clock}</div><div><b>سماح بدون صورة</b><small>${esc(nm)}</small></div></div>
+    <div class="bx2-exq">شكد يشتغل بدون صورة الصندوق؟</div>
+    <div class="bx2-exc" id="bxExC"></div>
+    <label class="bx2-exn"><span>أو اكتب عدد الأيام</span><input type="number" min="1" max="90" inputmode="numeric" id="bxExN" placeholder="—" oninput="boxExcDays(this.value,1)"></label>
+    <div class="bx2-exu" id="bxExU"></div>
+    <div class="bx2-err" id="bxExE"></div>
+    <button type="button" class="bx2-exgo" id="bxExGo" onclick="boxExcSave(this)">سماح</button></div>`;
+  el.classList.add('on'); boxExcPaint();
+}
+function boxExcDays(v,typed){ const n=Math.round(Number(v)); if(!(n>=1)){ if(typed){ _bxEx.days=0; boxExcPaint(1) } return } _bxEx.days=Math.min(90,n);
+  if(!typed){ const i=document.getElementById('bxExN'); if(i) i.value='' } boxExcPaint(typed) }
+function boxExcPaint(typed){
+  const c=document.getElementById('bxExC'); if(!c) return; const n=_bxEx.days;
+  c.innerHTML=BX_EXD.map(([d,l])=>`<button type="button" class="${n===d&&!typed?'on':''}" onclick="boxExcDays(${d})">${l}</button>`).join('');
+  const u=document.getElementById('bxExU'), g=document.getElementById('bxExGo'), e=document.getElementById('bxExE'); if(e) e.textContent='';
+  if(u) u.innerHTML=n>=1?('ما يحتاج يصوّر '+esc(_bxUntil(_bxUntilFor(n)))):'اكتب عدد الأيام (1 لحد 90)';
+  if(g) g.disabled=!(n>=1);
+}
+async function boxExcSave(btn){
+  const n=_bxEx.days; if(!(n>=1)) return;
+  btn.disabled=true; btn.textContent='جاري الحفظ…';
+  try{ await rpc('admin_box_excuse',{p_driver:_bxEx.id,p_days:n}); _p2BoxAt=0;
+    document.getElementById('boxExc').classList.remove('on'); toast('✓ تم السماح — طلبات المطاعم توصله بدون صورة'); openBoxAdmin(null,true) }
+  catch(err){ btn.disabled=false; btn.textContent='سماح'; const e=document.getElementById('bxExE'); if(e) e.textContent=errMsg(err) }
+}
+async function boxExcCancel(id,btn){
+  if(btn) btn.disabled=true;
+  try{ await rpc('admin_box_excuse',{p_driver:String(id),p_days:0}); _p2BoxAt=0; toast('انلغى السماح — لازم يصوّر الصندوق'); openBoxAdmin(null,true) }
+  catch(e){ if(btn) btn.disabled=false; toast(errMsg(e)) }
 }
 async function boxReview(id,ok,btn){ _p2BoxAt=0;
   if(btn) btn.disabled=true;
@@ -20855,13 +20916,18 @@ async function boxLoad(force){
     if(r&&r.slot){ _boxSt=r; boxCardPaint(); boxAutoAsk() }
   }catch(e){}
 }
-function boxNeed(){ return !!(_boxSt && (!_boxSt.status || _boxSt.status==='rejected')) }
+function _boxExcused(){ try{ return !!(_boxSt && _boxSt.excuse_until && new Date(_boxSt.excuse_until).getTime()>Date.now()) }catch(e){ return false } }   /* v777 */
+function boxNeed(){ return !!(_boxSt && (!_boxSt.status || _boxSt.status==='rejected') && !_boxExcused()) }
 function boxCardPaint(){
   const al=document.getElementById('availList'); if(!al||!al.parentNode) return;
   let c=document.getElementById('boxCard');
   if(!c){ c=document.createElement('div'); c.id='boxCard'; al.parentNode.insertBefore(c, al) }
   if(!_boxSt || !me || me.duty===false || me.approved!==true){ c.innerHTML=''; return }
   const sl=BOX_SLOT_AR[_boxSt.slot]||'';
+  if(!boxNeed() && _boxExcused() && (!_boxSt.status || _boxSt.status==='rejected')){
+    c.innerHTML=`<div class="bx2-done"><i>${BXI.ok}</i><span>الإدارة سمحتلك بدون صورة الصندوق ${esc(_bxUntil(_boxSt.excuse_until))}</span></div>`;
+    return;
+  }
   if(!boxNeed()){
     c.innerHTML=`<div class="bx2-done"><i>${BXI.ok}</i><span>صندوق اليوم مصوّر — طلبات المطاعم توصلك لباچر</span>${_boxSt.status==='ok'?'<em>الإدارة وافقت</em>':''}</div>`;
     return;
@@ -34812,7 +34878,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v776', seen={}, n=0, q=[], t=null;
+  var VER='v777', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35069,7 +35135,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v776', t0=Date.now();
+  var VER='v777', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
