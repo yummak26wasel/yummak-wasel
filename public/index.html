@@ -109,6 +109,9 @@ html[data-theme=dark] .och-cam{background:#1f1a30;border-color:#3a3156;color:#cd
 .och-it{display:block;margin-bottom:3px;font-style:normal;font-size:11.5px;font-weight:800;opacity:.75}
 .och-q{display:block;margin-bottom:4px;padding:3px 8px;border-inline-start:3px solid #B9A6EE;border-radius:6px;background:rgba(91,31,200,.07);font-style:normal;font-size:12px;font-weight:700;color:#5A5175}
 html[data-theme=dark] .och-q{background:rgba(255,255,255,.06);color:#cfc6ea}
+.np-lock #pp,.np-lock .szr input[type=number],.np-lock .optp{pointer-events:none;background:#F3F1F8!important;color:#8A83A3!important}
+.np-lock .wasbox{display:none}.np-note{margin:-4px 0 10px;padding:8px 12px;border-radius:12px;background:#F6F2FF;color:#4A1FB8;font-size:12.5px;font-weight:800;line-height:1.6}
+.np-lock #addProdBtn:disabled{opacity:.55}
 .apk-cats{display:flex;gap:7px;overflow-x:auto;margin:0 -2px 8px;padding:2px 2px 6px;scrollbar-width:none;position:sticky;top:-1px;z-index:2;background:var(--card,#fff)}.apk-cats::-webkit-scrollbar{display:none}
 .apk-cats button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid #E6E1F0;background:#fff;color:#4A4360;font:800 13px Cairo,Tahoma,sans-serif;white-space:nowrap;cursor:pointer}.apk-cats button.on{background:#5B1FC8;border-color:#5B1FC8;color:#fff}
 html[data-theme=dark] .apk-cats{background:var(--card,#16121f)}html[data-theme=dark] .apk-cats button{background:#1f1a30;border-color:#3a3156;color:#ddd}html[data-theme=dark] .apk-cats button.on{background:#5B1FC8;color:#fff}
@@ -9522,7 +9525,7 @@ async function loadShopStaff(){
   const sid = me.shopId || (me.staff && me.staff.shop_id);
   if(!sid) return;
   try{
-    let rows; try{ rows = await rpc('shop_staff_list3',{p_shop:sid}) }catch(e){ try{ rows = await rpc('shop_staff_list2',{p_shop:sid}) }catch(e2){ rows = await rpc('shop_staff_list',{p_shop:sid}) } }   /* v590 · v636: list3 = ويّا الأقسام */
+    let rows; try{ rows = await rpc('shop_staff_list4',{p_shop:sid}) }catch(e0){ try{ rows = await rpc('shop_staff_list3',{p_shop:sid}) }catch(e){ try{ rows = await rpc('shop_staff_list2',{p_shop:sid}) }catch(e2){ rows = await rpc('shop_staff_list',{p_shop:sid}) } } }   /* v590 · 8/12 list4 = ويّا «تغيير الأسعار» · v636: list3 = ويّا الأقسام */
     shopStaff = (rows||[]).map(r=>({
       ...r,
       name : r.name || 'موظف',
@@ -9570,7 +9573,7 @@ function renderShopStaff(){
       <div class="stf-perms">
         ${P.map(([k,l])=>`<span class="stf-p ${s[k]?'':'no'}">${s[k]?tick:cross} ${l}</span>`).join('')}
       </div>
-      ${s.can_products?`<div class="stf-secs">📂 ${Array.isArray(s.cats)&&s.cats.length?('أقسامه: '+esc(_stfCatNm(s.cats))):'يشوف كل الأقسام'}</div>`:''}
+      ${s.can_products?`<div class="stf-secs">📂 ${Array.isArray(s.cats)&&s.cats.length?('أقسامه: '+esc(_stfCatNm(s.cats))):'يشوف كل الأقسام'}${s.can_price===false?' · 🔒 ما يغيّر الأسعار':''}</div>`:''}
     </div>`).join('');
 }
 /* v636: عبد 30/11 — بغداد ماركت: صاحب المحل يحدد لكل موظف أقسامه (المنتجات بس). فاضي = كل الأقسام. السيرفر يمنع غيرها (staff_cat_ok) */
@@ -9630,7 +9633,9 @@ const STF_PERMS=[
   ['can_products','إدارة المنتجات','إضافة وتعديل المنتجات','<path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.8 8V6.4a3.2 3.2 0 0 1 6.4 0V8"/>'],
   ['can_categories','إدارة التصنيفات','إضافة وتعديل أقسام المتجر','<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'],
   ['can_reports','التقارير والأرباح','عرض التقارير والأرباح','<path d="M4 19V10M10 19V5M16 19v-6M22 19H2"/>'],
-  ['can_returns','الإرجاع','تسجيل إرجاع غرض من طلب واصل (ويا «إدارة الطلبات»)','<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>']
+  ['can_returns','الإرجاع','تسجيل إرجاع غرض من طلب واصل (ويا «إدارة الطلبات»)','<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'],
+  /* 8/12 عبد: «بدون تغير سعر منتج» */
+  ['can_price','تغيير الأسعار','بدونها يعدّل المنتجات إلا السعر، وما يضيف منتج جديد (ويا «إدارة المنتجات»)','<path d="M20.6 13.6l-7 7a2 2 0 0 1-2.8 0l-7.4-7.4A2 2 0 0 1 3 11.8V4a1 1 0 0 1 1-1h7.8a2 2 0 0 1 1.4.6l7.4 7.4a2 2 0 0 1 0 2.6z"/><circle cx="7.5" cy="7.5" r="1.2"/>']
 ];
 
 function stfOpenAdd(){
@@ -9719,7 +9724,7 @@ async function stfFind(){
       ? `<img src="${esc(_ph)}" alt="">` : esc((u.name||'م').charAt(0));
     document.getElementById('stfFName').textContent=u.name||'مستخدم';
     document.getElementById('stfFPhone').textContent=fmtPhone(u.phone);
-    stfRenderPerms({can_orders:true,can_products:false,can_categories:false,can_reports:false,can_returns:false});
+    stfRenderPerms({can_orders:true,can_products:false,can_categories:false,can_reports:false,can_returns:false,can_price:true});
     document.getElementById('stfTtl').textContent='تحديد صلاحيات الموظف';
     document.getElementById('stfSub').textContent='اختر الصلاحيات المناسبة';
     document.getElementById('stfStep1').style.display='none';
@@ -10469,6 +10474,7 @@ function prodFormOpen(pid){
   pfLead = pLead(p); leadPaint();
   pfKg={on:!!pKgW(p), w:(p&&p.w)?String(p.w):''}; kgPaint();   /* v381 */
   pfWas=(p&&p.was)?String(p.was):''; wasPaint();   /* v384 */
+  setTimeout(_npApply,0);
 
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
   const pg=document.getElementById('q_prodform');
@@ -20514,6 +20520,7 @@ function editProduct(id){
   pfLead=pLead(p); leadPaint();
   pfKg={on:!!pKgW(p), w:(p&&p.w)?String(p.w):''}; kgPaint();   /* v381 */
   pfWas=(p&&p.was)?String(p.was):''; wasPaint();   /* v384 */
+  setTimeout(_npApply,0);
   const t=document.getElementById('prodPanelTtl'); if(t)t.textContent='تعديل المنتج';
   const su=document.getElementById('prodPanelSub'); if(su)su.textContent='عدّل بيانات المنتج واحفظ التغييرات';
   const ab=document.getElementById('addProdBtn'); if(ab)ab.textContent='حفظ التعديل';
@@ -20540,7 +20547,19 @@ function _pfmBack(){
     r.scrollIntoView({block:'center'}); r.classList.add('smr-hl'); setTimeout(()=>r.classList.remove('smr-hl'),1600) };
   setTimeout(go,60);
 }
+/* 8/12: موظف بلا «تغيير الأسعار» — السيرفر يرفض، وهنا نقفل خانات السعر حتى يفهم قبل ما يحاول */
+function _noPrice(){ return !!(me && me.staff && me.staff.can_price===false) }
+function _npApply(){
+  const f=document.getElementById('prodPanel'); if(!f) return; const on=_noPrice();
+  f.classList.toggle('np-lock',on); try{ pp.readOnly=on }catch(e){}
+  let n=document.getElementById('npNote');
+  if(on && !n){ n=document.createElement('div'); n.id='npNote'; n.className='np-note'; n.textContent='🔒 الأسعار يغيّرها صاحب المحل — تگدر تعدّل الاسم والصورة والوصف والقسم والتوفر'; try{ pp.closest('.iw').after(n) }catch(e){} }
+  if(n) n.hidden=!on;
+  const ab=document.getElementById('addProdBtn');
+  if(ab){ const add=on&&(typeof editingProdId==='undefined'||editingProdId===null); ab.disabled=add; if(add) ab.textContent='إضافة منتج جديد — بس صاحب المحل'; else if(on) ab.textContent='حفظ التعديل' }
+}
 function cancelEditProduct(){
+  setTimeout(_npApply,0);
   editingProdId=null;
   editingProdAvail=true;
   pn.value='';pp.value='';pd.value='';
@@ -26005,6 +26024,7 @@ function smSet(k){ smCat=(smCat===k?'':k); renderStMenu() }
 let _pqId=null;
 function pqClose(){ const sh=document.getElementById('pqSheet'); if(sh) sh.classList.remove('on'); _pqId=null }
 function pqOpen(id){
+  if(_noPrice()) return toast('🔒 السعر يغيّره صاحب المحل');
   const p=(myShopDoc&&myShopDoc.products||[]).find(x=>x.id===id); if(!p) return;
   let sh=document.getElementById('pqSheet');
   if(!sh){ sh=document.createElement('div'); sh.id='pqSheet'; sh.onclick=e=>{ if(e.target===sh) pqClose() };
@@ -34768,7 +34788,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v774', seen={}, n=0, q=[], t=null;
+  var VER='v775', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35025,7 +35045,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v774', t0=Date.now();
+  var VER='v775', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
