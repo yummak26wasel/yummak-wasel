@@ -19954,7 +19954,8 @@ function ioBtnHTML(o,ix,i){
   if(i.gone || pst==='pending') return '';
   /* 4/12 عبد اختار «2 دوائر»: دائرة ✓ كبيرة، و«خلصت؟» دائرة ✕ صغيرة تحتها */
   const ck=_ckCan(o)?`<button type="button" class="cb ck${i.ok?' on':''}" onclick="ioChk(${ix},this)" aria-label="${i.ok?'جاهزة':'جهّزتها'}"><b>✓</b><small>${i.ok?'جاهزة':'جهّزتها'}</small></button>`:'';
-  const out=(!i.sub_from && !i.ok && !i.custom && _ioCan(o))?`<button type="button" class="cb x" onclick="ioOpen(${ix})" aria-label="خلصت"><b>✕</b><small>خلصت؟</small></button>`:'';
+  /* 9/12 عبد: «حتى إذا وافق على البديل، مفروض عادي يگدر يعدّل» — البديل هم بيه «خلصت؟» */
+  const out=(!i.ok && !i.custom && _ioCan(o))?`<button type="button" class="cb x" onclick="ioOpen(${ix})" aria-label="خلصت"><b>✕</b><small>خلصت؟</small></button>`:'';
   return (ck||out)?`<div class="io-out io-cir">${ck}${out}</div>`:'';
 }
 function _ckTxt(o){ const L=(o.items||[]).filter(x=>x&&!x.gone), k=L.filter(x=>x.ok).length; return k?`<span class="odt-ck">✓ ${k} من ${L.length}</span>`:'' }
@@ -34986,7 +34987,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v782', seen={}, n=0, q=[], t=null;
+  var VER='v783', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35243,7 +35244,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v782', t0=Date.now();
+  var VER='v783', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
