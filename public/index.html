@@ -1810,6 +1810,8 @@ html[data-theme=dark] .tchip.on{background:#2b2447;border-color:#8B6CF0;color:#d
 .wg-btn{margin-top:8px;width:100%;border:0;border-radius:12px;padding:10px 12px;background:#FFF1DE;color:#8A4B00;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .wgsh{position:fixed;inset:0;z-index:10050;background:rgba(20,4,50,.55);display:none;align-items:flex-end;justify-content:center}
 .wgsh.on{display:flex}
+.wgsh,.ret-sheet{bottom:var(--kb,0px)}.kb-on .wgsh .wgcard,.kb-on .ret-sheet>*{max-height:calc(100% - 8px)}
+.kb-on #chatSheet .och-l{max-height:max(70px,calc(100vh - var(--kb,0px) - 170px));min-height:60px}
 .wgcard{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:24px 24px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
 .wgcard h3{margin:0 0 4px;font-size:17px;padding-left:36px}
 .wgcard h3 small{font-size:13px;color:#7A7290}
@@ -4821,6 +4823,7 @@ html[data-theme=dark] #dvbSheet .dvb-susp button{background:#3a2216;color:#fdba7
 .och{background:#fff;border:1.5px solid #ECE8F4;border-radius:18px;padding:12px;margin:12px 0}
 .och-h{font-size:14px;font-weight:900;color:#1F1640;margin-bottom:8px}
 .och-l{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.och-off{margin-top:10px;padding:9px 12px;border-radius:12px;background:#F4F2F8;color:#7A7392;font-size:13px;font-weight:800;text-align:center}
 .och-m{max-width:82%;align-self:flex-end;background:#F3F0F8;border-radius:14px 14px 14px 4px;padding:7px 10px}
 .och-m.me{align-self:flex-start;background:#4B2BB0;color:#fff;border-radius:14px 14px 4px 14px}
 .och-m p{margin:0;font-size:13.5px;font-weight:700;line-height:1.6;word-break:break-word}.och-m span{display:block;font-size:10.5px;opacity:.7;margin-top:1px}
@@ -19550,8 +19553,23 @@ function chatHTML(o,me2){
   const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   return `<div class="och">
     <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)" onload="const l=this.closest('.och-l');if(l&&l.scrollHeight-l.scrollTop-l.clientHeight<this.offsetHeight+160)l.scrollTop=l.scrollHeight" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'och-ie',textContent:'📷 الصورة ما تحمّلت'}))">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
-    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:''}</div>`;
+    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:`<div class="och-off">${o.status==='delivered'?'الطلب توصّل — الرسائل انقفلت':'الرسائل انقفلت'}</div>`}</div>`;
 }
+/* 9/12 عبد (بغداد ماركت): «يگلي اكتب — عبالك أعمى، ما أشوف اللي كتبته».
+   بالأندرويد الكيبورد يطلع فوگ الأوراق اللي تطلع من الأسفل (رسائل، «اكتب للزبون»، ضيف مادة…) ويغطي مربع الكتابة.
+   هسه: نحسب طول الكيبورد من visualViewport ونرفع الورقة فوگه (--kb)، ونخلي المربع اللي يكتب بيه يبين */
+(function(){
+  const vv=window.visualViewport; if(!vv) return;
+  let last=-1;
+  function kbFix(){
+    let kb=Math.round(window.innerHeight-vv.height-vv.offsetTop); kb=kb>80?kb:0;
+    if(kb===last) return; last=kb;
+    const de=document.documentElement; de.style.setProperty('--kb',kb+'px'); de.classList.toggle('kb-on',kb>0);
+    if(kb>0){ const a=document.activeElement; if(a&&a.closest&&a.closest('.wgsh.on,.ret-sheet.on')) setTimeout(()=>{ try{ a.scrollIntoView({block:'nearest'}) }catch(e){} },80) }
+  }
+  vv.addEventListener('resize',kbFix); vv.addEventListener('scroll',kbFix);
+  document.addEventListener('focusin',e=>{ const t=e.target; if(t&&t.closest&&t.closest('.wgsh.on,.ret-sheet.on')) setTimeout(()=>{ kbFix(); try{ t.scrollIntoView({block:'nearest'}) }catch(_){} },350) });
+})();
 /* v634: عبد 30/11 — «ما يكدر يضغط على الصورة وتكبر» (لوحة المحل): تضغط صورة المادة تطلع كبيرة ويّا اسمها الكامل. ضغطتين = تكبير أكثر */
 function imgView(src,name){
   if(!src) return;
@@ -35048,7 +35066,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v786', seen={}, n=0, q=[], t=null;
+  var VER='v787', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35305,7 +35323,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v786', t0=Date.now();
+  var VER='v787', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
