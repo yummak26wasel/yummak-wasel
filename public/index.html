@@ -13189,6 +13189,8 @@ function dofCheckGone(){
     if(!window._dofWT){ window._dofWT=setTimeout(dofCheckGone,1800); return }   /* ننطي وقت للقائمتين يتحملن */
     const w=dofWant; dofWant='';
     try{ history.replaceState(null,'',location.pathname) }catch(e){}
+    /* v782: «غير متاح» — الطلبات ما تطلعله بالتطبيق. نگله السبب بدل «أخذه سائق ثاني» */
+    if(me.duty===false && !_dofMine(w)){ toast('انت «غير متاح» — اضغط «متاح» فوق حتى تطلعلك الطلبات وتگدر تقبلها'); return }
     /* v669: نبهان — قبل طلب اشتريلي، وبعدين ضغط على إشعاره، فطلعتله «الطلب أخذه سائق ثاني» وحسبها طلب جديد فاته.
        إذا الطلب عنده هو: نگله «هذا الطلب عندك». وإذا هو مشغول بطلب: ما نگول «أخذه سائق ثاني» */
     if(_dofMine(w)){ toast('✓ هذا الطلب عندك — شوفه بطلباتك'); return }
@@ -20941,6 +20943,12 @@ async function toggleDuty(){
   /* v327: الحساب اللي بعده ما انعتمد أو موقوف ما يصير متاح (السيرفر هم يرفض) */
   if(me.duty===false && me.approved!==true) return toast('حسابك بعده قيد المراجعة — تگدر تشتغل بعد موافقة الإدارة');
   if(me.duty===false && me.blocked===true) return toast('حسابك موقوف — تواصل ويّا الإدارة');
+  /* v782: اسامه 9/12 — «فاتح التطبيق والطلبات تجيني بس إشعار، ما يجي قبول أو رفض»: جان «غير متاح» (ضغطة وحدة على الزر تطفّيه).
+     هسه الإطفاء يسأل أول، والسيرفر ما يدز إشعارات طلبات للي «غير متاح» (drv_push_targets) */
+  if(me.duty!==false){
+    const ok=await askConfirm('إذا صرت <b>غير متاح</b> ما توصلك طلبات ولا إشعارات طلبات، لحد ما ترجع تضغط «متاح».',{title:'تصير غير متاح؟',ok:'إي، غير متاح',no:'خليني متاح'});
+    if(ok!==true) return;
+  }
   const _prev=me.duty;
   me.duty=!(me.duty!==false);
   /* v445: إذا الحفظ فشل نرجّع المفتاح ونگله — قبل: يبين «متاح» وهو بالسيرفر غير متاح (أو العكس) */
@@ -34978,7 +34986,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v781', seen={}, n=0, q=[], t=null;
+  var VER='v782', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35235,7 +35243,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v781', t0=Date.now();
+  var VER='v782', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
