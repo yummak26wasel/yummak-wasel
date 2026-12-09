@@ -6822,6 +6822,14 @@ html[data-theme=dark] .acx-prog i{background:#2e2747}html[data-theme=dark] .acx-
 .tb-stop.next b,.tb-stop.done b{font-size:15px;color:#9A93AE}.tb-stop.next span{color:#B4AEC4}
 .tb-b{width:44px;height:44px;border-radius:50%;background:#F3EFFB;color:#4A1FA8;display:grid;place-items:center;flex-shrink:0;text-decoration:none}
 .tb-b .wic{width:20px;height:20px}
+.tb-stop{flex-wrap:wrap}
+.tb-acts{flex:0 0 100%;display:flex;gap:8px;margin:10px 0 0;box-sizing:border-box}
+.tba.g{flex-grow:1.35}
+.tba{flex:1 1 0;min-width:0;height:48px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;font:900 13.5px Cairo,Tahoma,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.tba svg{width:19px;height:19px;flex:none}.tba span{overflow:hidden;text-overflow:ellipsis}
+.tba.c{background:#F3EFFB;color:#4A1FA8}.tba.g{background:#E7F5EC;color:#178A45}.tba.w{background:#E5F3FD;color:#1A84D6}
+.tba:active{transform:scale(.97)}
+html[data-theme=dark] .tba.c{background:#2a2342;color:#CDBFF5}html[data-theme=dark] .tba.g{background:#173326;color:#6FD49A}html[data-theme=dark] .tba.w{background:#152b3d;color:#7CC4F5}
 .tb-nav{flex-shrink:0;height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 12px;border:0;border-radius:22px;background:#FF7A1A;color:#fff;font:900 14px Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(255,122,26,.3)}
 .tb-nav .wic{width:18px;height:18px}
 .tb-nav:active{transform:scale(.96)}
@@ -16382,7 +16390,7 @@ function pcMoneyBox(o){
 function _pcTripPaint(card,o){
   const st=o.status, toPick=st==='assigned';
   const sh=document.getElementById('tripSheet'); if(sh) sh.classList.remove('spshop');
-  const acts=(p,l,nm)=>`${p?`<a class="tb-b" href="tel:${esc(p)}" aria-label="اتصال">${PC_I.call}</a>`:''}${navBtn(l,nm)}`;
+  const acts=(p,l)=>tbActs(p,l);
   const stop=(cls,lbl,nm,sub,act)=>`<div class="tb-stop ${cls}"><i>${cls==='done'?PC_I.chk:''}</i><div class="tb-tx"><small>${lbl}</small><b>${esc(nm)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>${act||''}</div>`;
   const ph=((Array.isArray(o.itemPhotos)&&o.itemPhotos.length)?o.itemPhotos:(o.itemPhoto?[o.itemPhoto]:[])).filter(Boolean);
   const btn= toPick?`<button class="ub ub-p tp-go" onclick="tripAct('pc_got')">${PC_I.ok} استلمت الأمانة</button>`
@@ -22323,7 +22331,7 @@ function _tripPaint(){
     chk:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>'
   };
   const st=o.status, toShop=st==='assigned';
-  const acts=(ph,loc,nm)=>`${ph?`<a class="tb-b" href="tel:${ph}" aria-label="اتصال">${IC.call}</a>`:''}${navBtn(loc,nm)}`;
+  const acts=(ph,loc)=>tbActs(ph,loc);
   const stop=(cls,lbl,name,sub,act)=>`<div class="tb-stop ${cls}"><i>${cls==='done'?IC.chk:''}</i><div class="tb-tx"><small>${lbl}</small><b>${esc(name)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>${act||''}</div>`;
   const its=(o.items||[]).filter(i=>!i.gone);
   const nItems=its.reduce((a,i)=>a+Number(i.qty||0),0);
@@ -22407,7 +22415,7 @@ function _spTripPaint(card,o){
   card.innerHTML=`<div class="tp-grip"></div>
     <div class="tb-stops">
       <div class="tb-stop done"><i>${_chk}</i><div class="tb-tx"><small>السوق</small><b>${esc(o.marketName||'السوق')}</b><span>اشتريت الأغراض ✓</span></div></div>
-      <div class="tb-stop cur"><i></i><div class="tb-tx"><small>الزبون</small><b>${cn}</b><span>${esc(o.addr||'—')}</span></div>${_call}${_nav}</div>
+      <div class="tb-stop cur"><i></i><div class="tb-tx"><small>الزبون</small><b>${cn}</b><span>${esc(o.addr||'—')}</span></div>${tbActs(o.phone,o.loc)}</div>
     </div>
     ${drvMoneyBox(o)}
     ${btn}`;
@@ -23120,6 +23128,15 @@ function navUrl(loc){ return 'https://www.google.com/maps/dir/?api=1&destination
    يفتح قائمة: گوگل ماب / ويز ← يفتح التطبيق ويبدي الملاحة لعند المحل أو الزبون */
 const NAV_I='<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/></svg>';
 function navBtn(loc,nm){ if(!loc||!loc.lat) return ''; return `<button type="button" class="tb-nav" onclick="navOpen(${Number(loc.lat)},${Number(loc.lng)},'${esc(String(nm||'').replace(/['\\]/g,''))}')" aria-label="افتح الطريق بالخرائط">${NAV_I}<span>الطريق</span></button>` }
+/* v780: عبد اختار «ج» — تحت المحطة الحالية سطر 3 أزرار: اتصال · Google Maps · Waze (ضغطة وحدة تفتح الخريطة مباشرة) */
+function tbActs(ph,loc){
+  const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ok=loc&&loc.lat, la=ok?Number(loc.lat):0, ln=ok?Number(loc.lng):0;
+  const c=ph?`<a class="tba c" href="tel:${esc(ph)}">${I('<path d="M6.2 3.8h3.1l1.6 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.6v3.1a1.9 1.9 0 0 1-2.1 1.9C10.9 19 5 13.1 4.3 5.9a1.9 1.9 0 0 1 1.9-2.1z"/>')}<span>اتصال</span></a>`:'';
+  const g=ok?`<button type="button" class="tba g" onclick="navGo('g',${la},${ln})">${I('<path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/>')}<span>Google Maps</span></button>`:'';
+  const w=ok?`<button type="button" class="tba w" onclick="navGo('w',${la},${ln})">${I('<path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/>')}<span>Waze</span></button>`:'';
+  return (c||g)?`<div class="tb-acts">${c}${g}${w}</div>`:'';
+}
 function navOpen(lat,lng,nm){
   const sh=_lmSheet('navSh');
   const row=(k,t,c,ic)=>`<button type="button" class="nv-o ${c}" onclick="_shClose('navSh');navGo('${k}',${lat},${lng})"><i>${ic}</i><span><b>${t}</b><small>يفتح الطريق ويبدي الملاحة</small></span></button>`;
@@ -34961,7 +34978,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v779', seen={}, n=0, q=[], t=null;
+  var VER='v780', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35218,7 +35235,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v779', t0=Date.now();
+  var VER='v780', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
