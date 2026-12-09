@@ -170,12 +170,14 @@ const QUIET_T = new Set(['cash', 'cash_ok', 'staff_cash', 'com', 'deposit', 'pay
 async function staffNoOrders(req) {
   let b = null;
   try { b = await req.clone().json(); } catch (e) { return null; }
-  if (!b || b.tag !== 'new_order' || !UUID_RE.test(String(b.user_id || ''))) return null;
+  /* 9/12: + أسواق بغداد «بس للكاشير» (shops.staff_cashier_only / shop_staff.is_cashier) — يشمل «المندوب سلّم المبلغ» */
+  if (!b || !(b.tag === 'new_order' || b.tag === 'cash') || !UUID_RE.test(String(b.user_id || ''))) return null;
   const oid = String((b.data && b.data.order_id) || '');
-  if (!UUID_RE.test(oid)) return null;
-  const r = await fetch(SB_URL + '/rest/v1/rpc/staff_order_push_ok', { method: 'POST',
+  const byOrder = UUID_RE.test(oid);
+  if (!byOrder && b.tag !== 'cash') return null;
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + (byOrder ? 'staff_order_push_ok' : 'staff_push_ok'), { method: 'POST',
     headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_order: oid, p_user: String(b.user_id) }), signal: AbortSignal.timeout(3000) });
+    body: JSON.stringify(byOrder ? { p_order: oid, p_user: String(b.user_id) } : { p_user: String(b.user_id) }), signal: AbortSignal.timeout(3000) });
   if (!r.ok) return null;
   const ok = await r.json().catch(() => true);
   return ok === false ? jres({ ok: true, sent: 0, skipped: 'staff_no_orders' }) : null;
