@@ -19535,7 +19535,7 @@ document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='pfPrice'
 /* ═══ v492: اقتراح بديل (الزبون يوافق أو يرفض) + رسائل بين المحل والزبون ═══ */
 function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat); return Array.isArray(c)?c:[] }
 /* 4/12 عبد: «خلي مسموح» بعد ما السايق يقبل — تنقفل بس من يطلع بالطلب */
-function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned','ontheway','arrived'].includes(o.status) }
+function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }   /* 9/12 عبد اختار «تعديل بس، بلا رسائل» بعد ما يطلع السايق */
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
 const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',replied:'الزبون رد برسالة',handled:'المحل رتّبها',cancel:''};
@@ -19553,7 +19553,7 @@ function chatHTML(o,me2){
   const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   return `<div class="och">
     <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)" onload="const l=this.closest('.och-l');if(l&&l.scrollHeight-l.scrollTop-l.clientHeight<this.offsetHeight+160)l.scrollTop=l.scrollHeight" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'och-ie',textContent:'📷 الصورة ما تحمّلت'}))">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
-    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:`<div class="och-off">${o.status==='delivered'?'الطلب توصّل — الرسائل انقفلت':'الرسائل انقفلت'}</div>`}</div>`;
+    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:`<div class="och-off">${o.status==='delivered'?'الطلب توصّل — الرسائل انقفلت':['ontheway','arrived'].includes(o.status)?'السايق طلع بالطلب — الرسائل انقفلت':'الرسائل انقفلت'}</div>`}</div>`;
 }
 /* 9/12 عبد (بغداد ماركت): «يگلي اكتب — عبالك أعمى، ما أشوف اللي كتبته».
    بالأندرويد الكيبورد يطلع فوگ الأوراق اللي تطلع من الأسفل (رسائل، «اكتب للزبون»، ضيف مادة…) ويغطي مربع الكتابة.
@@ -35066,7 +35066,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v787', seen={}, n=0, q=[], t=null;
+  var VER='v788', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35323,7 +35323,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v787', t0=Date.now();
+  var VER='v788', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
