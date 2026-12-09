@@ -165,6 +165,21 @@ const QUIET_T = new Set(['cash', 'cash_ok', 'staff_cash', 'com', 'deposit', 'pay
 /* 8/12 عبد: «صوت إشعار للزبائن يزعجهم» — leemak-api يدز كل شي على قناة «orders» (رنة الطلب)، فالزبون جان يسمع رنة الطلب
    على «طلبك جاهز» و«السائق وصل» والعروض. هسه: أي إشعار لحساب زبون (كل أجهزته مسجّلة كـ customer) يطلع بصوت التلفون العادي،
    وعروض الإدارة للزبائن هم. السواق والمحلات والطلبات الجديدة تبقى برنة الطلب مثل ما هي. أي خطأ = يمر لـ leemak-api مثل قبل. */
+/* 9/12 عبد: «طلبات وصلت لمجيد مع العلم لغيناه وصول الطلب الهم» — leemak-otp يرجّع كل موظفين المحل (بدون ما يشوف «الطلبات»)،
+   والتطبيق يدز «طلب جديد» لكل واحد منهم. هنا نرمي «طلب جديد» لموظف الطلبات مسدودة عنده. أي خطأ = يمر مثل قبل. */
+async function staffNoOrders(req) {
+  let b = null;
+  try { b = await req.clone().json(); } catch (e) { return null; }
+  if (!b || b.tag !== 'new_order' || !UUID_RE.test(String(b.user_id || ''))) return null;
+  const oid = String((b.data && b.data.order_id) || '');
+  if (!UUID_RE.test(oid)) return null;
+  const r = await fetch(SB_URL + '/rest/v1/rpc/staff_order_push_ok', { method: 'POST',
+    headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_order: oid, p_user: String(b.user_id) }), signal: AbortSignal.timeout(3000) });
+  if (!r.ok) return null;
+  const ok = await r.json().catch(() => true);
+  return ok === false ? jres({ ok: true, sent: 0, skipped: 'staff_no_orders' }) : null;
+}
 async function quietSend(msgs) {
   let sent = 0;
   for (let i = 0; i < msgs.length; i += 100) {
@@ -617,6 +632,10 @@ export default {
     if ((url.pathname === '/_api/push' || url.pathname === '/_otp/push') && req.method === 'POST') {
       let b = null; try { b = await req.clone().json(); } catch (e) {}
       if (b && b.tag === 'new_order' && /ينتظر قبولك/.test(String(b.title || ''))) return jres({ ok: true, sent: 0, skipped: 'nudge' });
+    }
+    if (url.pathname === '/_api/push' && req.method === 'POST') {   /* 9/12: موظف بدون «الطلبات» ما يوصله «طلب جديد» */
+      const sk = await staffNoOrders(req).catch(() => null);
+      if (sk) return sk;
     }
     if (url.pathname === '/_api/push' && req.method === 'POST') {   /* v671: إشعارات الفلوس بصوت عادي */
       const qr = await quietPush(req, env).catch(() => null);
