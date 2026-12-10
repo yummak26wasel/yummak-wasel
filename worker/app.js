@@ -30,6 +30,7 @@ async function expoPost(arr) {
   const j = await r.json().catch(() => null);
   return { st: r.status, j };
 }
+let _pushErrAt = 0;
 async function expoSendSafe(msgs, where) {
   const pl = m => (m && m._p) ? String(m._p) : '';
   const clean = arr => arr.map(m => { if (!m || !m._p) return m; const c = Object.assign({}, m); delete c._p; return c; });
@@ -53,7 +54,9 @@ async function expoSendSafe(msgs, where) {
       } catch (e) { errs.push('one:net'); }
     }
   }
-  if (errs.length) {
+  /* مرة وحدة كل نص ساعة بس — قبل: كل إشعار فاشل ينكتب، فطلع «🚨 خطأ بالتطبيق» للإدارة (عبد 10/12) */
+  if (errs.length && Date.now() - _pushErrAt > 30 * 60 * 1000) {
+    _pushErrAt = Date.now();
     try {
       await fetch(SB_URL + '/rest/v1/rpc/log_client_error', { method: 'POST',
         headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
