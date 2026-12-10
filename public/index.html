@@ -3751,6 +3751,7 @@ html[data-theme=dark] .cpv{background:#221c35}html[data-theme=dark] .cpv-st i{ba
   display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .stf-avb i svg{width:12px;height:12px;stroke-width:2.2}
 .stf-avb.up>span{opacity:.45}
+.stf-mgr{flex:none;align-self:center;padding:4px 10px;border-radius:999px;background:#EFEAFB;color:#5B2DC9;font-size:12px;font-weight:900}
 .stf-tt{display:inline-flex;align-items:center;gap:4px;margin:3px 0 2px;padding:3px 10px;border-radius:999px;background:#FFF1E3;color:#B4560A;
   font-size:11.5px;font-weight:800;border:0;font-family:inherit;direction:rtl;cursor:pointer}
 .stf-tt.add{background:transparent;color:#7A6E93;border:1px dashed #D9D1EA;font-weight:700}
@@ -9596,10 +9597,12 @@ function applyStaffUI(){
   const show=(n,v)=>{ const b=B(n); if(b) b.style.display=v?'':'none' };
   show('finance', !!st.can_reports); show('menu', !!st.can_products); show('cats', !!st.can_categories || _stfCatRO());
   if(st.ord_from) show('orders', st.can_orders===true);   /* v793: برّا وقت الطلبات يختفي تبويب الطلبات */
-  show('staff', false);   /* الموظفين لصاحب المحل بس */
-  show('set', false);     /* إعدادات المتجر لصاحب المحل بس */
-  /* نوع النشاط يخص صاحب المحل بس */
-  const tp=document.querySelector('#sApp .typepanel'); if(tp) tp.style.display='none';
+  /* 10/12 عبد: «خلي جاسم صلاحيات كاملة» — مدير المحل (is_manager) يشوف الموظفين والإعدادات مثل صاحب المحل */
+  const mg=!!st.is_manager;
+  show('staff', mg);   /* الموظفين لصاحب المحل والمدير بس */
+  show('set', mg);     /* إعدادات المتجر لصاحب المحل والمدير بس */
+  /* نوع النشاط يخص صاحب المحل (والمدير) */
+  const tp=document.querySelector('#sApp .typepanel'); if(tp) tp.style.display=mg?'':'none';
   /* التقارير والأرباح */
   if(!st.can_reports){
     ['stRepHd','stRepBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none' });
@@ -9670,7 +9673,7 @@ function renderShopStaff(){
           <span>${esc(fmtPhone(s.phone))}</span>
           <span class="stf-st ${s.is_active?'on':'off'}">${s.is_active?'نشط':'معطل'}</span>
         </div>
-        <button class="stf-menu" onclick="stfOptions('${s.id}')">⋮</button>
+        ${(me&&me.staff&&me.staff.is_manager&&s.profile_id===uid)?'<span class="stf-mgr">مدير</span>':`<button class="stf-menu" onclick="stfOptions('${s.id}')">⋮</button>`}
       </div>
       <div class="stf-perms">
         ${P.map(([k,l])=>`<span class="stf-p ${s[k]?'':'no'}">${s[k]?tick:cross} ${l}</span>`).join('')}
@@ -35115,7 +35118,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v794', seen={}, n=0, q=[], t=null;
+  var VER='v795', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35372,7 +35375,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v794', t0=Date.now();
+  var VER='v795', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
