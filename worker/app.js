@@ -40,7 +40,7 @@ async function expoSendSafe(msgs, where) {
     try { res = await expoPost(clean(chunk)); } catch (e) { errs.push('net'); }
     const data = res && res.j && Array.isArray(res.j.data) ? res.j.data : null;
     if (data && data.length === chunk.length) {
-      data.forEach((t, k) => { if (t && t.status === 'ok') { sent++; okP.push(pl(chunk[k])); } else errs.push('t:' + pl(chunk[k]) + ':' + String((t && t.details && t.details.error) || (t && t.message) || '?').slice(0, 60)); });
+      data.forEach((t, k) => { if (t && t.status === 'ok') { sent++; okP.push(pl(chunk[k])); } else errs.push('t:' + pl(chunk[k]) + ':' + String((t && t.details && t.details.error) || '?').slice(0, 40) + ' «' + String((t && t.message) || '').slice(0, 140) + '»'); });
       continue;
     }
     errs.push('batch:' + (res ? res.st : 0) + ':' + JSON.stringify((res && res.j && (res.j.errors || res.j)) || '').slice(0, 220));
