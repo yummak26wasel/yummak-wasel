@@ -9718,6 +9718,8 @@ function stfCatWhole(id){ const on=_stfSel.has(id); _stfSubsOf(id).forEach(x=>_s
 function stfCatSub(mid,id){ _stfSel.delete(mid); _stfSel.has(id)?_stfSel.delete(id):_stfSel.add(id); stfCatsPaint() }
 function stfCatAll(){ _stfSel.clear(); _stfOpen=null; stfCatsPaint() }
 /* الموظف: يشوف أقسامه بس (القسم الرئيسي يطلع كـ«مجلد» إذا عنده قسم فرعي منه) */
+/* 10/12: موظف «محدود» = موظف مو مدير. المدير (is_manager) يشوف كلشي مثل صاحب المحل */
+function _stfLim(){ return !!(me && me.staff && !me.staff.is_manager) }
 function _stfCats(){ return (me&&me.staff&&Array.isArray(me.staff.cats)&&me.staff.cats.length)?me.staff.cats.map(String):null }
 /* v776: عبد — «بينله تصنيفات الموظف للقسم الي يعمل بيه»: الموظف اللي إله أقسام وما عنده «إدارة التصنيفات»
    يطلعله تبويب التصنيفات بأقسامه بس — للعرض، بدون إضافة ولا تعديل ولا حذف */
@@ -13999,7 +14001,7 @@ let _cst=null;
 function cstPaint(){
   const box=document.getElementById('cstCard'); if(!box) return;
   const sh=(typeof myShopDoc!=='undefined')?myShopDoc:null;
-  if(!sh || shopSec(sh)!=='pharmacy' || (me && me.staff)){ box.innerHTML=''; return }
+  if(!sh || shopSec(sh)!=='pharmacy' || _stfLim()){ box.innerHTML=''; return }
   const c=sh.consult||{};
   if(!_cst || _cst.sid!==sh.id) _cst={sid:sh.id, on:!!c.on, name:c.name||'استشارة طبية', wa:c.wa?('0'+String(c.wa).slice(3)):(String(sh.phone||sh.ownerPhone||'').replace(/\D/g,'').replace(/^964/,'0')), busy:false};
   const C=_cst;
@@ -18715,7 +18717,7 @@ function stab(p,el){
   /* v445: باقي الصلاحيات تنفحص هم (قبل: بس الطلبات) */
   if(me && me.staff){ const need={menu:'can_products',cats:'can_categories',finance:'can_reports'}[p];
     if(need && me.staff[need]!==true && !(p==='cats' && _stfCatRO())) return toast('ما عندك صلاحية لهذا القسم');
-    if(p==='staff'||p==='set') return toast('هذا القسم لصاحب المحل بس') }
+    if((p==='staff'||p==='set') && !me.staff.is_manager) return toast('هذا القسم لصاحب المحل بس') }
   if(p!=='orddet') _odId=null;
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
   document.getElementById('q_'+p).classList.add('on');
@@ -18739,7 +18741,7 @@ function renderStore(){
   try{ rxShopPaint(); rxShopLoad() }catch(e){}   /* v735: الطلبات المكتوبة للصيدلية */
   if(!window.__stPerInit){ window.__stPerInit=true; periodDays=1 }   /* v543: المالية تبدأ باليوم، وصاحب المحل يختار 7 أيام أو 30 يوم أو شهر */
   /* v324: الموظف يشوف حساب اليوم بس — باقي الفترات والعمولة لصاحب المحل والإدارة */
-  const __stf=!!(me && me.staff);
+  const __stf=_stfLim();
   if(__stf){ periodDays=1; window.stMonth=0 }
   const sh=myShopDoc,os=myOrders;
   document.getElementById('stName').textContent=sh.name;
@@ -20551,7 +20553,7 @@ function paintShopType(){
   if(a)a.classList.toggle('on',t==='restaurant');
   if(b)b.classList.toggle('on',t==='store');
   /* v445: إذا الإدارة حددت قسم المحل، صاحب المحل ما يغيّر النوع (حتى ما يتعارضون) */
-  try{ const tp=document.querySelector('#sApp .typepanel'); if(tp && !(me&&me.staff)) tp.style.display=(myShopDoc&&myShopDoc.section)?'none':'' }catch(e){}
+  try{ const tp=document.querySelector('#sApp .typepanel'); if(tp && !_stfLim()) tp.style.display=(myShopDoc&&myShopDoc.section)?'none':'' }catch(e){}
   paintCallDrv();
 }
 
@@ -20694,7 +20696,7 @@ function pausePaint(){
   const el=document.getElementById('stPause'); if(!el) return;
   if(!myShopDoc || (me&&me.staff&&!me.staff.can_orders)){ el.innerHTML=''; return }
   /* v730 (عبد): مفتاح فتح/تسكير واضح فوگ — نفس مفتاح «المتجر مفتوح» بالإعدادات. لصاحب المحل بس */
-  const _own=!(me&&me.staff), _cl=myShopDoc.open===false;
+  const _own=!_stfLim(), _cl=myShopDoc.open===false;
   const _opc=!_own?'':(_cl
     ? `<button type="button" class="opc off" onclick="toggleOpen()"><span class="opc-ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="opc-t"><b>محلك مغلق</b><span>ماكو طلبات توصلك · دگ حتى تفتح</span></span><span class="tg"></span></button>`
     : `<button type="button" class="opc on" onclick="toggleOpen()"><span class="opc-ic"><svg class="wic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="6"/></svg></span><span class="opc-t"><b>محلك مفتوح</b><span>الزبائن يگدرون يطلبون منك</span></span><span class="tg on"></span></button>`);
@@ -20917,7 +20919,7 @@ async function toggleOpen(ask){
 let _rejRun=[], _rejAskAt=0;
 function _rejWatch(st){
   if(st!=='rejected'){ if(st==='accepted') _rejRun=[]; return }
-  if(!myShopDoc || myShopDoc.open===false || (me&&me.staff)) return;
+  if(!myShopDoc || myShopDoc.open===false || _stfLim()) return;
   const now=Date.now(); _rejRun=_rejRun.filter(t=>now-t<30*60000); _rejRun.push(now);
   if(_rejRun.length<2 || now-_rejAskAt<60*60000) return;
   _rejAskAt=now; _rejRun=[];
@@ -23759,7 +23761,7 @@ async function loadMyComm(){
   let all=[];
   try{ all=await sbGet('shop_invoices?select=*&shop_id=eq.'+me.shopId)||[] }catch(e){ all=[] }
   myInv=all.find(i=>String(i.period).slice(0,10)===myShopPer.key)||null;
-  if(!(me && me.staff)) await loadLed(me.shopId);
+  if(!_stfLim()) await loadLed(me.shopId);
   /* فترات سابقة بعدها ما انسدّت — نفس حساب الإدارة بالضبط */
   myPrev=[];
   try{
@@ -23778,7 +23780,7 @@ async function loadMyComm(){
 
 function renderMyComm(){
   const box=document.getElementById('stComm'); if(!box) return;
-  if(me && me.staff){ box.innerHTML=''; return }   /* v324: عمولة التطبيق وسدادها لصاحب المحل بس */
+  if(_stfLim()){ box.innerHTML=''; return }   /* v324: عمولة التطبيق وسدادها لصاحب المحل (والمدير) بس */
   const ic=invCalc(myComm.amount, myInv, LED[_ledK(me.shopId,myShopPer)]), st=ic.s;
   const _cr=Number(LEDC[me.shopId]||0);
   const dd=(myShopPer?myShopPer.e:_dueDate(new Date())).toLocaleDateString('ar-IQ');
@@ -23842,7 +23844,7 @@ function pcCopy(){
 }
 
 async function openPayCom(pi){
-  if(me && me.staff) return toast('سداد عمولة التطبيق عند صاحب المحل');
+  if(_stfLim()) return toast('سداد عمولة التطبيق عند صاحب المحل');
   let _pv=(typeof pi==='number')?myPrev[pi]:null, _icAll=null;
   if(pi==='all'){
     if(myPrev.some(p=>p.c.s==='pend')) return toast('عندك طلب سداد قيد المراجعة — انتظر تأكيد الإدارة');
@@ -28420,7 +28422,7 @@ async function drvSentCash(shopId, shopName){
 let _cashLogAt=0;
 async function loadCashLog(force){
   const box0=document.getElementById('stCash'); if(!box0) return;
-  if(me && me.staff) return;                         /* السجل لصاحب المحل بس */
+  if(_stfLim()) return;                         /* السجل لصاحب المحل (والمدير) بس */
   const sid=me && me.shopId; if(!sid) return;
   if(!force && Date.now()-_cashLogAt<60000) return;
   _cashLogAt=Date.now();
@@ -35118,7 +35120,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v795', seen={}, n=0, q=[], t=null;
+  var VER='v796', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35375,7 +35377,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v795', t0=Date.now();
+  var VER='v796', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
