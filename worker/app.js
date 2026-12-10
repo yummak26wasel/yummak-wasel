@@ -21,6 +21,47 @@ const EXPO_SEND = 'https://exp.host/--/api/v2/push/send';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const jres = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json' } });
 
+/* ═══ 10/12 عبد: «ميوصل الطلب الا نطب عالتطبيق» — تذكيرات بغداد ماركت (8 أجهزة) كانت ترجع sent:0 كل مرة.
+   Expo يرفض الدفعة كلها إذا بيها رمز واحد غلط (مثلاً رموز من مشروعين/نسختين مختلفتين بنفس الطلب) فما يوصل لأحد.
+   هسه: إذا الدفعة انرفضت، ندز كل إشعار لوحده — كل تلفون ياخذ إشعاره حتى لو تلفون ثاني رمزه خربان.
+   والأخطاء تنكتب بـ client_errors (PUSHERR) حتى نعرف السبب بالضبط. */
+async function expoPost(arr) {
+  const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(arr) });
+  const j = await r.json().catch(() => null);
+  return { st: r.status, j };
+}
+async function expoSendSafe(msgs, where) {
+  let sent = 0; const errs = [];
+  for (let i = 0; i < msgs.length; i += 100) {
+    const chunk = msgs.slice(i, i + 100);
+    let res = null;
+    try { res = await expoPost(chunk); } catch (e) { errs.push('net'); }
+    const data = res && res.j && Array.isArray(res.j.data) ? res.j.data : null;
+    if (data && data.length === chunk.length) {
+      data.forEach(t => { if (t && t.status === 'ok') sent++; else errs.push('t:' + String((t && t.details && t.details.error) || (t && t.message) || '?').slice(0, 60)); });
+      continue;
+    }
+    errs.push('batch:' + (res ? res.st : 0) + ':' + JSON.stringify((res && res.j && (res.j.errors || res.j)) || '').slice(0, 220));
+    for (const m of chunk.slice(0, 40)) {
+      try {
+        const r1 = await expoPost([m]);
+        const d1 = r1.j && Array.isArray(r1.j.data) ? r1.j.data[0] : null;
+        if (d1 && d1.status === 'ok') sent++;
+        else errs.push('one:' + String((d1 && d1.details && d1.details.error) || (d1 && d1.message) || JSON.stringify((r1.j && r1.j.errors) || r1.st)).slice(0, 90));
+      } catch (e) { errs.push('one:net'); }
+    }
+  }
+  if (errs.length) {
+    try {
+      await fetch(SB_URL + '/rest/v1/rpc/log_client_error', { method: 'POST',
+        headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_msg: ('PUSHERR ' + where + ' sent=' + sent + '/' + msgs.length + ' ' + [...new Set(errs)].join(' | ')).slice(0, 900), p_where: 'worker', p_screen: 'push' }),
+        signal: AbortSignal.timeout(3000) });
+    } catch (e) {}
+  }
+  return sent;
+}
+
 /* ═══ v473: «طلب ينتظر سايق» — طلب جاهز صار له دقيقة ونص وماكو سايق أخذه ← يرن تلفون كل السواق الفاضين.
    القاعدة (driver_wave_due كل 20 ثانية) تدز أرقام الطلبات. ما نثق بغير الرقم: order_wave_check يرجّع منو نرنله،
    ومرة وحدة بس بكل طلب، وبس إذا الطلب بعده ينتظر. */
@@ -53,14 +94,7 @@ async function driverWave(ids, env) {
       }
     }
   }
-  for (let i = 0; i < msgs.length; i += 100) {
-    try {
-      const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                                         body: JSON.stringify(msgs.slice(i, i + 100)) });
-      const j = await r.json().catch(() => null);
-      ((j && j.data) || []).forEach(t => { if (t && t.status === 'ok') sent++; });
-    } catch (e) {}
-  }
+  sent = await expoSendSafe(msgs, 'drv');
   return jres({ ok: true, kind: 'drv', orders: ids.length, checked, devices: msgs.length, sent });
 }
 
@@ -146,14 +180,7 @@ async function notePush(ids, env) {
                   priority: 'high', sound: 'default', data: { url: '/', tag: 'note', type: String(info.type || 'note'), nid: id } });
     }
   }
-  for (let i = 0; i < msgs.length; i += 100) {
-    try {
-      const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                                         body: JSON.stringify(msgs.slice(i, i + 100)) });
-      const j = await r.json().catch(() => null);
-      ((j && j.data) || []).forEach(t => { if (t && t.status === 'ok') sent++; });
-    } catch (e) {}
-  }
+  sent = await expoSendSafe(msgs, 'note');
   return jres({ ok: true, kind: 'note', notes: ids.length, checked, devices: msgs.length, sent });
 }
 
@@ -183,13 +210,7 @@ async function staffNoOrders(req) {
   return ok === false ? jres({ ok: true, sent: 0, skipped: 'staff_no_orders' }) : null;
 }
 async function quietSend(msgs) {
-  let sent = 0;
-  for (let i = 0; i < msgs.length; i += 100) {
-    const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(msgs.slice(i, i + 100)) });
-    const j = await r.json().catch(() => null);
-    sent += ((j && j.data) || []).filter(x => x && x.status === 'ok').length;
-  }
-  return sent;
+  return expoSendSafe(msgs, 'quiet');
 }
 async function quietPush(req, env) {
   let b = null;
@@ -331,14 +352,7 @@ async function nudge(req, env) {
     if (g.p === 'android') { delete m.channelId; m.sound = 'default'; }
     msgs.push(m);
   }
-  for (let i = 0; i < msgs.length; i += 100) {
-    try {
-      const r = await fetch(EXPO_SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                                         body: JSON.stringify(msgs.slice(i, i + 100)) });
-      const j = await r.json().catch(() => null);
-      ((j && j.data) || []).forEach(t => { if (t && t.status === 'ok') sent++; });
-    } catch (e) {}
-  }
+  sent = await expoSendSafe(msgs, 'nudge');
   return jres({ ok: true, orders: ids.length, checked, devices: msgs.length, sent });
 }
 
