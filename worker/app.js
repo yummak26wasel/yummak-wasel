@@ -128,6 +128,10 @@ async function expoSendSafe(msgs, where) {
   /* مرة وحدة كل نص ساعة بس — قبل: كل إشعار فاشل ينكتب، فطلع «🚨 خطأ بالتطبيق» للإدارة (عبد 10/12) */
   if (errs.length && Date.now() - _pushErrAt > 30 * 60 * 1000) {
     _pushErrAt = Date.now();
+    /* 10/12: العدّاد فوق لكل نسخة من السيرفر بس — جانت تنكتب كل دقيقة (أكثر من نسخة شغالة). هسه مرة كل نص ساعة للكل */
+    let seen = null; try { seen = _env && _env.PUSH ? await _env.PUSH.get('diag:pusherr') : null; } catch (e) {}
+    if (seen) return sent;
+    try { await _env.PUSH.put('diag:pusherr', '1', { expirationTtl: 1800 }); } catch (e) {}
     try {
       await fetch(SB_URL + '/rest/v1/rpc/log_client_error', { method: 'POST',
         headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
