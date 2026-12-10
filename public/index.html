@@ -21052,9 +21052,9 @@ async function toggleDuty(){
   if(me.duty===false && me.approved!==true) return toast('حسابك بعده قيد المراجعة — تگدر تشتغل بعد موافقة الإدارة');
   if(me.duty===false && me.blocked===true) return toast('حسابك موقوف — تواصل ويّا الإدارة');
   /* v782: اسامه 9/12 — «فاتح التطبيق والطلبات تجيني بس إشعار، ما يجي قبول أو رفض»: جان «غير متاح» (ضغطة وحدة على الزر تطفّيه).
-     هسه الإطفاء يسأل أول، والسيرفر ما يدز إشعارات طلبات للي «غير متاح» (drv_push_targets) */
+     هسه الإطفاء يسأل أول. (v736: إشعار الطلب يبقى يوصل للي «غير متاح» — قرار عبد: حتى يشغّل نفسه ويلحك الطلب) */
   if(me.duty!==false){
-    const ok=await askConfirm('إذا صرت <b>غير متاح</b> ما توصلك طلبات ولا إشعارات طلبات، لحد ما ترجع تضغط «متاح».',{title:'تصير غير متاح؟',ok:'إي، غير متاح',no:'خليني متاح'});
+    const ok=await askConfirm('إذا صرت <b>غير متاح</b> ما تگدر تقبل طلبات، لحد ما ترجع تضغط «متاح».',{title:'تصير غير متاح؟',ok:'إي، غير متاح',no:'خليني متاح'});
     if(ok!==true) return;
   }
   const _prev=me.duty;
@@ -35115,7 +35115,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v793', seen={}, n=0, q=[], t=null;
+  var VER='v794', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35372,7 +35372,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v793', t0=Date.now();
+  var VER='v794', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
