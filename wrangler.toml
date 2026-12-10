@@ -49,3 +49,9 @@ watch_dir = "tools"
 # v520: وقت النسخة المنشورة — يصير Last-Modified لصفحة التطبيق
 [version_metadata]
 binding = "CF_VERSION_METADATA"
+
+# 10/12: مفتاح Firebase (service account) لإشعارات تطبيق الأندرويد الجديد (FCM مباشرة) — مو بالكود لأن الريبو عام
+[[d1_databases]]
+binding = "SEC"
+database_name = "leemak-sec"
+database_id = "5c6da2f3-82b1-491f-9e9f-97f23275c90b"

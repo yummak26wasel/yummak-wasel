@@ -30,11 +30,82 @@ async function expoPost(arr) {
   const j = await r.json().catch(() => null);
   return { st: r.status, j };
 }
+/* ═══ 10/12 عبد: «شوفلنا حل جذري» — تطبيق الأندرويد الجديد (مالتنا) ياخذ إشعاراته من Firebase مباشرة (FCM) بدون Expo.
+   رموزه بالـ KV تحت uf:<uid>:<hash> (مو u: — حتى leemak-api ما يشوفها، يدزها لـ Expo ويمسحها).
+   مفتاح Firebase (service account) بقاعدة D1 «leemak-sec» (SEC) مو بالكود. ماكو رموز FCM = ماكو أي تغيير. */
+const FCM_RE = /^[\w:-]{100,400}$/;
+let _env = null, _sa = null, _saAt = 0, _gTok = null, _gExp = 0;
+async function fcmSA() {
+  if (_sa && Date.now() - _saAt < 3600e3) return _sa;
+  if (!_env || !_env.SEC) return null;
+  try { const r = await _env.SEC.prepare("SELECT v FROM sec WHERE k='fcm_sa'").first(); _sa = r && r.v ? JSON.parse(r.v) : null; _saAt = Date.now(); }
+  catch (e) { _sa = null; }
+  return _sa;
+}
+function b64u(buf) {
+  let s = ''; const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+async function googleTok(sa) {
+  if (_gTok && _gExp > Date.now() + 60000) return _gTok;
+  const now = Math.floor(Date.now() / 1000), enc = new TextEncoder(), j = o => b64u(enc.encode(JSON.stringify(o)));
+  const unsigned = j({ alg: 'RS256', typ: 'JWT' }) + '.' + j({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const raw = Uint8Array.from(atob(String(sa.private_key).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', raw.buffer, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(unsigned));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + unsigned + '.' + b64u(sig) });
+  const t = await r.json().catch(() => ({}));
+  if (!t.access_token) throw new Error('google token');
+  _gTok = t.access_token; _gExp = Date.now() + (t.expires_in || 3600) * 1000;
+  return _gTok;
+}
+/* بيانات بس (بدون notification) — التطبيق يرسمها: طلب جديد/طلب ينتظر سايق = رنة الطلب، الباقي = صوت عادي */
+async function fcmOne(m, sa, tok) {
+  const data = { title: String(m.title || '').slice(0, 120), body: String(m.body || '').slice(0, 400) };
+  const d = (m.data && typeof m.data === 'object') ? m.data : {};
+  for (const k in d) if (d[k] != null && d[k] !== '') data[k] = String(d[k]).slice(0, 200);
+  const ty = data.type || data.tag || '';
+  const ttl = ty === 'new_order' ? '300s' : (ty === 'ready' || ty === 'special') ? '120s' : '86400s';
+  const r = await fetch('https://fcm.googleapis.com/v1/projects/' + sa.project_id + '/messages:send', { method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { token: m.to, data, android: { priority: 'HIGH', ttl } } }) });
+  if (r.ok) return 'ok';
+  const t = await r.text().catch(() => '');
+  if (r.status === 404 || /UNREGISTERED/.test(t)) return 'dead';
+  return 'e' + r.status + ':' + ((t.match(/"status":\s*"(\w+)"/) || [])[1] || '');
+}
+async function fcmDrop(token) {
+  const h = await tokHash(token);
+  let us = []; try { us = JSON.parse((await _env.PUSH.get('m:' + h)) || '[]'); } catch (e) {}
+  const cur = await _env.PUSH.get('t:' + h); if (cur) us.push(cur);
+  for (const u of new Set(us.map(String))) await _env.PUSH.delete('uf:' + u + ':' + h);
+}
+async function fcmSendAll(msgs, errs, okP) {
+  const sa = await fcmSA();
+  if (!sa) { errs.push('fcm:no_key'); return 0; }
+  let tok; try { tok = await googleTok(sa); } catch (e) { errs.push('fcm:auth'); return 0; }
+  let sent = 0;
+  for (let i = 0; i < msgs.length; i += 10) {
+    await Promise.all(msgs.slice(i, i + 10).map(async m => {
+      let r = 'net'; try { r = await fcmOne(m, sa, tok); } catch (e) {}
+      if (r === 'ok') { sent++; okP.push('fcm'); }
+      else if (r === 'dead') { try { await fcmDrop(m.to); } catch (e) {} }
+      else errs.push('t:fcm:' + r);
+    }));
+  }
+  return sent;
+}
+
 let _pushErrAt = 0;
 async function expoSendSafe(msgs, where) {
   const pl = m => (m && m._p) ? String(m._p) : '';
   const clean = arr => arr.map(m => { if (!m || !m._p) return m; const c = Object.assign({}, m); delete c._p; return c; });
-  let sent = 0; const errs = [], okP = [];
+  let sent = 0; const errs = [], okP = [], all = msgs.length;
+  const F = msgs.filter(m => m && !EXPO_RE.test(String(m.to || '')));
+  if (F.length) { sent += await fcmSendAll(F, errs, okP); msgs = msgs.filter(m => !F.includes(m)); }
   for (let i = 0; i < msgs.length; i += 100) {
     const chunk = msgs.slice(i, i + 100);
     let res = null;
@@ -60,7 +131,7 @@ async function expoSendSafe(msgs, where) {
     try {
       await fetch(SB_URL + '/rest/v1/rpc/log_client_error', { method: 'POST',
         headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_msg: ('PUSHERR ' + where + ' sent=' + sent + '/' + msgs.length + (okP.length ? ' ok:' + [...new Set(okP)].join(',') : '') + ' ' + [...new Set(errs)].join(' | ')).slice(0, 900), p_where: 'worker', p_screen: 'push' }),
+        body: JSON.stringify({ p_msg: ('PUSHERR ' + where + ' sent=' + sent + '/' + all + (okP.length ? ' ok:' + [...new Set(okP)].join(',') : '') + ' ' + [...new Set(errs)].join(' | ')).slice(0, 900), p_where: 'worker', p_screen: 'push' }),
         signal: AbortSignal.timeout(3000) });
     } catch (e) {}
   }
@@ -111,15 +182,15 @@ let _pIdx = null, _pIdxAt = 0;
 const PIDX_TTL = 180;   /* ثواني — 29/11: الطلبات (رنة المحل كل 15 ثانية) وموجات السواق هم صارت تستعمل نفس القائمة */
 async function pushIndex(env) {
   if (_pIdx && Date.now() - _pIdxAt < PIDX_TTL * 1000) return _pIdx;
-  const ck = new Request('https://leemak.app/_cache/push-index2');   /* 1/12: + الدور والمحل لكل جهاز */
+  const ck = new Request('https://leemak.app/_cache/push-index3');   /* 1/12: + الدور والمحل لكل جهاز · 10/12: + uf: (FCM) */
   try {
     const hit = await caches.default.match(ck);
     if (hit) { const o = await hit.json(); const m = new Map(Object.entries(o)); _pIdx = m; _pIdxAt = Date.now(); return m; }
   } catch (e) {}
   const m = new Map(); let cursor;
   do {
-    const r = await env.PUSH.list({ prefix: 'u:', cursor });
-    for (const k of r.keys) { const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); const md = k.metadata || {}; m.get(u).push([k.name, md.p || '', md.r || '', md.s || '']); }
+    const r = await env.PUSH.list({ prefix: 'u', cursor });   /* «u» = u: (Expo) و uf: (FCM) بعملية list وحدة */
+    for (const k of r.keys) { if (!/^uf?:/.test(k.name)) continue; const u = k.name.split(':')[1]; if (!m.has(u)) m.set(u, []); const md = k.metadata || {}; m.get(u).push([k.name, md.p || '', md.r || '', md.s || '']); }
     cursor = r.list_complete ? undefined : r.cursor;
   } while (cursor);
   _pIdx = m; _pIdxAt = Date.now();
@@ -245,13 +316,15 @@ async function quietPush(req, env) {
   if (!UUID_RE.test(String(b.user_id || ''))) return null;
   const uid = String(b.user_id);
   const L = await env.PUSH.list({ prefix: 'u:' + uid + ':' });
-  const custOnly = L.keys.length > 0 && L.keys.every(k => ((k.metadata || {}).r || '') === 'customer');
+  let idx = null; try { idx = await pushIndex(env); } catch (e) {}
+  const keys = L.keys.concat(idx ? (idx.get(uid) || []).filter(e => String(e[0]).startsWith('uf:'))
+    .map(e => ({ name: e[0], metadata: { p: e[1], r: e[2], s: e[3] } })) : []);   /* 10/12: + أجهزة FCM */
+  const custOnly = keys.length > 0 && keys.every(k => ((k.metadata || {}).r || '') === 'customer');
   if (!QUIET_T.has(tg) && !(custOnly && tg !== 'new_order')) return null;   /* new_order = طلب جديد لموظف محل (حسابه زبون) — يبقى يرن */
   const ur = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt }, signal: AbortSignal.timeout(4000) });
   if (!ur.ok) return null;                              /* مو مسجّل — leemak-api يرفضه مثل قبل */
-  let idx = null; try { idx = await pushIndex(env); } catch (e) {}
   const msgs = [];
-  for (const k of L.keys) {
+  for (const k of keys) {
     const md = k.metadata || {};
     const e = [k.name, md.p || '', md.r || '', md.s || ''];
     let tag = '';
@@ -302,7 +375,58 @@ async function fairDriverPush(req, env) {
       sent += (j && Number(j.sent)) || 0;
     } catch (e) {}
   }));
+  try { sent += await fcmMirror(Object.assign({}, b, { role: undefined, _ids: ids }), auth, env); } catch (e) {}
   return jres({ ok: true, sent, fair: true, users: ids.length });
+}
+
+/* 10/12: إشعار ينطلق من تلفون (طلب جديد للمحل، طلبك جاهز، عرض...) — leemak-api يدزه لرموز Expo بس.
+   بعد ما leemak-api يقبله (يعني مسموح)، نفس الإشعار يروح لأجهزة FCM (تطبيق الأندرويد الجديد) لنفس الناس. */
+const PICK = ['type', 'order_id', 'shop_id', 'total', 'customer', 'shop', 'addr'];
+async function fcmMirror(b, auth, env) {
+  if (!b || !env.PUSH) return 0;
+  const idx = await pushIndex(env);
+  let any = false;
+  for (const [, L] of idx) if (L.some(e => String(e[0]).startsWith('uf:'))) { any = true; break; }
+  if (!any) return 0;
+  const ty = String((b.data && b.data.type) || b.tag || '');
+  let ids = [];
+  if (Array.isArray(b._ids)) ids = b._ids;
+  else if (UUID_RE.test(String(b.user_id || ''))) ids = [String(b.user_id)];
+  else if (b.role === 'driver' && (ty === 'ready' || ty === 'special')) {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/drivers_for_broadcast', { method: 'POST',
+      headers: { apikey: SB_PUB, Authorization: auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_type: ty }), signal: AbortSignal.timeout(4000) });
+    const el = r.ok ? await r.json().catch(() => null) : null;
+    if (!Array.isArray(el)) return 0;
+    ids = el.map(x => String((x && typeof x === 'object') ? (x.drivers_for_broadcast || x.id) : x));
+  } else if (['customer', 'store', 'driver', 'admin'].includes(b.role)) {
+    for (const [u, L] of idx) if (L.some(e => e[2] === b.role)) ids.push(u);
+  }
+  const data = { url: (/^\/(?!\/)/.test(String(b.url || '')) ? String(b.url) : '/').slice(0, 200), tag: String(b.tag || 'lw').slice(0, 60) };
+  const ex = (b.data && typeof b.data === 'object') ? b.data : {};
+  PICK.forEach(k => { if (ex[k] != null && ex[k] !== '') data[k] = String(ex[k]).slice(0, 120); });
+  const msgs = [];
+  for (const u of new Set(ids.filter(x => UUID_RE.test(x)))) for (const e of (idx.get(u) || [])) {
+    if (!String(e[0]).startsWith('uf:') || (b.role && e[2] !== b.role && b.role !== 'driver')) continue;
+    let tag = ''; try { tag = await acctTag(env, idx, e, u, ty, ''); } catch (x) {}
+    if (tag === null) continue;
+    const t = await env.PUSH.get(e[0]); if (!t) continue;
+    msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 100), body: String(b.body || '').slice(0, 400), data });
+  }
+  return msgs.length ? expoSendSafe(msgs, 'mirror') : 0;
+}
+
+/* 10/12: إلغاء رمز FCM عند تسجيل الخروج (leemak-api يعرف رموز Expo بس) */
+async function fcmUnreg(req, env) {
+  let b = null; try { b = await req.clone().json(); } catch (e) { return null; }
+  const token = String((b && b.token) || '');
+  if (EXPO_RE.test(token) || !FCM_RE.test(token)) return null;
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  const ur = jwt ? await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + jwt } }) : null;
+  const u = ur && ur.ok ? await ur.json().catch(() => null) : null;
+  if (!u || !UUID_RE.test(String(u.id || ''))) return jres({ error: 'invalid_token' }, 401);
+  const h = await tokHash(token);
+  if ((await env.PUSH.get('t:' + h)) === u.id) { await env.PUSH.delete('uf:' + u.id + ':' + h); await env.PUSH.delete('t:' + h); }
+  return jres({ ok: true });
 }
 
 async function nudge(req, env) {
@@ -583,7 +707,9 @@ async function pushRegMulti(req, env) {
   if (!jwt) return jres({ error: 'invalid_token' }, 401);
   let b = {}; try { b = await req.json(); } catch (e) {}
   const token = String(b.token || '');
-  if (!EXPO_RE.test(token)) return jres({ error: 'bad_token' }, 400);
+  const isF = b.platform === 'fcm' && FCM_RE.test(token) && !EXPO_RE.test(token);   /* 10/12: تطبيق الأندرويد الجديد */
+  if (!isF && !EXPO_RE.test(token)) return jres({ error: 'bad_token' }, 400);
+  const P = isF ? 'uf:' : 'u:';
   const H = { apikey: SB_PUB, Authorization: 'Bearer ' + jwt };
   const ur = await fetch(SB_URL + '/auth/v1/user', { headers: H });
   if (!ur.ok) return jres({ error: 'invalid_token' }, 401);
@@ -598,10 +724,10 @@ async function pushRegMulti(req, env) {
   if (prev) was.push(prev);
   const kept = [];
   for (const x of new Set(was.map(String).filter(x => UUID_RE.test(x) && x !== u.id))) {
-    if (keep.has(x)) kept.push(x); else await env.PUSH.delete('u:' + x + ':' + h);
+    if (keep.has(x)) kept.push(x); else await env.PUSH.delete(P + x + ':' + h);
   }
-  await env.PUSH.put('u:' + u.id + ':' + h, token, { metadata: {
-    r: (pr && pr.role) || 'customer', s: (pr && pr.shop_id) || null, p: b.platform === 'android' ? 'android' : 'ios'
+  await env.PUSH.put(P + u.id + ':' + h, token, { metadata: {
+    r: (pr && pr.role) || 'customer', s: (pr && pr.shop_id) || null, p: isF ? 'fcm' : b.platform === 'android' ? 'android' : 'ios'
   }});
   await env.PUSH.put('t:' + h, u.id);
   await env.PUSH.put('m:' + h, JSON.stringify([...kept, u.id]));
@@ -625,13 +751,15 @@ async function pwRange(url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    _env = env;
     const url = new URL(req.url);
     if (url.pathname === '/_via') return new Response(JSON.stringify({ k: !!(env.PROXY_KEY && req.headers.get('x-leemak-proxy') === env.PROXY_KEY) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });   /* v606: هل الطلب جاي من باب أمازون بالمفتاح الصحيح (صح/غلط بس) */
     if (url.pathname === '/_api/feed' && req.method === 'GET') return shopsFeed();   /* v531 */
     if (url.pathname === '/_api/menu' && req.method === 'GET') return shopMenu(url);   /* v531 */
     if (url.pathname.startsWith('/_api/pw/') && req.method === 'GET') return pwRange(url);   /* v533 */
     if (url.pathname === '/_api/push/register-multi' && req.method === 'POST') return pushRegMulti(req, env);   /* v601 */
+    if (url.pathname === '/_api/push/unregister' && req.method === 'POST') { const r = await fcmUnreg(req, env).catch(() => null); if (r) return r; }   /* 10/12 */
     if ((url.pathname === '/' || url.pathname === '/index.html') && (req.method === 'GET' || req.method === 'HEAD')) {
       try { return await serveDoc(req, env); } catch (e) { return env.ASSETS.fetch(req); }
     }
@@ -667,6 +795,8 @@ export default {
       const fr = await fairDriverPush(req, env).catch(() => null);
       if (fr) return fr;
     }
+    let mir = null;   /* 10/12: نفس الإشعار لأجهزة FCM بعد ما leemak-api يقبله */
+    if (url.pathname === '/_api/push' && req.method === 'POST') { try { mir = await req.clone().json(); } catch (e) {} }
     for (const pre in MAP) {
       if (url.pathname !== pre && !url.pathname.startsWith(pre + '/')) continue;
       const svc = env[MAP[pre]];
@@ -696,6 +826,7 @@ export default {
       let res;
       try { res = await svc.fetch(new Request(u.toString(), init)); }
       catch (e) { return new Response('upstream: ' + (e && e.message || e), { status: 502 }); }
+      if (mir && res.ok && ctx) ctx.waitUntil(fcmMirror(mir, req.headers.get('Authorization') || '', env).catch(() => {}));
       const out = new Response(res.body, res);
       out.headers.delete('Access-Control-Allow-Origin');   /* نفس العنوان — ما نحتاجها */
       out.headers.set('x-leemak-via', pre.slice(2));

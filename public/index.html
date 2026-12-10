@@ -12519,8 +12519,20 @@ window.__waselPushRequest = function(path, tok, platform, jwt){
   if(path==='/push/register') return go(api+'/push/register-multi', Object.assign({keep:saved.filter(x=>x!==sub)}, base)).then(ok=>ok || go(api+path, base));
   return go(api+path, base);
 };
+/* 10/12: تطبيق الأندرويد الجديد (مالتنا) يدز رمز FCM هنا بعد ما الصفحة تفتح — نسجّله للحساب المفتوح (ويبقى لحسابات التلفون الثانية) */
+window.__waselNativeFcm = function(tok){
+  tok=String(tok||''); if(!/^[\w:-]{100,400}$/.test(tok)) return;
+  window.__waselFcmTok=tok;
+  let n=0; const go=()=>{ const jwt=(window.__waselToken&&window.__waselToken())||'';
+    const uid=(typeof me!=='undefined'&&me&&me.uid)||'';
+    if(!jwt||!uid){ if(++n<40) setTimeout(go,3000); return }
+    if(window.__natFcmFor===uid+tok) return;
+    window.__waselPushRequest('/push/register',tok,'fcm',jwt).then(ok=>{ if(ok) window.__natFcmFor=uid+tok; else if(++n<40) setTimeout(go,15000) }) };
+  go();
+};
 function closeLogout(){ const sh=document.getElementById('logoutSheet'); if(sh) sh.classList.remove('on') }
 async function confirmLogout(){ try{ closeLogout() }catch(e){} try{ unsubscribeTopics() }catch(e){}
+  try{ const t=window.__waselFcmTok, j=window.__waselToken&&window.__waselToken(); if(t&&j) await Promise.race([window.__waselPushRequest('/push/unregister',t,'fcm',j), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
   /* v445: نفصل إشعارات هذا التلفون عن الحساب (قبل: يبقى يوصله إشعارات الحساب القديم) + نمسح بيانات المستخدم المحفوظة بالتلفون */
   try{ if(myFcmToken) await Promise.race([sbDel('push_tokens?token=eq.'+encodeURIComponent(myFcmToken)), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
   try{ bootClear() }catch(e){} try{ suClear() }catch(e){}
@@ -35120,7 +35132,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v796', seen={}, n=0, q=[], t=null;
+  var VER='v797', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35377,7 +35389,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v796', t0=Date.now();
+  var VER='v797', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
