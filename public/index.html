@@ -97,6 +97,8 @@ html[data-theme=dark] .io-cir .cb b{background:#1f1a30}html[data-theme=dark] .io
 .sb6-cx{border:0;background:none;padding:0;color:#B42318;font:800 11.5px Cairo,Tahoma,sans-serif;text-decoration:underline;cursor:pointer}
 .apk-s{display:block;margin:-4px 0 10px;font-size:12.5px;font-weight:700;color:#7A7392}
 .apk-sz{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px}.apk-sz button{padding:8px 12px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#1F1640;font:800 13px Cairo,Tahoma,sans-serif;cursor:pointer}.apk-sz button.on{border-color:#5B1FC8;background:#5B1FC8;color:#fff}
+.apk-ask{display:block;width:100%;margin-top:8px;height:44px;border:1.5px solid #DCD2F5;border-radius:14px;background:#fff;color:#5B1FC8;font:900 14px Cairo,Tahoma,sans-serif;cursor:pointer}
+html[data-theme=dark] .apk-ask{background:transparent;border-color:#4a3f70;color:#CDBFF5}
 .apk-f:not(:empty){position:sticky;bottom:0;margin-top:10px;padding-top:10px;background:var(--card,#fff);border-top:1px dashed #E6E1F0}
 .apk-sel{display:flex;align-items:center;justify-content:space-between;gap:10px}.apk-sel>b{font-size:14.5px;font-weight:900;color:#1F1640;min-width:0}
 .apk-st{display:flex;align-items:center;gap:10px;flex:none}.apk-st button{width:38px;height:38px;border-radius:12px;border:1.5px solid #E6E1F0;background:#fff;color:#5B1FC8;font:900 20px/1 Cairo,sans-serif}.apk-st button:disabled{opacity:.35}.apk-st b{min-width:22px;text-align:center;font-size:18px;font-weight:900}
@@ -19722,7 +19724,7 @@ async function apkOpen(oid,mode){
   _apk={oid:String(oid),mode,q:'',open:null,sel:null,n:1,msg:'',sh,busy:false};
   try{ const c=document.getElementById('chatSheet'); if(c) c.classList.remove('on') }catch(e){}
   let el=document.getElementById('apkSheet'); if(!el){ el=document.createElement('div'); el.id='apkSheet'; el.className='wgsh'; el.addEventListener('click',e=>{ if(e.target===el) apkClose() }); document.body.appendChild(el) }
-  el.innerHTML=`<div class="wgcard spk apk"><button class="wgx" onclick="apkClose()" aria-label="سكّر">×</button><h3>${mode==='shop'?'＋ ضيف مادة بطلب الزبون':'＋ ضيف شي للطلب'}</h3><small class="apk-s">${mode==='shop'?'توصل للزبون يوافق، وبعدها تنضاف والمبلغ يتحدث وحده':'تنضاف لطلبك والمبلغ يتحدث وحده — والمحل يوصله إشعار'}</small>${mode==='shop'?`<div class="apk-cu"><b>✍️ اكتب اللي يريده الزبون وسعره</b><div class="apk-cu-r"><input id="apkCN" maxlength="60" placeholder="اسم المادة" autocomplete="off" oninput="_apkCu()"><input id="apkCP" inputmode="numeric" maxlength="9" placeholder="السعر" autocomplete="off" oninput="_apkCu()"></div></div><div class="apk-or"><span>أو اختار من قائمتك</span></div>`:''}<div class="spk-l"><div class="spk-e">… لحظة</div></div><div class="apk-f"></div></div>`;
+  el.innerHTML=`<div class="wgcard spk apk"><button class="wgx" onclick="apkClose()" aria-label="سكّر">×</button><h3>${mode==='shop'?'＋ ضيف مادة بطلب الزبون':'＋ ضيف شي للطلب'}</h3><small class="apk-s">${mode==='shop'?'إذا الزبون وافق بالرسائل ضيفها هسه، وإلا دزها له يوافق — والمبلغ يتحدث وحده':'تنضاف لطلبك والمبلغ يتحدث وحده — والمحل يوصله إشعار'}</small>${mode==='shop'?`<div class="apk-cu"><b>✍️ اكتب اللي يريده الزبون وسعره</b><div class="apk-cu-r"><input id="apkCN" maxlength="60" placeholder="اسم المادة" autocomplete="off" oninput="_apkCu()"><input id="apkCP" inputmode="numeric" maxlength="9" placeholder="السعر" autocomplete="off" oninput="_apkCu()"></div></div><div class="apk-or"><span>أو اختار من قائمتك</span></div>`:''}<div class="spk-l"><div class="spk-e">… لحظة</div></div><div class="apk-f"></div></div>`;
   el.classList.add('on');
   if(mode!=='shop'){ try{ if(sh.menu_n>0 && !_lmHave(sh)) await _lmLoad(sh) }catch(e){} }
   _apkPaint();
@@ -19775,20 +19777,34 @@ function _apkFoot(){
   const n=_apk.n, low=sl.custom&&unit<250;
   f.innerHTML=`<div class="apk-sel"><b>${esc(nm)}</b><div class="apk-st"><button type="button" onclick="_apk.n=Math.max(1,_apk.n-1);_apkFoot()"${n<=1?' disabled':''}>−</button><b>${n}</b><button type="button" onclick="_apk.n=Math.min(20,_apk.n+1);_apkFoot()"${n>=20?' disabled':''}>+</button></div></div>
     ${_apk.mode==='shop'?`<textarea id="apkM" class="ioq-m" rows="1" maxlength="160" placeholder="اكتب للزبون (اختياري) — مثلاً: مثل ما طلبت بالرسائل" oninput="_apk.msg=this.value">${esc(_apk.msg||'')}</textarea>`:''}
-    ${low?'<div class="apk-low">السعر لازم 250 د.ع أو أكثر</div>':`<button type="button" class="sb5-ok" onclick="apkGo(this)">${_apk.mode==='shop'?'دز للزبون يوافق':'ضيف للطلب'} · +${(unit*n).toLocaleString()} د.ع</button>`}`;
+    ${low?'<div class="apk-low">السعر لازم 250 د.ع أو أكثر</div>':(_apk.mode==='shop'
+      ? `<button type="button" class="sb5-ok" onclick="apkGo(this,1)">ضيفها هسه · +${(unit*n).toLocaleString()} د.ع</button><button type="button" class="apk-ask" onclick="apkGo(this)">دز للزبون يوافق أول</button>`
+      : `<button type="button" class="sb5-ok" onclick="apkGo(this)">ضيف للطلب · +${(unit*n).toLocaleString()} د.ع</button>`)}`;
 }
 function _apkCuClr(){ ['apkCN','apkCP'].forEach(k=>{ const e=document.getElementById(k); if(e) e.value='' }) }
 function _apkTap(pid){ const p=(_apk.sh.products||[]).find(x=>String(x.id)===pid); if(!p) return; _apkCuClr(); if(_apk.sel&&_apk.sel.custom) _apk.sel=null;
   if(pSizes(p).filter(z=>!z.out).length){ _apk.open=String(_apk.open)===pid?null:pid; _apkPaint(); return }
   _apk.sel={pid,size:null}; _apk.n=1; _apkPaint(); setTimeout(()=>{ try{ document.querySelector('#apkSheet .apk-f').scrollIntoView({block:'nearest'}) }catch(e){} },30) }
 function _apkPick(pid,size){ _apkCuClr(); _apk.sel={pid,size}; _apk.n=1; _apkPaint(); setTimeout(()=>{ try{ document.querySelector('#apkSheet .apk-f').scrollIntoView({block:'nearest'}) }catch(e){} },30) }
-async function apkGo(btn){
+/* v783: عبد 10/12 — «إذا الزبون وافق بالرسائل، شكو من أضيف مادة إله يوافق؟» ← زر «ضيفها هسه» (shop_item_add_now)
+   تنضاف للطلب فوراً والزبون يوصله إشعار، والزر الثاني يبقى «دز للزبون يوافق» مثل قبل */
+async function apkGo(btn,now){
   if(!_apk||!_apk.sel||_apk.busy) return; const a=_apk, o=(myOrders||[]).find(x=>String(x.id)===a.oid); if(!o) return;
   const cu=!!a.sel.custom, p=cu?null:(a.sh.products||[]).find(x=>String(x.id)===a.sel.pid), z=a.sel.size&&p?pSizes(p).find(y=>y.n===a.sel.size):null, nm=cu?a.sel.name:((p&&p.name)||'')+(z?' ('+z.n+')':''), unit=cu?Number(a.sel.price):Number(z?z.p:((p&&p.price)||0));
   a.busy=true; const t0=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='لحظة…' }
   try{
     const no=o.order_no?(' #'+o.order_no):'', d={type:'status', order_id:a.oid};
-    if(a.mode==='shop'){
+    if(a.mode==='shop' && now){
+      const msg=((document.getElementById('apkM')||{}).value||'').trim();
+      const r=await rpc('shop_item_add_now',{p_order:a.oid,p_pid:cu?null:a.sel.pid,p_size:cu?null:(a.sel.size||null),p_qty:a.n,p_name:cu?nm:null,p_price:cu?unit:null,p_msg:msg||null})||{};
+      const nn=r.name||nm, pp=Number(r.price||unit), bb='«'+nn+'» ×'+a.n+' · +'+(pp*a.n).toLocaleString()+' د.ع'+(r.total!=null?' — المبلغ صار '+Number(r.total).toLocaleString()+' د.ع':'');
+      const cuid=r.customer||o.customerUid; if(cuid) pushTo(cuid,'🛒 المحل ضاف لطلبك'+no, bb+' (مثل ما اتفقتوا بالرسائل)', d);
+      if(r.driver) try{ pushTo(r.driver,'تغيّر الطلب'+no,bb,d) }catch(e){}
+      o.items=[...(o.items||[]),{pid:cu?undefined:a.sel.pid,custom:cu||undefined,name:nn,price:pp,qty:a.n,size:cu?null:(a.sel.size||null),img:(z&&z.img)||(p&&p.img)||'',added:true,added_by:'shop'}];
+      o.add_props=[...(o.add_props||[]),{id:r.id,pid:cu?undefined:a.sel.pid,custom:cu||undefined,name:nn,price:pp,qty:a.n,msg:msg||null,status:'ok',direct:true}];
+      if(r.total!=null) o.total=Number(r.total); if(r.items_total!=null){ o.sub=Number(r.items_total); o.items_total=Number(r.items_total) }
+      apkClose(); toast('انضافت للطلب ✓ — والزبون وصله إشعار'); try{ renderOrdDet() }catch(_){}
+    }else if(a.mode==='shop'){
       const msg=((document.getElementById('apkM')||{}).value||'').trim();
       const r=cu?(await rpc('shop_item_add_custom',{p_order:a.oid,p_name:nm,p_price:unit,p_qty:a.n,p_msg:msg||null})||{})
                 :(await rpc('shop_item_add_propose',{p_order:a.oid,p_pid:a.sel.pid,p_size:a.sel.size||null,p_qty:a.n,p_msg:msg||null})||{});
@@ -19839,7 +19855,7 @@ function addShopHTML(o){
   const rows=A.map(a=>{ const nm=`«${esc(a.name||'')}» ×${Number(a.qty||1)}`;
     if(a.status==='pending'&&Date.parse(a.exp)>Date.now()) return `<div class="add-pr wt">⏳ اقترحت ${nm} · +${(Number(a.price||0)*Number(a.qty||1)).toLocaleString()} — ننتظر الزبون <u data-exp="${esc(a.exp)}">${_mmss(a.exp)}</u><button type="button" onclick="addCancel('${o.id}','${esc(a.id)}')">إلغاء</button></div>`;
     if(a.status==='pending'||a.status==='expired') return `<div class="add-pr">الزبون ما جاوب على إضافة ${nm}</div>`;
-    if(a.status==='ok') return `<div class="add-pr ok">✓ الزبون وافق — ${nm} انضافت للطلب</div>`;
+    if(a.status==='ok') return `<div class="add-pr ok">${a.direct?`✓ ضفت ${nm} للطلب — الزبون موافق بالرسائل`:`✓ الزبون وافق — ${nm} انضافت للطلب`}</div>`;
     if(a.status==='no') return `<div class="add-pr no">✕ الزبون ما يريد ${nm}</div>`;
     return '' }).join('');
   const btn=_addCan(o,1)?`<button type="button" class="add-btn" onclick="apkOpen('${o.id}','shop')">＋ ضيف مادة بطلب الزبون</button>`:'';
@@ -35078,7 +35094,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v791', seen={}, n=0, q=[], t=null;
+  var VER='v792', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35335,7 +35351,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v791', t0=Date.now();
+  var VER='v792', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
