@@ -31,23 +31,25 @@ async function expoPost(arr) {
   return { st: r.status, j };
 }
 async function expoSendSafe(msgs, where) {
-  let sent = 0; const errs = [];
+  const pl = m => (m && m._p) ? String(m._p) : '';
+  const clean = arr => arr.map(m => { if (!m || !m._p) return m; const c = Object.assign({}, m); delete c._p; return c; });
+  let sent = 0; const errs = [], okP = [];
   for (let i = 0; i < msgs.length; i += 100) {
     const chunk = msgs.slice(i, i + 100);
     let res = null;
-    try { res = await expoPost(chunk); } catch (e) { errs.push('net'); }
+    try { res = await expoPost(clean(chunk)); } catch (e) { errs.push('net'); }
     const data = res && res.j && Array.isArray(res.j.data) ? res.j.data : null;
     if (data && data.length === chunk.length) {
-      data.forEach(t => { if (t && t.status === 'ok') sent++; else errs.push('t:' + String((t && t.details && t.details.error) || (t && t.message) || '?').slice(0, 60)); });
+      data.forEach((t, k) => { if (t && t.status === 'ok') { sent++; okP.push(pl(chunk[k])); } else errs.push('t:' + pl(chunk[k]) + ':' + String((t && t.details && t.details.error) || (t && t.message) || '?').slice(0, 60)); });
       continue;
     }
     errs.push('batch:' + (res ? res.st : 0) + ':' + JSON.stringify((res && res.j && (res.j.errors || res.j)) || '').slice(0, 220));
     for (const m of chunk.slice(0, 40)) {
       try {
-        const r1 = await expoPost([m]);
+        const r1 = await expoPost(clean([m]));
         const d1 = r1.j && Array.isArray(r1.j.data) ? r1.j.data[0] : null;
-        if (d1 && d1.status === 'ok') sent++;
-        else errs.push('one:' + String((d1 && d1.details && d1.details.error) || (d1 && d1.message) || JSON.stringify((r1.j && r1.j.errors) || r1.st)).slice(0, 90));
+        if (d1 && d1.status === 'ok') { sent++; okP.push(pl(m)); }
+        else errs.push('one:' + pl(m) + ':' + String((d1 && d1.details && d1.details.error) || (d1 && d1.message) || JSON.stringify((r1.j && r1.j.errors) || r1.st)).slice(0, 90));
       } catch (e) { errs.push('one:net'); }
     }
   }
@@ -55,7 +57,7 @@ async function expoSendSafe(msgs, where) {
     try {
       await fetch(SB_URL + '/rest/v1/rpc/log_client_error', { method: 'POST',
         headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_msg: ('PUSHERR ' + where + ' sent=' + sent + '/' + msgs.length + ' ' + [...new Set(errs)].join(' | ')).slice(0, 900), p_where: 'worker', p_screen: 'push' }),
+        body: JSON.stringify({ p_msg: ('PUSHERR ' + where + ' sent=' + sent + '/' + msgs.length + (okP.length ? ' ok:' + [...new Set(okP)].join(',') : '') + ' ' + [...new Set(errs)].join(' | ')).slice(0, 900), p_where: 'worker', p_screen: 'push' }),
         signal: AbortSignal.timeout(3000) });
     } catch (e) {}
   }
@@ -177,7 +179,7 @@ async function notePush(ids, env) {
       const t = await env.PUSH.get(kn);
       if (!t) continue;
       msgs.push({ to: t, title: (tag + String(info.title || 'واصل ليمَك')).slice(0, 80), body: String(info.body || '').slice(0, 180),
-                  priority: 'high', sound: 'default', data: { url: '/', tag: 'note', type: String(info.type || 'note'), nid: id } });
+                  priority: 'high', sound: 'default', data: { url: '/', tag: 'note', type: String(info.type || 'note'), nid: id }, _p: e[1] || '' });
     }
   }
   sent = await expoSendSafe(msgs, 'note');
@@ -350,6 +352,7 @@ async function nudge(req, env) {
     /* v390: تطبيق الأندرويد بعده ما مسوي قناة «orders» — إشعار بقناة مو موجودة التلفون يرميه والشاشة مسدودة.
        لحد ما عزوز يضيفها: نخليه على القناة العادية (تنخلق وحدها) حتى يوصل ويرن */
     if (g.p === 'android') { delete m.channelId; m.sound = 'default'; }
+    m._p = g.p || '';
     msgs.push(m);
   }
   sent = await expoSendSafe(msgs, 'nudge');
