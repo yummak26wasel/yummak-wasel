@@ -12507,11 +12507,11 @@ function accTop(){
 setTimeout(accTopPaint, 1500); setTimeout(_accMeta, 6000); setInterval(()=>{ try{ accTopPaint(); if(window.__waselAccts && __waselAccts.list().length>1) _accMeta() }catch(e){} }, 20000);
 /* v601: تطبيق المتجر يسأل الصفحة عن طريقة تسجيل الإشعارات (__waselPushRequest). إذا التلفون بيه أكثر من حساب،
    نسجّل بـ /_api/push/register-multi حتى إشعارات الحسابات الثانية (طلبات المحل) تبقى توصل */
-window.__waselPushRequest = function(path, tok, platform, jwt){
+window.__waselPushRequest = function(path, tok, platform, jwt, force){
   const api = _SAME_ORIGIN ? location.origin+'/_api' : 'https://leemak.app/_api';
   const sub = (()=>{ try{ return JSON.parse(atob(String(jwt).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'' }catch(e){ return '' } })();
   const saved = (()=>{ try{ return window.__waselAccts ? __waselAccts.list().map(a=>a.uid) : [] }catch(e){ return [] } })();
-  if(path==='/push/unregister' && sub && saved.includes(sub)) return Promise.resolve(true);   /* الحساب بعده محفوظ بالتلفون — تبقى إشعاراته */
+  if(path==='/push/unregister' && !force && sub && saved.includes(sub)) return Promise.resolve(true);   /* الحساب بعده محفوظ بالتلفون — تبقى إشعاراته */
   const go=(url, body)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),15000);
     return fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+jwt},body:JSON.stringify(body)})
       .then(r=>r.ok).catch(()=>false).finally(()=>clearTimeout(t)) };
@@ -12537,12 +12537,16 @@ window.__waselNativeFcm = function(tok){
 };
 function closeLogout(){ const sh=document.getElementById('logoutSheet'); if(sh) sh.classList.remove('on') }
 async function confirmLogout(){ try{ closeLogout() }catch(e){} try{ unsubscribeTopics() }catch(e){}
-  try{ const t=window.__waselFcmTok, j=window.__waselToken&&window.__waselToken(); if(t&&j) await Promise.race([window.__waselPushRequest('/push/unregister',t,'fcm',j), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
+  try{ const t=window.__waselFcmTok, j=window.__waselToken&&window.__waselToken(); if(t&&j) await Promise.race([window.__waselPushRequest('/push/unregister',t,'fcm',j,true), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
   /* v445: نفصل إشعارات هذا التلفون عن الحساب (قبل: يبقى يوصله إشعارات الحساب القديم) + نمسح بيانات المستخدم المحفوظة بالتلفون */
   try{ if(myFcmToken) await Promise.race([sbDel('push_tokens?token=eq.'+encodeURIComponent(myFcmToken)), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
   try{ bootClear() }catch(e){} try{ suClear() }catch(e){}
   try{ ['lw_favs','lw_recent','wl_km_today_v1','lw_spdecl'].forEach(k=>localStorage.removeItem(k)) }catch(e){}
-  auth.signOut().then(()=>location.reload()) }
+  auth.signOut().then(()=>{
+    /* 11/12 عبد «ضروري»: الخروج يطلّع هذا الحساب بس — إذا بالتلفون حساب ثاني محفوظ نفتحه، بدل صفحة الدخول */
+    try{ const o=(window.__waselAccts?__waselAccts.list():[]).filter(a=>/^[0-9a-f-]{36}$/i.test(a.uid))[0];
+      if(o && __waselAccts.switchTo(o.uid)) _accClean() }catch(e){}
+    location.reload() }) }
 
 /* ══════ LISTENERS ══════ */
 /* ═══════════════════════════════════════════════════════
@@ -35137,7 +35141,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v802', seen={}, n=0, q=[], t=null;
+  var VER='v803', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35394,7 +35398,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v802', t0=Date.now();
+  var VER='v803', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
