@@ -372,27 +372,31 @@ async function fairDriverPush(req, env) {
   if (h.has('Origin')) h.set('Origin', OLD_ORIGIN);
   h.set('Content-Type', 'application/json'); h.delete('Content-Length');
   const to = new URL(req.url); to.pathname = '/push';
-  let sent = 0;
+  let sent = 0, noExpo = false;
   await Promise.all(ids.map(async id => {
     const nb = Object.assign({}, b, { user_id: id }); delete nb.role;
     try {
       const r = await env.API.fetch(new Request(to.toString(), { method: 'POST', headers: h, body: JSON.stringify(nb) }));
       const j = await r.json().catch(() => null);
       sent += (j && Number(j.sent)) || 0;
+      if (apiNoExpo(j)) noExpo = true;
     } catch (e) {}
   }));
-  try { sent += await fcmMirror(Object.assign({}, b, { role: undefined, _ids: ids }), auth, env); } catch (e) {}
+  try { sent += await fcmMirror(Object.assign({}, b, { role: undefined, _ids: ids }), auth, env, noExpo); } catch (e) {}
   return jres({ ok: true, sent, fair: true, users: ids.length });
 }
 
 /* 10/12: إشعار ينطلق من تلفون (طلب جديد للمحل، طلبك جاهز، عرض...) — leemak-api يدزه لرموز Expo بس.
    بعد ما leemak-api يقبله (يعني مسموح)، نفس الإشعار يروح لأجهزة FCM (تطبيق الأندرويد الجديد) لنفس الناس. */
 const PICK = ['type', 'order_id', 'shop_id', 'total', 'customer', 'shop', 'addr'];
-async function fcmMirror(b, auth, env) {
+const apiNoExpo = j => !!(j && Number(j.sent || 0) === 0 && ('legacy_expo_unsupported' in j || 'fcm_pending' in j));
+/* 11/12: leemak-api (عزوز غيّره) صار ما يدز لـ Expo أبد («legacy_expo_unsupported») — فالآيفون ما چان يوصله شي.
+   expo=true ← إحنا ندز لرموز Expo مال الآيفون هم (نفس صوت الطلب القديم). أندرويد Expo نتركه — رموزه أصلاً تفشل (InvalidCredentials) */
+async function fcmMirror(b, auth, env, expo) {
   if (!b || !env.PUSH) return 0;
   const idx = await pushIndex(env);
-  let any = false;
-  for (const [, L] of idx) if (L.some(e => String(e[0]).startsWith('uf:'))) { any = true; break; }
+  let any = !!expo;
+  if (!any) for (const [, L] of idx) if (L.some(e => String(e[0]).startsWith('uf:'))) { any = true; break; }
   if (!any) return 0;
   const ty = String((b.data && b.data.type) || b.tag || '');
   let ids = [];
@@ -412,12 +416,14 @@ async function fcmMirror(b, auth, env) {
   PICK.forEach(k => { if (ex[k] != null && ex[k] !== '') data[k] = String(ex[k]).slice(0, 120); });
   const msgs = [];
   for (const u of new Set(ids.filter(x => UUID_RE.test(x)))) for (const e of (idx.get(u) || [])) {
-    if (!String(e[0]).startsWith('uf:') || (b.role && e[2] !== b.role && b.role !== 'driver')) continue;
+    const k0 = String(e[0]), okF = k0.startsWith('uf:'), okE = !!expo && k0.startsWith('u:') && e[1] !== 'android';
+    if (!(okF || okE) || (b.role && e[2] !== b.role && b.role !== 'driver')) continue;
     let tag = ''; try { tag = await acctTag(env, idx, e, u, ty, ''); } catch (x) {}
     if (tag === null) continue;
     const t = await env.PUSH.get(e[0]); if (!t) continue;
+    const ring = ['new_order', 'ready', 'special'].includes(data.type || data.tag);   /* نفس قاعدة leemak-api */
     msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 100), body: String(b.body || '').slice(0, 400), data,
-      ...(['new_order', 'ready', 'special'].includes(data.type || data.tag) ? { interruptionLevel: 'time-sensitive' } : {}) });   /* نفس قاعدة leemak-api */
+      priority: 'high', sound: ring ? 'new_order.wav' : 'default', ...(ring ? { interruptionLevel: 'time-sensitive' } : {}), _p: e[1] || '' });
   }
   return msgs.length ? expoSendSafe(msgs, 'mirror') : 0;
 }
@@ -851,7 +857,8 @@ export default {
       let res;
       try { res = await svc.fetch(new Request(u.toString(), init)); }
       catch (e) { return new Response('upstream: ' + (e && e.message || e), { status: 502 }); }
-      if (mir && res.ok && ctx) ctx.waitUntil(fcmMirror(mir, req.headers.get('Authorization') || '', env).catch(() => {}));
+      if (mir && res.ok && ctx) { const rc = res.clone(), au = req.headers.get('Authorization') || '';
+        ctx.waitUntil(rc.json().catch(() => null).then(j => fcmMirror(mir, au, env, apiNoExpo(j))).catch(() => {})); }
       const out = new Response(res.body, res);
       out.headers.delete('Access-Control-Allow-Origin');   /* نفس العنوان — ما نحتاجها */
       out.headers.set('x-leemak-via', pre.slice(2));
