@@ -4714,35 +4714,37 @@ html[data-theme=dark] #dvbSheet .dvb-sr b.neg{background:#3b1d1d}html[data-theme
 html[data-theme=dark] #dvbSheet .dvb-money div{background:#262036}html[data-theme=dark] #dvbSheet .dvb-money .g{background:#12291f}html[data-theme=dark] #dvbSheet .dvb-money .r{background:#2e1a1a}
 html[data-theme=dark] #dvbSheet .dvb-susp button{background:#3a2216;color:#fdba74;border-color:#5a3a20}html[data-theme=dark] #dvbSheet .dvb-info div{background:#262036}html[data-theme=dark] #dvbSheet .dvb-docs button{background:#262036;border-color:#3a3150}
 /* v487 — رسالة تحديث المتجر · v517: بدون إيموجي — أيقونات خط · v518: الشاشة كلها بنفسجي (عبد اختار الشكل ٢) */
-#updGate{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl;font-family:Cairo,Tahoma,sans-serif;background:linear-gradient(170deg,#5B35D5 0%,#4527B8 55%,#33178F 100%);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#updGate{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl;font-family:Cairo,Tahoma,sans-serif;background:#1C0B40;background-image:radial-gradient(120% 60% at 50% -10%,#4A1D9E 0%,rgba(74,29,158,0) 70%),linear-gradient(170deg,#2D1068 0%,#1C0B40 55%,#140830 100%);overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff}
 #updGate.on{display:block}
-#updGate .ug-bg{position:absolute;inset:0 0 auto;height:420px;background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 100%);pointer-events:none}
-#updGate .ug-card{position:relative;min-height:100%;max-width:440px;margin:0 auto;padding:calc(64px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center;animation:ugIn .35s ease}
-@keyframes ugIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-#updGate .ug-hero{display:flex;flex-direction:column;align-items:center;gap:16px}
-#updGate .ug-ic{position:relative;width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 16px 40px rgba(10,0,40,.35);display:grid;place-items:center}
-#updGate .ug-ic img{width:80px;height:80px;border-radius:18px}
-#updGate .ug-ic i{position:absolute;bottom:-5px;left:-5px;width:30px;height:30px;border-radius:50%;background:#22C55E;border:3px solid #4B2BB0;display:grid;place-items:center}
 #updGate svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#updGate .ug-ic i svg{width:14px;height:14px;stroke:#fff;stroke-width:2.6}
-#updGate .ug-tag{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border-radius:20px;padding:3px 12px}
-#updGate .ug-tag.f{color:#B42318;background:#FEE4E2}
-#updGate h2{margin:16px 0 8px;font-size:23px;font-weight:800;color:#fff;line-height:1.45}
-#updGate p{margin:0 auto 24px;max-width:330px;font-size:14.5px;line-height:1.9;color:rgba(255,255,255,.78);font-weight:600}
-#updGate .ug-l{text-align:right;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px;background:rgba(255,255,255,.07)}
-#updGate .ug-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
-#updGate .ug-r:last-child{border-bottom:0}
-#updGate .ug-r i{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.13);display:grid;place-items:center}
-#updGate .ug-r i svg{width:20px;height:20px;stroke:#fff;stroke-width:1.9}
-#updGate .ug-r b{display:block;font-size:14.5px;font-weight:800;color:#fff;line-height:1.5}
-#updGate .ug-r span{display:block;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.66);line-height:1.6}
-#updGate .ug-act{margin-top:auto;padding-top:28px}
-#updGate .ug-go{width:100%;height:54px;border:0;border-radius:16px;background:#fff;color:#3F1FA8;font:800 16px Cairo,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 26px rgba(10,0,40,.3);transition:transform .12s}
+#updGate .ug-card{position:relative;min-height:100%;max-width:440px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center}
+#updGate .ug-tag{align-self:center;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#FDE7C4;background:rgba(253,231,196,.1);border-radius:999px;padding:5px 12px}
+#updGate .ug-tag u{width:7px;height:7px;border-radius:50%;background:#FBBF24}
+#updGate .ug-nt{box-sizing:border-box;margin:26px auto 0;width:100%;max-width:340px;display:flex;gap:11px;text-align:right;background:rgba(255,255,255,.95);color:#150E2A;border-radius:22px;padding:12px 14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);animation:ugNt .7s cubic-bezier(.2,.8,.2,1) .15s both}
+#updGate .ug-nt img{width:38px;height:38px;border-radius:10px;flex:none}
+#updGate .ug-nt div{flex:1;min-width:0}#updGate .ug-nt em{display:flex;justify-content:space-between;font-style:normal;font-size:11.5px;font-weight:700;color:#7B7590}
+#updGate .ug-nt b{display:block;font-size:14px;font-weight:800;line-height:1.5;margin-top:1px}#updGate .ug-nt span{display:block;font-size:12.5px;font-weight:600;color:#4A445E;line-height:1.5}
+#updGate .ug-nt2{margin:-14px auto 0;width:86%;max-width:290px;height:18px;border-radius:0 0 18px 18px;background:rgba(255,255,255,.28)}
+@keyframes ugNt{from{transform:translateY(-26px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#updGate h2{margin:28px 0 8px;font-size:27px;font-weight:800;line-height:1.35;letter-spacing:-.3px}
+#updGate p{margin:0 auto;max-width:330px;font-size:14.5px;line-height:1.85;color:#CFC6EE;font-weight:600}
+#updGate .ug-l{margin:24px 0 0;text-align:right;display:flex;flex-direction:column;gap:16px}
+#updGate .ug-r{display:flex;align-items:center;gap:13px}
+#updGate .ug-r i{flex:none;width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(255,255,255,.1) inset;display:grid;place-items:center}
+#updGate .ug-r i svg{width:21px;height:21px;stroke:#E9E3FF;stroke-width:1.9}
+#updGate .ug-r b{display:block;font-size:15px;font-weight:800;line-height:1.45}
+#updGate .ug-r span{display:block;font-size:12.5px;font-weight:600;color:#B3A7DB;line-height:1.55}
+#updGate .ug-act{margin-top:auto;padding-top:30px}
+#updGate .ug-go{width:100%;height:56px;border:0;border-radius:18px;background:#fff;color:#2A0E5C;font:800 16.5px Cairo,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);transition:transform .12s}
 #updGate .ug-go:active{transform:scale(.985)}
-#updGate .ug-go svg{width:19px;height:19px;stroke:#3F1FA8;stroke-width:2.2}
-#updGate .ug-later{width:100%;height:48px;border:0;background:none;color:rgba(255,255,255,.85);font:700 14.5px Cairo,Tahoma,sans-serif;margin-top:4px}
-#updGate small{display:block;margin-top:8px;font-size:12px;color:rgba(255,255,255,.55);font-weight:600}
-@media (max-height:720px){#updGate .ug-card{padding-top:calc(26px + env(safe-area-inset-top))}#updGate .ug-hero{gap:10px}#updGate .ug-ic{width:76px;height:76px;border-radius:20px}#updGate .ug-ic img{width:64px;height:64px;border-radius:15px}#updGate h2{margin:10px 0 4px;font-size:20px}#updGate p{margin-bottom:14px;font-size:13.5px;line-height:1.75}#updGate .ug-r{padding:8px 0}#updGate .ug-r i{width:34px;height:34px;border-radius:10px}#updGate .ug-act{padding-top:16px}#updGate .ug-go{height:50px}#updGate .ug-later{height:42px}}
+#updGate .ug-go svg{width:21px;height:21px}
+#updGate .ug-sub{display:block;margin-top:10px;font-size:12.5px;color:#B3A7DB;font-weight:700}
+#updGate .ug-later{width:100%;height:46px;border:0;background:none;color:#E9E3FF;font:700 14.5px Cairo,Tahoma,sans-serif;margin-top:4px}
+#updGate .ug-web{display:block;width:100%;border:0;background:none;margin-top:14px;padding:8px;font:600 12.5px Cairo,Tahoma,sans-serif;color:#9F93CC}
+#updGate .ug-web b{color:#E9E3FF;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media (max-height:700px){#updGate .ug-card{padding-top:calc(18px + env(safe-area-inset-top))}#updGate .ug-nt{margin-top:16px}#updGate h2{margin-top:18px;font-size:23px}#updGate .ug-l{margin-top:16px;gap:11px}#updGate .ug-act{padding-top:18px}#updGate .ug-go{height:52px}}
+@media (min-height:800px){#updGate .ug-card{padding-top:calc(58px + env(safe-area-inset-top))}#updGate .ug-nt{margin-top:34px}#updGate h2{margin-top:38px}#updGate .ug-l{margin-top:30px;gap:20px}}
+@media (prefers-reduced-motion:reduce){#updGate .ug-nt{animation:none}}
 .ua-steps{margin:0 0 12px;padding:10px 30px 10px 12px;background:#F6F4FA;border-radius:14px;font-size:12.5px;font-weight:800;color:#3d3554;line-height:2}
 .ua-c{border:1.5px solid #ECE8F4;border-radius:18px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
 .ua-c label,.ua-msg{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#6b6580}.ua-c .lm-in{margin:0}.ua-c .wk2-seg{margin:0}
@@ -27676,31 +27678,42 @@ async function updCheck(force){
   updShow({ver:P.ver, cur, force:!!P.force, url:P.url, msg:I.msg, plat:updPlat()});
 }
 function updShow(o){
+  /* 11/12 عبد: «خل يحدثون إجباري — صوّرلهم صورة مرتبة» — شاشة التحديث من جديد: إشعار حقيقي الشكل يبيّن الفايدة،
+     3 أسباب قصيرة، زر واحد واضح. وإذا المتجر ما طلّعله «تحديث» (جهاز ما ينطيه گوگل النسخة) يكمّل من المتصفح بدل ما يعلگ */
   let el=document.getElementById('updGate');
   if(!el){ el=document.createElement('div'); el.id='updGate'; document.body.appendChild(el) }
-  const isAdm=typeof me!=='undefined' && me && me.role==='admin', ios=o.plat==='ios';
-  const def=o.force?'نزّلنا نسخة جديدة من واصل ليمَك بيها تحسينات مهمة. حتى تگدر تستخدم التطبيق، حدّثه من المتجر — ياخذ دقيقة وحدة.'
-                   :'نزّلنا نسخة جديدة من واصل ليمَك أسرع وأحسن. ننصحك تحدّث هسه.';
-  const sv=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;   /* v517: أيقونات خط بدل الإيموجي */
-  const DL=sv('<path d="M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13"/>');
-  const R=(ic,t,s)=>`<div class="ug-r"><i>${sv(ic)}</i><div><b>${t}</b><span>${s}</span></div></div>`;
-  el.innerHTML=`<div class="ug-bg"></div><div class="ug-card">
-    <div class="ug-hero"><div class="ug-ic"><img src="/icon-192.png" alt=""><i>${DL}</i></div><span class="ug-tag ${o.force?'f':''}">${o.force?'تحديث مطلوب':'تحديث جديد'}</span></div>
+  const role=typeof me!=='undefined'&&me?me.role:'', isAdm=role==='admin', ios=o.plat==='ios';
+  const sv=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+  const N = role==='store'?['🔔 طلب جديد','عندك طلب ينتظر قبولك — اضغط وشوفه']
+          : role==='driver'?['🛵 طلب جديد قريب منك','اقبله قبل لا يروح لغيرك']
+          : ['🛵 طلبك بالطريق','السايق استلم طلبك وجاي يمك'];
+  const def=o.force?'نسخة جديدة من واصل ليمَك، أخف وأسرع، وإشعاراتها توصلك حتى والتطبيق مسكّر. حدّثها حتى تكمل.'
+                   :'نسخة جديدة من واصل ليمَك، أخف وأسرع، وإشعاراتها توصلك حتى والتطبيق مسكّر.';
+  const R=(ic,t,x)=>`<div class="ug-r"><i>${sv(ic)}</i><div><b>${t}</b><span>${x}</span></div></div>`;
+  const GP='<svg viewBox="0 0 24 24"><path d="M4.5 3.3 13.6 12l-9.1 8.7c-.3-.2-.5-.6-.5-1V4.3c0-.4.2-.8.5-1z" fill="#00D3FF" stroke="none"/><path d="m16.6 9.1-3 2.9-9.1-8.7c.3-.2.8-.2 1.2 0z" fill="#00F076" stroke="none"/><path d="m16.6 14.9-10.9 5.8c-.4.2-.9.2-1.2 0l9.1-8.7z" fill="#FF3A44" stroke="none"/><path d="m16.6 9.1 3.2 1.7c.9.5.9 1.8 0 2.3l-3.2 1.8-3-2.9z" fill="#FFD400" stroke="none"/></svg>';
+  const AS='<svg viewBox="0 0 24 24"><path d="M12 4.5v11M7 11l5 5 5-5M5.5 19.5h13" stroke="#2A0E5C" stroke-width="2.2"/></svg>';
+  el.innerHTML=`<div class="ug-card">
+    <span class="ug-tag"><u></u>${o.force?'تحديث مطلوب':'تحديث جديد'} · ${esc(o.ver)}</span>
+    <div class="ug-nt"><img src="/icon-192.png" alt=""><div><em><span>واصل ليمَك</span><span>هسه</span></em><b>${N[0]}</b><span>${N[1]}</span></div></div><div class="ug-nt2"></div>
     <h2>${o.force?'حدّث التطبيق حتى تكمل':'نزلت نسخة جديدة'}</h2>
     <p>${esc(o.msg||def)}</p>
     <div class="ug-l">
-      ${R('<path d="M13 2.8 5 13.2h6.2L10.5 21.2l8.5-10.6h-6.3z"/>','أسرع','التطبيق يفتح ويحمّل أسرع')}
-      ${R('<circle cx="12" cy="12" r="8.6"/><path d="m8.4 12.3 2.5 2.5 4.8-5.1"/>','مشاكل أقل','صلّحنا أخطاء چانت تصير')}
-      ${R('<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.6v2"/>','أأمن','حماية أقوى لحسابك وطلباتك')}
+      ${R('<path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>','الإشعارات توصلك دائماً','حتى والتطبيق مسكّر أو التلفون مقفول')}
+      ${R('<path d="M13 2.8 5 13.2h6.2L10.5 21.2l8.5-10.6h-6.3z"/>','أسرع بالفتح','يفتح ويحمّل أسرع من قبل')}
+      ${R('<path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>','أخف بكثير','حجمه أقل من نص ميغا')}
     </div>
     <div class="ug-act">
-      <button type="button" class="ug-go" onclick="updGo('${esc(o.url||'')}')">${DL}<span>${ios?'حدّث من App Store':'حدّث من Google Play'}</span></button>
+      <button type="button" class="ug-go" onclick="updGo('${esc(o.url||'')}')">${ios?AS:GP}<span>${ios?'حدّث من App Store':'حدّث من Google Play'}</span></button>
+      <small class="ug-sub">ياخذ أقل من دقيقة — نسختك ${esc(o.cur)}</small>
       ${o.force?'':`<button type="button" class="ug-later" onclick="updLater('${esc(o.ver)}')">بعدين</button>`}
+      ${o.force&&!ios?`<button type="button" class="ug-web" onclick="updWeb()">ما يطلعلك «تحديث» بالمتجر؟ <b>كمّل من المتصفح</b></button>`:''}
       ${o.preview?`<button type="button" class="ug-later" onclick="updHide()">سكّر المعاينة</button>`:(o.force&&isAdm?`<button type="button" class="ug-later" onclick="updHide()">كمّل بدون تحديث (للإدارة بس)</button>`:'')}
-      <small>نسختك ${esc(o.cur)} · الجديدة ${esc(o.ver)}</small>
     </div></div>`;
   requestAnimationFrame(()=>el.classList.add('on'));
 }
+function updWeb(){ const u='https://leemak.app/';
+  try{ if(window.ReactNativeWebView){ window.ReactNativeWebView.postMessage(JSON.stringify({type:'openExternal',payload:{url:u}})); return } }catch(e){}
+  try{ window.open(u,'_blank','noopener') }catch(e){ location.href=u } }
 function updHide(){ const el=document.getElementById('updGate'); if(el) el.classList.remove('on') }
 function updLater(v){ try{ localStorage.setItem('upd_soft_'+v, String(Date.now())) }catch(e){} updHide() }
 function updGo(url){
