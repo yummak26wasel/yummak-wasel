@@ -11310,7 +11310,7 @@ async function initPush(silent){
     fcm.onMessage(pl=>{
       const t=(pl.notification&&pl.notification.title)||(pl.data&&pl.data.title)||'واصل ليمَك';
       const b=(pl.notification&&pl.notification.body)||(pl.data&&pl.data.body)||'';
-      toast(''+t); beep(); buzz([300,120,300]);
+      toast(''+t); if(_pushRings(pl)){ beep(); buzz([300,120,300]) } else { _softDing(); buzz(60) }
       try{ if(reg) reg.showNotification(t,{body:b,icon:'icon-192.png',badge:'icon-192.png',
         vibrate:[300,120,300],tag:'lw-'+Date.now(),dir:'rtl',lang:'ar'}) }catch(e){ __silent(e,'pushMeta') }
     });
@@ -13101,6 +13101,13 @@ let __au=null;
   }
   ['touchstart','pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
 })();
+/* صوت خفيف (دنگ دنگ) للإشعارات اللي مو طلبات — حتى الكاشير يميّز «المندوب سلّم المبلغ» عن «طلب جديد» */
+let __dAc=null;
+function _softDing(){ try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; __dAc=__dAc||new C(); if(__dAc.state==='suspended') __dAc.resume().catch(()=>{}); const t=__dAc.currentTime;
+  [[880,0],[1320,.13]].forEach(([f,d])=>{ const o=__dAc.createOscillator(), g=__dAc.createGain(); o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(0.22,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.35);
+    o.connect(g); g.connect(__dAc.destination); o.start(t+d); o.stop(t+d+0.4) }) }catch(e){} }
+function _pushRings(pl){ try{ const d=(pl&&pl.data)||{}; return ['new_order','ready','special'].includes(String(d.type||d.tag||'')) }catch(e){ return true } }
 function beep(){
   try{
     if(!__au){ __au=new Audio(ALERT_SND); __au.preload='auto'; __au.volume=1 }
@@ -30719,8 +30726,8 @@ async function initPush(silent){
         const t=n.title||d.title||'واصل ليمَك';
         const b=n.body ||d.body ||'';
         try{ toast(t) }catch(e){}
-        try{ beep() }catch(e){}
-        try{ buzz([300,120,300]) }catch(e){}
+        /* 11/12 عبد: «صوت تأكيد الفلوس يشبه الطلب» — رنة الطلب بس للطلب الجديد/الجاهز/ينتظر سايق، والباقي هزة خفيفة */
+        if(_pushRings(pl)){ try{ beep() }catch(e){} try{ buzz([300,120,300]) }catch(e){} } else { _softDing(); try{ buzz(60) }catch(e){} }
         try{ if(reg) reg.showNotification(t,{body:b,vibrate:[300,120,300],
           tag:'lw-'+Date.now(),dir:'rtl',lang:'ar'}) }catch(e){}
       });
@@ -35291,7 +35298,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v812', seen={}, n=0, q=[], t=null;
+  var VER='v813', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35548,7 +35555,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v812', t0=Date.now();
+  var VER='v813', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
