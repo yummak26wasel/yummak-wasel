@@ -67,6 +67,8 @@ async function fcmOne(m, sa, tok) {
   const data = { title: String(m.title || '').slice(0, 120), body: String(m.body || '').slice(0, 400) };
   const d = (m.data && typeof m.data === 'object') ? m.data : {};
   for (const k in d) if (d[k] != null && d[k] !== '') data[k] = String(d[k]).slice(0, 200);
+  /* الرنة يقررها السيرفر مو نوع الإشعار: نفس رسائل Expo اللي ترن (قناة orders أو time-sensitive) — إشعارات الزبون ما ترن */
+  if (m.channelId === 'orders' || m.interruptionLevel === 'time-sensitive') data.ring = '1';
   const ty = data.type || data.tag || '';
   const ttl = ty === 'new_order' ? '300s' : (ty === 'ready' || ty === 'special') ? '120s' : '86400s';
   const r = await fetch('https://fcm.googleapis.com/v1/projects/' + sa.project_id + '/messages:send', { method: 'POST',
@@ -414,7 +416,8 @@ async function fcmMirror(b, auth, env) {
     let tag = ''; try { tag = await acctTag(env, idx, e, u, ty, ''); } catch (x) {}
     if (tag === null) continue;
     const t = await env.PUSH.get(e[0]); if (!t) continue;
-    msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 100), body: String(b.body || '').slice(0, 400), data });
+    msgs.push({ to: t, title: (tag + String(b.title || 'واصل ليمَك')).slice(0, 100), body: String(b.body || '').slice(0, 400), data,
+      ...(['new_order', 'ready', 'special'].includes(data.type || data.tag) ? { interruptionLevel: 'time-sensitive' } : {}) });   /* نفس قاعدة leemak-api */
   }
   return msgs.length ? expoSendSafe(msgs, 'mirror') : 0;
 }
