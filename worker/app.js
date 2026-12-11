@@ -776,6 +776,24 @@ export default {
     if (url.pathname === '/_bg') return bgRemove(req, env, url);
     if (url.pathname === '/_nudge') return nudge(req, env);
     if (url.pathname.startsWith('/_train/')) return train(req, env, url.pathname.slice(7));   /* v454: تدريب السواق */
+    /* 10/12: فحص إشعارات FCM (تطبيق الأندرويد الجديد) — مقفول بمفتاح بقاعدة D1 (diag_key)، ينطلق من Supabase (pg_net).
+       يرجّع أجهزة الشخص، وإذا send=1 يدز إشعار عادي، وإذا ring=1 يدز رنة طلب */
+    if (url.pathname === '/_fcmtest') {
+      let ok = false;
+      try { const r = env.SEC ? await env.SEC.prepare("SELECT v FROM sec WHERE k='diag_key'").first() : null; ok = !!(r && r.v && url.searchParams.get('k') === r.v); } catch (e) {}
+      if (!ok) return new Response('Not found', { status: 404 });
+      const uid = String(url.searchParams.get('u') || '');
+      const L = await env.PUSH.list({ prefix: 'uf:' + uid + ':' });
+      const out = { devices: L.keys.map(k => k.metadata || {}), sent: 0 };
+      const msgs = [];
+      for (const k of L.keys) {
+        const t = await env.PUSH.get(k.name); if (!t) continue;
+        if (url.searchParams.get('send') === '1') msgs.push({ to: t, title: '🔔 تجربة إشعار', body: 'إذا وصلك هذا والتطبيق مسكّر، الإشعارات شغالة ✅', data: { type: 'test', url: '/' } });
+        if (url.searchParams.get('ring') === '1') msgs.push({ to: t, title: '🔔 طلب جديد (تجربة)', body: 'هذي تجربة رنة — ماكو طلب حقيقي', interruptionLevel: 'time-sensitive', data: { type: 'new_order', url: '/' } });
+      }
+      if (msgs.length) { const errs = [], okP = []; out.sent = await fcmSendAll(msgs, errs, okP); out.errs = errs; }
+      return jres(out);
+    }
     /* v447: صفحات الفحص مسدودة — تشتغل بس إذا بالرابط مفتاح سرّي (DIAG_KEY بإعدادات Cloudflare). بدونه: 404 */
     if ((url.pathname === '/_pushstats' || url.pathname === '/_pushtest') &&
         !(env.DIAG_KEY && url.searchParams.get('k') === env.DIAG_KEY)) return new Response('Not found', { status: 404 });
