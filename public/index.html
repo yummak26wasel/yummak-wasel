@@ -27683,8 +27683,6 @@ async function updCheck(force){
   let I=null; try{ I=await rpc('app_update_info',{}) }catch(e){ _updAt=0; if(force) setTimeout(()=>updCheck(false),8000); return }
   if(!I) return; _updInfo=I;
   const P=I[updPlat()]||{}, cur=updCur();
-  try{ const k='upd_dg_'+(P.ver||''); if(P.force && !localStorage.getItem(k)){ localStorage.setItem(k,'1');
-    window.__errPush&&__errPush('UPDGATE cur='+cur+' av='+(window.__WASEL_APP_VER__||'-')+' need='+P.ver+' show='+(updCmp(cur,P.ver)<0)) } }catch(e){}
   if(!P.ver || updCmp(cur,P.ver)>=0){ updHide(); return }
   if(!P.force){ let last=0; try{ last=+localStorage.getItem('upd_soft_'+P.ver)||0 }catch(e){} if(Date.now()-last<24*3600e3) return }
   updShow({ver:P.ver, cur, force:!!P.force, url:P.url, msg:I.msg, plat:updPlat()});
@@ -35293,7 +35291,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v811', seen={}, n=0, q=[], t=null;
+  var VER='v812', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35550,7 +35548,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v811', t0=Date.now();
+  var VER='v812', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
