@@ -12521,7 +12521,8 @@ window.__waselPushRequest = function(path, tok, platform, jwt){
 };
 /* 10/12: تطبيق الأندرويد الجديد (مالتنا) يدز رمز FCM هنا بعد ما الصفحة تفتح — نسجّله للحساب المفتوح (ويبقى لحسابات التلفون الثانية) */
 window.__waselNativeFcm = function(tok){
-  tok=String(tok||''); if(!/^[\w:-]{100,400}$/.test(tok)) return;
+  tok=String(tok||''); try{ window.__errPush&&__errPush('NATDIAG fcm call len='+tok.length) }catch(e){}
+  if(!/^[\w:-]{100,400}$/.test(tok)) return;
   window.__waselFcmTok=tok;
   let n=0; const go=()=>{ const jwt=(window.__waselToken&&window.__waselToken())||'';
     const uid=(typeof me!=='undefined'&&me&&me.uid)||'';
@@ -12529,9 +12530,12 @@ window.__waselNativeFcm = function(tok){
     /* السايق والمحل والإدارة: التطبيق يطلب «شاشة الطلب فوق القفل» و«بدون توفير بطارية» (الزبون لا) */
     try{ if(!window.__natAlerts && (['driver','store','admin'].includes(me.role)||me.staff)){ window.__natAlerts=1; window.ReactNativeWebView.postMessage(JSON.stringify({type:'alerts_init'})) } }catch(e){}
     if(window.__natFcmFor===uid+tok) return;
-    window.__waselPushRequest('/push/register',tok,'fcm',jwt).then(ok=>{ if(ok) window.__natFcmFor=uid+tok; else if(++n<40) setTimeout(go,15000) }) };
+    window.__waselPushRequest('/push/register',tok,'fcm',jwt).then(ok=>{ try{ window.__errPush&&__errPush('NATDIAG reg '+ok+' role='+me.role+' n='+n) }catch(e){}
+      if(ok) window.__natFcmFor=uid+tok; else if(++n<40) setTimeout(go,15000) }) };
   go();
 };
+/* مؤقت (فحص التطبيق الجديد): إذا بعد 25 ثانية ما وصل رمز من التطبيق نبلّغ */
+try{ if(/WaselLeemak\/1\.0\.3/.test(navigator.userAgent)) setTimeout(()=>{ try{ window.__errPush&&__errPush('NATDIAG boot tok='+(!!window.__waselFcmTok)+' rn='+(!!window.ReactNativeWebView)) }catch(e){} },25000) }catch(e){}
 function closeLogout(){ const sh=document.getElementById('logoutSheet'); if(sh) sh.classList.remove('on') }
 async function confirmLogout(){ try{ closeLogout() }catch(e){} try{ unsubscribeTopics() }catch(e){}
   try{ const t=window.__waselFcmTok, j=window.__waselToken&&window.__waselToken(); if(t&&j) await Promise.race([window.__waselPushRequest('/push/unregister',t,'fcm',j), new Promise(r=>setTimeout(r,2500))]) }catch(e){}
@@ -35134,7 +35138,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v798', seen={}, n=0, q=[], t=null;
+  var VER='v799', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35391,7 +35395,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v798', t0=Date.now();
+  var VER='v799', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
