@@ -23982,7 +23982,7 @@ async function sendPayCom(){
 }
 
 /* ══════════ فواتير المطاعم ══════════ */
-let invMonth=new Date(), invRows=[], invFil='all', _invShop=null, invStatus={};
+let invMonth=new Date(), invRows=[], invFil='all', _invShop=null, invStatus={}, invLoading=false, _invTk=0;
 const _pKey = d => new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0,10);
 /* تاريخ أول الشهر بالتوقيت المحلي — لدالة shop_commission (حتى ما تقرا الشهر السابق) */
 const _pMon = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
@@ -24014,6 +24014,9 @@ async function shopCom(shopId, per){
 }
 
 async function loadInv(){
+  /* 11/12 عبد: «اضغط تطلع فارغة» — كانت تحسب كل محل وحدة وحدة (36 طلب ورا بعض) وتبيّن «ماكو فواتير» لحد ما تخلص.
+     هسه: «جاري الحساب…» بالأثناء، والمحلات تنحسب 6 سوا */
+  const tk=++_invTk; invLoading=true; if(!invRows.length) renderInv();
   const _y=invMonth.getFullYear(), _m=invMonth.getMonth();
   await Promise.all([loadShopCyc(), loadLed(null, _ymd(new Date(_y,_m,1)), _ymd(new Date(_y,_m+1,0)))]);
   const pers=shopPers(invMonth);
@@ -24021,16 +24024,19 @@ async function loadInv(){
     const st = await sbGet('shop_invoices?select=*&period=in.('+pers.map(p=>p.key).join(',')+')') || [];
     invStatus={}; st.forEach(x=>{ invStatus[x.shop_id+'|'+String(x.period).slice(0,10)]=x });
   }catch(e){ invStatus={} }
-  const rows=[];
-  for(const sh of (allShops||[]).filter(x=>!x.deleted_at)){
-    for(const per of pers){
+  const jobs=[];
+  for(const sh of (allShops||[]).filter(x=>!x.deleted_at)) for(const per of pers) jobs.push({sh, per});
+  const out=new Array(jobs.length);
+  for(let i=0;i<jobs.length;i+=6){
+    await Promise.all(jobs.slice(i,i+6).map(async ({sh, per}, j)=>{
       try{
         const c=await shopCom(sh.id, per), rid=sh.id+'|'+per.key;
-        rows.push({rid, per, shop:sh, sales:c.sales, amount:c.amount, rate:c.rate, inv:invStatus[rid]||null});
+        out[i+j]={rid, per, shop:sh, sales:c.sales, amount:c.amount, rate:c.rate, inv:invStatus[rid]||null};
       }catch(e){ __silent(e,'shopCommission') }
-    }
+    }));
+    if(tk!==_invTk) return;          /* بدّل الشهر بالأثناء — النتيجة القديمة ما نعرضها */
   }
-  invRows=rows;
+  invRows=out.filter(Boolean); invLoading=false;
   renderInv();
 }
 const _invR = () => invRows.find(x=>x.rid===_invShop);
@@ -24040,7 +24046,7 @@ function openInv(){
   document.getElementById('a_inv').classList.add('on');
   renderInv(); loadInv();
 }
-function invNav(n){ invMonth=new Date(invMonth.getFullYear(), invMonth.getMonth()+n, 1); loadInv() }
+function invNav(n){ invMonth=new Date(invMonth.getFullYear(), invMonth.getMonth()+n, 1); invRows=[]; loadInv() }
 
 const _invSt = r => {
   const c=invCalc(r.amount, r.inv, _rl(r));
@@ -24099,7 +24105,7 @@ function renderInv(){
       <div class="v"><b>${_n(c.s==='paid'?paid:c.rem)}<i>د.ع</i></b><em class="pill ${pill[1]}">${pill[0]}</em></div>
       <div class="pg"><i style="width:${r.amount>0?Math.min(100,Math.round(paid/r.amount*100)):100}%"></i></div>
     </button>`;
-  }).join('') : '<div class="empty"><p>ماكو فواتير بهذا الشهر</p></div>';
+  }).join('') : (invLoading ? '<div class="empty"><p>جاري حساب عمولة المطاعم…</p></div>' : '<div class="empty"><p>ماكو فواتير بهذا الشهر</p></div>');
 }
 
 function openInvOne(id){
@@ -35141,7 +35147,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v803', seen={}, n=0, q=[], t=null;
+  var VER='v804', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35398,7 +35404,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v803', t0=Date.now();
+  var VER='v804', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
