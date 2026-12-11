@@ -20940,11 +20940,16 @@ async function toggleProdAvail(id){
   const p=(myShopDoc && myShopDoc.products||[]).find(x=>x.id===id);
   if(!p || _availBusy.has(id)) return;          /* ضغطة ثانية قبل ما يخلص الحفظ = ما تنحسب */
   const was=p.avail!==false, item={...p, avail:!was};
+  /* 11/12 عبد: «اذا خلص يطلع من عروض ويرجع لسعره القديم» — بالماركت: منتج عليه خصم إذا نفذ ينتهي العرض
+     (السيرفر يسويها هم — trigger zy_offer_end_on_out). هنا حتى القائمة تبين السعر الصح فوراً */
+  const _offW=(was && _mkMine()) ? pWas(p) : 0, _old={price:p.price, was:p.was};
+  if(_offW){ item.price=_offW; delete item.was; p.price=_offW; delete p.was }
   _availBusy.add(id); _availPend.set(id,{v:!was,t:Date.now()});
   p.avail=!was; _smPaintRow(id);
   try{
     await rpc('shop_product_upsert',{p_shop:me.shopId, p_item:item});
-  }catch(e){ _availPend.delete(id); p.avail=was; _smPaintRow(id); toast('ما گدرنا نغيّر الحالة:'+e.message) }
+    if(_offW) toast('خلص العرض — رجع لسعره '+_offW.toLocaleString()+' د.ع');
+  }catch(e){ _availPend.delete(id); p.avail=was; if(_offW){ p.price=_old.price; p.was=_old.was } _smPaintRow(id); toast('ما گدرنا نغيّر الحالة:'+e.message) }
   finally{ _availBusy.delete(id) }
 }
 async function toggleOpen(ask){
@@ -35323,7 +35328,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v816', seen={}, n=0, q=[], t=null;
+  var VER='v817', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35580,7 +35585,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v816', t0=Date.now();
+  var VER='v817', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
