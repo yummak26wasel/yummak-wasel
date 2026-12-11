@@ -26620,8 +26620,28 @@ function aoSpOpen(id){
       ${Number(o.serviceFee||0)?`<div><span>رسوم الخدمة</span><b>${n(o.serviceFee)}</b></div>`:''}
       <div class="tt"><span>الزبون يدفع للسائق</span><b>${bill?n(bill+fees)+' د.ع':n(fees)+' د.ع + حساب السوق'}</b></div>
     </div>
-    ${o.purchasedAt?`<div class="aonote">اشترى الأغراض: ${tm(o.purchasedAt)}${o.deliveredAt?' · وصل: '+tm(o.deliveredAt):''}</div>`:''}`;
+    ${o.purchasedAt?`<div class="aonote">اشترى الأغراض: ${tm(o.purchasedAt)}${o.deliveredAt?' · وصل: '+tm(o.deliveredAt):''}</div>`:''}
+    ${['pending','ready','assigned','purchased','arrived'].includes(st)?`<div class="aocan"><b>إلغاء الطلب</b>
+      <div class="aochips">${['ما لگى الأغراض','الزبون ما يرد','الزبون طلب الإلغاء','طلب مكرر','ماكو سائق'].map(r=>`<button type="button" onclick="document.getElementById('aoWhy').value='${r}'">${r}</button>`).join('')}</div>
+      <input id="aoWhy" placeholder="سبب الإلغاء (يوصل للزبون والسائق)">
+      <button class="aobtn can" onclick="aoSpCancel('${esc(o.id)}')">❌ إلغاء الطلب</button></div>`:''}`;
   sh.classList.add('on');
+}
+/* 11/12 عبد: «خليلي زر إلغاء طلب هم» — إلغاء اشتريلي من التفاصيل (مثل الطلبات العادية) */
+async function aoSpCancel(id){
+  const o=(allSpecial||[]).find(x=>String(x.id)===String(id)); if(!o) return;
+  const why=((document.getElementById('aoWhy')||{}).value||'').trim();
+  if(!why){ toast('اكتب سبب الإلغاء أو اختار واحد'); return }
+  const no='#'+(o.order_no||String(o.createdAt||'').slice(-6));
+  const yes=await askConfirm('تلغي طلب اشتريلي <b>'+esc(no)+'</b>؟<div style="margin-top:8px;font-size:12.5px">السبب: '+esc(why)+'<br>يوصل إشعار للزبون'+(o.driverUid?' والسائق':'')+'.</div>',{title:'إلغاء الطلب',ok:'إي، الغيه',danger:true});
+  if(!yes) return;
+  try{
+    await db.collection('specialOrders').doc(String(o.id)).update({status:'cancelled'});
+    if(o.customerUid) pushTo(o.customerUid,'❌ انلغى طلبك '+no,'اشتريلي — '+why,{type:'order_cancel'});
+    if(o.driverUid) pushTo(o.driverUid,'❌ انلغى طلب اشتريلي '+no,'لا تكمل التسوّق — الطلب انلغى',{type:'order_cancel'});
+    o.status='cancelled';
+    toast('انلغى الطلب ✓'); aoClose(); try{ renderAdmin() }catch(e){}
+  }catch(e){ toast(errMsg(e)) }
 }
 const AO_ACTIVE=['pending','accepted','confirmed','ready','assigned','ontheway','arrived'];
 /* v608: عبد — طلبات اشتريلي تطلع ويّا الطلبات بـ «الكل» و«شغّالة» و«وصلت» و«ملغية» (وتبويب اشتريلي يبقى) */
@@ -35298,7 +35318,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v813', seen={}, n=0, q=[], t=null;
+  var VER='v814', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35555,7 +35575,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v813', t0=Date.now();
+  var VER='v814', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
