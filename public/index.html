@@ -283,7 +283,10 @@ html[data-theme=dark] .sb5-p.new{background:#16301f;border-color:#2f6b45}
 <script>
 /* v666: عبد 1/12 «ماكو داعي صورتين» — بتطبيق المتجر الشعار يطلع من التطبيق نفسه أول، وبعدين شعارنا مرة ثانية بحجم ثاني.
    بالتطبيق: شاشتنا تبقى بيضة بالنقاط بس (بدون شعار)، فيبين شعار واحد. بالمتصفح ماكو تغيير */
-try{ if(window.ReactNativeWebView || window.__WASEL_NATIVE__ || /WaselLeemak\//.test(navigator.userAgent||'')) document.getElementById('splash').classList.add('nat') }catch(e){}
+try{ if(window.ReactNativeWebView || window.__WASEL_NATIVE__ || /WaselLeemak\//.test(navigator.userAgent||'')){ document.getElementById('splash').classList.add('nat');
+  /* 11/12: مثل التطبيق القديم — ضغطة طويلة ما تحدد كتابة ولا تطلّع قائمة (إلا بخانات الكتابة) */
+  document.documentElement.classList.add('natapp');
+  document.addEventListener('contextmenu',e=>{ const t=e.target; if(!(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))) e.preventDefault() }) } }catch(e){}
 (function(){
   /* شاشة البداية تبقى ثانيتين أقل شي
      v519: وما تنشال قبل ما الصفحة كلها توصل — قبل كانت تنشال بعد 1.4 ثانية حتى لو بعد التطبيق ديتحمّل، فيطلع أبيض بالنت الضعيف */
@@ -4714,6 +4717,7 @@ html[data-theme=dark] #dvbSheet .dvb-sr b.neg{background:#3b1d1d}html[data-theme
 html[data-theme=dark] #dvbSheet .dvb-money div{background:#262036}html[data-theme=dark] #dvbSheet .dvb-money .g{background:#12291f}html[data-theme=dark] #dvbSheet .dvb-money .r{background:#2e1a1a}
 html[data-theme=dark] #dvbSheet .dvb-susp button{background:#3a2216;color:#fdba74;border-color:#5a3a20}html[data-theme=dark] #dvbSheet .dvb-info div{background:#262036}html[data-theme=dark] #dvbSheet .dvb-docs button{background:#262036;border-color:#3a3150}
 /* v487 — رسالة تحديث المتجر · v517: بدون إيموجي — أيقونات خط · v518: الشاشة كلها بنفسجي (عبد اختار الشكل ٢) */
+html.natapp body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.natapp input,html.natapp textarea,html.natapp [contenteditable]{-webkit-user-select:text;user-select:text}
 #updGate{position:fixed;inset:0;z-index:2147483000;display:none;direction:rtl;font-family:Cairo,Tahoma,sans-serif;background:#1C0B40;background-image:radial-gradient(120% 60% at 50% -10%,#4A1D9E 0%,rgba(74,29,158,0) 70%),linear-gradient(170deg,#2D1068 0%,#1C0B40 55%,#140830 100%);overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff}
 #updGate.on{display:block}
 #updGate svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -25066,8 +25070,7 @@ function buildReport(){
 
 function printReport(){
   const el=document.getElementById('rpPrint'); if(!el)return;
-  const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+  const doc=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
     <title>تقرير واصل ليمَك</title><style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',Tahoma,sans-serif}
     body{padding:24px;color:#1c1c1c}
@@ -25088,7 +25091,12 @@ function printReport(){
       border-radius:9px;font-size:12.5px;font-weight:600}
     .rpFoot{margin-top:20px;text-align:center;font-size:11.5px;color:#999}
     @media print{body{padding:0}}
-    </style></head><body>${el.innerHTML}</body></html>`);
+    </style></head><body>${el.innerHTML}</body></html>`;
+  /* 11/12: بالتطبيق window.open('') چان يمسح صفحة التطبيق — التطبيق الجديد يطبع بنفسه، والقديم نگله يطبع من Chrome */
+  if(window.ReactNativeWebView && window.LEEMAK_NATIVE_PRINT){ try{ window.ReactNativeWebView.postMessage(JSON.stringify({type:'print',title:'تقرير واصل ليمَك',html:doc})); toast('جاري فتح الطباعة…'); return }catch(e){} }
+  if(pushIsNative()) return askConfirm('الطباعة ما تشتغل من داخل تطبيق المتجر بعد.<div style="margin-top:8px;font-size:13px">حدّث التطبيق، أو افتح <b>leemak.app</b> من متصفح Chrome واطبع من هناك.</div>',{title:'الطباعة',ok:'فهمت'});
+  const w=window.open('','_blank'); if(!w) return;
+  w.document.write(doc);
   w.document.close();
   setTimeout(()=>{ w.focus(); w.print(); },400);
 }
@@ -25973,7 +25981,7 @@ function finPrint(list,title,extra){
   Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{ i.onload=i.onerror=r }))), new Promise(r=>setTimeout(r,1500))]).then(()=>{
     if(_nativePrint(title)){ document.body.classList.remove('printing'); document.title=old; toast('جاري فتح الطباعة…'); return }
     if(pushIsNative()){ document.body.classList.remove('printing'); document.title=old;
-      askConfirm('الطباعة ما تشتغل من داخل تطبيق المتجر بعد.<div style="margin-top:8px;font-size:13px">افتح <b>leemak.app</b> من متصفح Chrome، وادخل بحسابك، واطبع من هناك (أو «حفظ كـ PDF»).</div>',{title:'الطباعة',ok:'فهمت'}); return }
+      askConfirm('الطباعة ما تشتغل من داخل تطبيق المتجر بعد.<div style="margin-top:8px;font-size:13px">حدّث التطبيق، أو افتح <b>leemak.app</b> من متصفح Chrome، وادخل بحسابك، واطبع من هناك (أو «حفظ كـ PDF»).</div>',{title:'الطباعة',ok:'فهمت'}); return }
     setTimeout(()=>{ try{ window.print() }catch(e){} setTimeout(()=>{ document.body.classList.remove('printing'); document.title=old },800) },100);
   });
 }
@@ -35285,7 +35293,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v810', seen={}, n=0, q=[], t=null;
+  var VER='v811', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35542,7 +35550,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v810', t0=Date.now();
+  var VER='v811', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
