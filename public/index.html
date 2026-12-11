@@ -24113,6 +24113,28 @@ function openInvOne(id){
   document.querySelectorAll('#aApp .page').forEach(x=>x.classList.remove('on'));
   document.getElementById('a_invone').classList.add('on');
   renderInvOne();
+  const r=_invR(); if(r) loadInvOrd(r);
+}
+/* 11/12 عبد: «مبيعات 340,000 والعمولة 4,895؟ ممفهوم شي» — نجيب طلبات الفترة وعمولة كل طلب (shop_com_orders)
+   حتى نبيّن شكد منها بدون عمولة (فترة الإعفاء/عروض) وشكد عليها عمولة */
+let _invOrd={};
+async function loadInvOrd(r){
+  const o=_invOrd[r.rid]; if(o && o.list && Date.now()-o.at<60000) return;
+  try{ const L=await rpc('shop_com_orders',{p_shop:r.shop.id, p_start:r.per.from, p_end:r.per.to}); _invOrd[r.rid]={at:Date.now(), list:Array.isArray(L)?L:[]} }
+  catch(e){ _invOrd[r.rid]={at:Date.now(), list:null}; __silent(e,'shop_com_orders') }
+  if(_invShop===r.rid) renderInvOne();
+}
+function invGroups(r){
+  const o=_invOrd[r.rid]; if(!o || !o.list) return null;
+  const G={'':{n:0,s:0,c:0}, free:{n:0,s:0,c:0}, nc:{n:0,s:0,c:0}, ext:{n:0,s:0,c:0}}; let fu=null;
+  o.list.forEach(x=>{ const g=G[x.why]||G['']; g.n++; g.s+=Number(x.items||0); g.c+=Number(x.com||0); if(x.free_until) fu=x.free_until });
+  for(const k in G) G[k].c=Math.round(G[k].c);
+  const fd=fu?new Date(fu):null;
+  G.free.lbl='بدون عمولة'; G.free.sub='فترة الإعفاء'+(fd&&!isNaN(fd)?' لحد '+fd.toLocaleDateString('ar-IQ',{day:'numeric',month:'long'})+' '+fd.toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}):'');
+  G.nc.lbl='بدون عمولة'; G.nc.sub='عروض بدون عمولة';
+  G.ext.lbl='استدعاء دلفيري'; G.ext.sub='طلبات خارجية — أجرة بدل العمولة';
+  G[''].lbl='عليها عمولة'; G[''].sub=comTiers()?'بالشرائح':pctTxt(shopPct());
+  return {G, list:o.list, n:o.list.length};
 }
 
 function renderInvOne(){
@@ -24144,7 +24166,7 @@ function renderInvOne(){
     <div class="ix-amt">
       <small>${c.s==='paid'?'انسدّت بالكامل':'المبلغ المطلوب'}</small>
       <b>${_n(c.s==='paid'?paid:c.rem)}<i>د.ع</i></b>
-      <p>${c.s==='paid'?'تم التسديد':'من أصل '+_n(r.amount)+(paid?' · اندفع '+_n(paid):'')}</p>
+      <p>${c.s==='paid'?'تم التسديد':(paid?'من أصل '+_n(r.amount)+' · اندفع '+_n(paid):(late?'عدّى آخر موعد للتسديد — ':'آخر موعد للتسديد ')+dS)}</p>
       <div class="bar"><i style="width:${pc}%"></i></div>
     </div>
     <div class="ix-acts">
@@ -24156,26 +24178,44 @@ function renderInvOne(){
   </div>
 
   <div class="ix-sec">
-    <h6>الملخّص</h6>
-    <div class="ix-l"><span>مبيعات ${r.per.half?'الفترة':'الشهر'}</span><b>${_n(r.sales)}</b></div>
-    <div class="ix-l"><span>العمولة ${comRateTxt()}</span><b>${_n(r.amount)}</b></div>
-    ${(()=>{ const q=refComOf(r.shop.id,r.per); return q.c>0?`<div class="ix-l"><span>منها عمولة طلبات مرفوضة (${q.n})</span><b>${_n(q.c)}</b></div>`:'' })()}
+    <h6>شلون انحسبت العمولة</h6>
+    ${(()=>{ const q=refComOf(r.shop.id,r.per), X=invGroups(r);
+      if(!X) return `<div class="ix-l"><span>مبيعات ${r.per.half?'الفترة':'الشهر'}</span><b>${_n(r.sales)}</b></div>
+        <div class="ix-l"><span>العمولة ${comRateTxt()}</span><b>${_n(r.amount)}</b></div>
+        ${q.c>0?`<div class="ix-l"><span>منها عمولة طلبات مرفوضة (${q.n})</span><b>${_n(q.c)}</b></div>`:''}
+        ${_invOrd[r.rid]?'':'<div class="ix-meta" style="border:0;padding:0">جاري تحميل تفاصيل الطلبات…</div>'}`;
+      const T=n=>n+(n===1?' طلب':(n===2?' طلبين':(n<=10?' طلبات':' طلب')));
+      const row=(g,cls)=>g.n?`<div class="ixg ${cls||''}"><span><b>${g.lbl}</b><small>${T(g.n)} · ${g.sub}</small></span><em>${_n(g.s)}</em><em>${g.c?_n(g.c):'0'}</em></div>`:'';
+      return `<div class="ixg h"><span></span><em>المبيعات</em><em>العمولة</em></div>
+        ${row(X.G[''])}${row(X.G.ext)}${row(X.G.free,'z')}${row(X.G.nc,'z')}
+        ${q.c>0?`<div class="ixg"><span><b>طلبات مرفوضة</b><small>${T(q.n)} · غلط الزبون أو السايق</small></span><em>—</em><em>${_n(q.c)}</em></div>`:''}
+        <div class="ixg t"><span><b>المجموع</b><small>${T(X.n)}</small></span><em>${_n(r.sales)}</em><em>${_n(r.amount)}</em></div>`; })()}
     ${paid?`<div class="ix-l g"><span>المدفوع</span><b>− ${_n(paid)}</b></div>`:''}
     <div class="ix-l tot"><span>الباقي</span><b>${_n(c.rem)} د.ع</b></div>
     ${ow!=null&&ow!==c.rem?`<div class="ix-l"><span>كل اللي على المطعم (كل الفترات)</span><b>${_n(ow)} د.ع</b></div>`:''}
     ${cr>0?`<div class="ix-l g"><span>⚠️ دفع زيادة — رصيد إله ينخصم من عمولته الجاية</span><b>${_n(cr)} د.ع</b></div>`:''}
   </div>
 
-  <div class="ix-sec">
+  ${(()=>{ const X=invGroups(r); if(!X||!X.n) return '';
+    const t=v=>{ const d=new Date(v); return d.toLocaleDateString('ar-IQ',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) };
+    return `<details class="ix-sec ixo"><summary>الطلبات (${X.n})<small>اضغط حتى تشوف عمولة كل طلب</small></summary>
+      ${X.list.map(x=>{ const cm=Math.round(Number(x.com||0)), why=x.why==='free'?'إعفاء':(x.why==='nc'?'عرض':'');
+        return `<div class="ixg ${cm?'':'z'}"><span><b>${x.no?'#'+esc(x.no):'طلب'}</b><small>${t(x.at)}</small></span><em>${_n(x.items)}</em><em>${why&&!cm?why:_n(cm)}</em></div>` }).join('')}
+    </details>` })()}
+
+  ${ev.some(e=>e.ts)?`<div class="ix-sec">
     <h6>السجل</h6>
     <div class="ix-tl">${ev.map(e=>`<div class="e ${e.k}"><i></i><div><b>${e.t}</b><span>${e.d}</span></div></div>`).join('')}</div>
     ${iv.method?`<div class="ix-meta">طريقة الدفع: ${iv.method==='cash'?'نقدي':'تحويل بنكي'}${iv.note?' · '+esc(iv.note):''}</div>`:''}
-  </div>`;
+  </div>`:''}`;
 }
 function invWa(){
   const r=_invR(); if(!r) return;
   const c=invCalc(r.amount,r.inv||{},_rl(r)), paid=Math.min(c.paid,r.amount);
-  const t=`واصل ليمَك — فاتورة عمولة ${r.per.label}\nالمطعم: ${r.shop.name||''}\nالمبيعات: ${_n(r.sales)} د.ع\nالعمولة (${comRateTxt()}): ${_n(r.amount)} د.ع\nالمدفوع: ${_n(paid)} د.ع\nالباقي: ${_n(c.rem)} د.ع\nآخر موعد: ${r.per.e.toLocaleDateString('ar-IQ')}`;
+  const X=invGroups(r), fr=X?X.G.free.s+X.G.nc.s:0;
+  const t=`واصل ليمَك — فاتورة عمولة ${r.per.label}\nالمطعم: ${r.shop.name||''}\nالمبيعات: ${_n(r.sales)} د.ع`
+    +(fr>0?`\nمنها بدون عمولة: ${_n(fr)} د.ع (${X.G.free.s?X.G.free.sub:X.G.nc.sub})\nعليها عمولة: ${_n(r.sales-fr)} د.ع`:'')
+    +`\nالعمولة (${comRateTxt()}): ${_n(r.amount)} د.ع\nالمدفوع: ${_n(paid)} د.ع\nالباقي: ${_n(c.rem)} د.ع\nآخر موعد: ${r.per.e.toLocaleDateString('ar-IQ')}`;
   const ph=String(r.shop.phone||'').replace(/\D/g,'').replace(/^0/,'964');
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(t),'_blank');
 }
@@ -25782,6 +25822,7 @@ function invPrint(){
       ${rcpRow('المطعم','<bdi>'+esc(r.shop.name||'')+'</bdi>'+(r.shop.phone?' · '+_rP(r.shop.phone):''))}
       ${rcpRow('الفترة',esc(_rxL(r.per.label)))}
       ${rcpRow('المبيعات',_rN(r.sales)+' د.ع')}
+      ${(()=>{ const X=invGroups(r), fr=X?X.G.free.s+X.G.nc.s:0; return fr>0?rcpRow('منها بدون عمولة',_rN(fr)+' د.ع')+rcpRow('عليها عمولة',_rN(r.sales-fr)+' د.ع'):'' })()}
       ${comTiers()?rcpRow('العمولة','<bdi>'+esc(tierLbl())+'</bdi>'):rcpRow('نسبة العمولة','<bdi class="rn">'+_rxL(r.rate!=null?Number(r.rate):shopPct())+'%</bdi>')}
       ${rcpRow('العمولة المطلوبة',_rN(r.amount)+' د.ع')}
       ${rcpRow('اندفع',_rN(paid)+' د.ع')}
@@ -34503,6 +34544,15 @@ html[data-theme=dark] .inv-sm{background:#221d33;border-color:#3a3456}
 .ix-tl .e.g>i{background:#12B76A}.ix-tl .e.w>i{background:#F79009}.ix-tl .e.r>i{background:#F04438}.ix-tl .e.f>i{background:#fff;border:2px solid #C9C4D6}
 .ix-tl b{display:block;font-size:13.5px;font-weight:700;color:#140d24}.ix-tl span{font-size:12px;color:#8a849c;font-weight:600}
 .ix-meta{font-size:12px;color:#8a849c;font-weight:600;border-top:1px solid #F0EEF5;padding-top:10px}
+.ixg{display:grid;grid-template-columns:1fr 70px 58px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #F4F2F8}
+.ixg span{min-width:0}.ixg span b{display:block;font-size:13.5px;font-weight:800;color:#140d24}.ixg span small{display:block;font-size:11.5px;color:#8a849c;font-weight:600;margin-top:1px}
+.ixg em{font-style:normal;text-align:left;font-size:13.5px;font-weight:800;color:#140d24;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ixg.h{padding:0 0 4px}.ixg.h em{font-size:11px;font-weight:700;color:#8a849c}
+.ixg.z em:last-child{color:#9a94ab;font-weight:700}
+.ixg.t{border-bottom:0;border-top:1px dashed #DAD6E4;margin-top:2px}.ixg.t span b,.ixg.t em{font-weight:900}
+.ixo summary{list-style:none;cursor:pointer;font-size:14px;font-weight:800;color:#140d24;display:flex;flex-direction:column}.ixo summary::-webkit-details-marker{display:none}
+.ixo summary small{font-size:11.5px;color:#8a849c;font-weight:600}.ixo[open] summary{margin-bottom:6px}.ixo[open] summary small{display:none}.ixo .ixg:last-child{border-bottom:0}
+html[data-theme=dark] .ixg{border-color:#2e2846}html[data-theme=dark] .ixg span b,html[data-theme=dark] .ixg em,html[data-theme=dark] .ixo summary{color:#fff}html[data-theme=dark] .ixg.z em:last-child{color:#8a849c}
 html[data-theme=dark] .ix,html[data-theme=dark] .ix-sec{background:#1c1730;border-color:#2e2846}
 html[data-theme=dark] .ix-top b,html[data-theme=dark] .ix-amt b,html[data-theme=dark] .ix-l b,html[data-theme=dark] .ix-tl b,html[data-theme=dark] .ix-l.tot{color:#fff}
 html[data-theme=dark] .ix-l{color:#cfc9de}html[data-theme=dark] .ix-b{background:#2a2440;color:#fff}html[data-theme=dark] .ix-b i{background:#3a3456}
@@ -35147,7 +35197,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v804', seen={}, n=0, q=[], t=null;
+  var VER='v805', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35404,7 +35454,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v804', t0=Date.now();
+  var VER='v805', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
