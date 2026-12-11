@@ -27662,15 +27662,21 @@ function dvbRankPaint(){
    تطبيق المتجر يفتح الموقع، فالرسالة تشتغل حتى بالنسخ القديمة. النسخة تنقرا من __WASEL_APP_VER__ أو من «WaselLeemak/x.y» */
 function updNative(){ try{ return !!(window.__WASEL_NATIVE__ || /WaselLeemak\//.test(navigator.userAgent||'')) }catch(e){ return false } }
 function updPlat(){ try{ if(window.__WASEL_PLATFORM__) return window.__WASEL_PLATFORM__==='ios'?'ios':'android'; return /iphone|ipad|ipod/i.test(navigator.userAgent||'')?'ios':'android' }catch(e){ return 'android' } }
-function updCur(){ try{ if(window.__WASEL_APP_VER__) return String(window.__WASEL_APP_VER__); const m=(navigator.userAgent||'').match(/WaselLeemak\/([\d.]+)/); return m?m[1]:'1.0' }catch(e){ return '1.0' } }
+/* 11/12: تطبيقنا الجديد يكتب النسخة كاملة بالـUA (WaselLeemak/1.0.4) — هذا أصدق شي. التطبيق القديم يكتب «WaselLeemak/1» بس،
+   وممكن يحقن __WASEL_APP_VER__ برقم Expo مو رقم المتجر، فالأندرويد اللي ما عنده رقم كامل نحسبه قديم */
+function updCur(){ try{ const m=(navigator.userAgent||'').match(/WaselLeemak\/(\d+\.\d+\.\d+)/); if(m) return m[1];
+  if(updPlat()==='android') return '1.0';
+  if(window.__WASEL_APP_VER__) return String(window.__WASEL_APP_VER__); const k=(navigator.userAgent||'').match(/WaselLeemak\/([\d.]+)/); return k?k[1]:'1.0' }catch(e){ return '1.0' } }
 function updCmp(a,b){ const A=String(a||'0').split('.').map(n=>parseInt(n,10)||0), B=String(b||'0').split('.').map(n=>parseInt(n,10)||0); for(let i=0;i<3;i++){ const d=(A[i]||0)-(B[i]||0); if(d) return d<0?-1:1 } return 0 }
 let _updAt=0, _updInfo=null;
 async function updCheck(force){
   if(!updNative()) return;
   if(!force && Date.now()-_updAt<15*60e3) return; _updAt=Date.now();
-  let I=null; try{ I=await rpc('app_update_info',{}) }catch(e){ return }
+  let I=null; try{ I=await rpc('app_update_info',{}) }catch(e){ _updAt=0; if(force) setTimeout(()=>updCheck(false),8000); return }
   if(!I) return; _updInfo=I;
   const P=I[updPlat()]||{}, cur=updCur();
+  try{ const k='upd_dg_'+(P.ver||''); if(P.force && !localStorage.getItem(k)){ localStorage.setItem(k,'1');
+    window.__errPush&&__errPush('UPDGATE cur='+cur+' av='+(window.__WASEL_APP_VER__||'-')+' need='+P.ver+' show='+(updCmp(cur,P.ver)<0)) } }catch(e){}
   if(!P.ver || updCmp(cur,P.ver)>=0){ updHide(); return }
   if(!P.force){ let last=0; try{ last=+localStorage.getItem('upd_soft_'+P.ver)||0 }catch(e){} if(Date.now()-last<24*3600e3) return }
   updShow({ver:P.ver, cur, force:!!P.force, url:P.url, msg:I.msg, plat:updPlat()});
@@ -27717,7 +27723,8 @@ function updGo(url){
 }
 (function(){ const go=()=>setTimeout(()=>updCheck(true),1200);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') updCheck(false) }); })();
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') updCheck(false) });
+  setInterval(()=>{ if(document.visibilityState==='visible') updCheck(false) }, 5*60e3); })();   /* 11/12: اللي فاتح التطبيق وما يطلع منه هم توصله */
 /* الإدارة: تكتب رقم النسخة الجديدة وتختار إجباري/اختياري */
 let _updA=null;
 /* v499: رقم ما عنده واتساب — الإدارة تسمحله يفتح حساب بدون رمز (24 ساعة) */
@@ -35278,7 +35285,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v809', seen={}, n=0, q=[], t=null;
+  var VER='v810', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35535,7 +35542,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v809', t0=Date.now();
+  var VER='v810', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
