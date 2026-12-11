@@ -12178,6 +12178,9 @@ async function pwWeak(pass){
     return t.split('\n').some(l=>{ const a=l.trim().split(':'); return a[0]===suf && Number(a[1])>0 });
   }catch(e){ return false }
 }
+/* 11/12: ملف «فارغ» (زبون بلا اسم — اللي يسوّيه السيرفر لحاله أول ما ينفتح الحساب) = حساب ما اكتمل، يكمّل تسجيله عادي.
+   هيچ الإدارة تگدر تحوّل رقم زبون لمتجر: ترجّع ملفه فارغ، وهو يسجّل المتجر بنفس الرقم وكلمة المرور */
+function _bareProf(d){ try{ if(!d||!d.exists) return true; const x=d.data()||{}; return x.role==='customer' && !String(x.name||'').trim() }catch(e){ return false } }
 async function __preSignupCheck(core,pass){
   let cred=null, usedEmail='';
   signingUp=true;
@@ -12188,7 +12191,7 @@ async function __preSignupCheck(core,pass){
     }
     if(!cred){ signingUp=false; return 'new' }
     const d=await db.collection('users').doc(cred.user.uid).get();
-    if(!d.exists){ await auth.signOut(); signingUp=false; return 'new' }   /* حساب ما اكتمل — يكمّل بالطريق العادي */
+    if(_bareProf(d)){ await auth.signOut(); signingUp=false; return 'new' }   /* حساب ما اكتمل — يكمّل بالطريق العادي */
     const R=d.data().role||'';
     if(R!=='admin' && R!=='staff' && R!==role){
       await auth.signOut(); signingUp=false; busy(false);
@@ -12283,7 +12286,7 @@ async function doAuth(){
             throw e2;
           }
           const ex=await db.collection('users').doc(cred.user.uid).get();
-          if(ex.exists){
+          if(!_bareProf(ex)){
             /* الحساب مكتمل أصلاً وكلمة المرور صحيحة — ندخّله مباشرة */
             const R2=ex.data().role||'';
             if(R2!=='admin' && R2!=='staff' && R2!==role){
@@ -35318,7 +35321,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v814', seen={}, n=0, q=[], t=null;
+  var VER='v815', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35575,7 +35578,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v814', t0=Date.now();
+  var VER='v815', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
