@@ -27612,7 +27612,7 @@ function updShow(o){
 function updHide(){ const el=document.getElementById('updGate'); if(el) el.classList.remove('on') }
 function updLater(v){ try{ localStorage.setItem('upd_soft_'+v, String(Date.now())) }catch(e){} updHide() }
 function updGo(url){
-  if(!url) url=updPlat()==='ios'?'https://apps.apple.com/iq/app/id6809457594':'https://play.google.com/store/apps/details?id=com.leemak.app';
+  if(!url) url=updPlat()==='ios'?'https://apps.apple.com/iq/app/id6809457594':'https://play.google.com/store/apps/details?id=com.aljoudstudio.waselleemak';
   try{ if(window.ReactNativeWebView){ window.ReactNativeWebView.postMessage(JSON.stringify({type:'openExternal',payload:{url}})); return } }catch(e){}
   try{ window.open(url,'_blank','noopener') }catch(e){ location.href=url }
 }
@@ -35137,7 +35137,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v801', seen={}, n=0, q=[], t=null;
+  var VER='v802', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35394,7 +35394,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v801', t0=Date.now();
+  var VER='v802', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
