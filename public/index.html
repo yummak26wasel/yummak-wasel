@@ -11643,10 +11643,16 @@ async function openBoxAdmin(sel,quiet){
         <div class="bx2-pm"><b>${esc(c.name||'سائق')}</b><small>${BXI.clock}${tm(c.at)}</small></div>
         <div class="bx2-pa"><button class="no${c.status==='rejected'?' on':''}" onclick="boxReview('${c.id}',false,this)">${BXI.no}رفض</button><button class="ok${c.status==='ok'?' on':''}" onclick="boxReview('${c.id}',true,this)">${BXI.ok}قبول</button>${c.status==='rejected'&&!c.excuse_until?`<button class="ex" onclick="boxExcOpen('${esc(c.driver_id)}')">${BXI.clock}سماح بدون صورة</button>`:''}${_bxWa(c,c.status==='rejected'?'no':'')?`<a class="wa" href="${_bxWa(c,c.status==='rejected'?'no':'')}" target="_blank" rel="noopener">${BX_WA}راسله واتساب</a>`:''}</div></div>`
     }).join('')+`</div>`:'')
-    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${m.live_min!=null?('فتح التطبيق قبل '+m.live_min+' د'):''}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">سماح</button>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
+    +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${_bxLive(m)}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">سماح</button>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
     +(ex.length?`<div class="bx2-sec">مسموح لهم بدون صورة</div>`+ex.map(m=>`<div class="bx2-ms exd"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${esc(_bxUntil(m.until))}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">تغيير</button><button type="button" class="bx2-exx" onclick="boxExcCancel('${esc(m.driver_id)}',this)">إلغاء</button></div>`).join(''):'')
     +(!ck.length&&!ms.length&&!ex.length?'<div class="bx2-load">ماكو سواق مداومين بهاي الفترة</div>':'');
   body.querySelectorAll('.bx2-pim img').forEach(async im=>{ try{ const u=await docUrl(im.dataset.ref); if(u) im.src=u }catch(e){} });
+}
+/* 11/12 عبد: «مفروض يطلعولي كل السواق» — admin_box_list يرجّع كل السواق المقبولين، مو بس المداومين هسه */
+function _bxLive(m){
+  const n=m&&m.live_min!=null?Number(m.live_min):null;
+  const t=n==null?'ما فتح التطبيق':n<60?('فتح التطبيق قبل '+n+' د'):n<1440?('فتح التطبيق قبل '+Math.round(n/60)+' س'):('فتح التطبيق قبل '+Math.round(n/1440)+' يوم');
+  return (m&&m.on_duty===false?'مطفي الدوام · ':'')+t;
 }
 /* v678: عبد 3/12 — «خل زر أكدر أراسلهم»: واتساب للسايق من شاشة الصناديق، والرسالة مكتوبة جاهزة */
 const BX_WA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg>';
@@ -35265,7 +35271,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v807', seen={}, n=0, q=[], t=null;
+  var VER='v808', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35522,7 +35528,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v807', t0=Date.now();
+  var VER='v808', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
