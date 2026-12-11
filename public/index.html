@@ -12373,9 +12373,11 @@ async function doAuth(){
     saveEmailAlt(core,usedEmail);
 
     const d=await db.collection('users').doc(cred.user.uid).get();
-    if(!d.exists){
+    /* 11/12: الحساب فارغ (ما اكتمل، أو الإدارة حوّلته لمتجر) وهو داخل كمتجر/سائق ← نفتحله «سجّل الآن» بنفس الرقم والرمز */
+    if(!d.exists || (_bareProf(d) && role!=='customer')){
       signingUp=false; busy(false); await auth.signOut();
-      return showErr('حسابك ما اكتمل — اضغط «سجّل الآن» بنفس الرقم وكلمة المرور حتى يكمّل');
+      if(role!=='customer'){ try{ setMode('signup') }catch(e){} }   /* الرقم والرمز يبقون مكتوبين */
+      return showErr('حسابك ما اكتمل — كمّل معلوماتك هنا واضغط تسجيل (نفس الرقم وكلمة المرور)');
     }
     const R=d.data().role||'';
     if(R!=='admin' && R!=='staff' && R!==role){
@@ -35321,7 +35323,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v815', seen={}, n=0, q=[], t=null;
+  var VER='v816', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35578,7 +35580,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v815', t0=Date.now();
+  var VER='v816', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
