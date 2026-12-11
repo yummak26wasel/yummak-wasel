@@ -24050,6 +24050,7 @@ function invNav(n){ invMonth=new Date(invMonth.getFullYear(), invMonth.getMonth(
 
 const _invSt = r => {
   const c=invCalc(r.amount, r.inv, _rl(r));
+  if(!(r.amount>0) && !(c.paid>0)) return ['بدون عمولة','free','g'];   /* 11/12: المطعم المعفي ما ينحسب «عليهم» */
   if(c.s==='paid') return ['مسدد','paid','g'];
   if(c.s==='pend') return ['قيد المراجعة','pend','o'];
   if(c.s==='part') return ['باقي '+c.rem.toLocaleString(),'due','r'];
@@ -24081,30 +24082,49 @@ function renderInv(){
   const rows=invRows.filter(r=>r.sales>0 || (r.inv));
   const n=k=>rows.filter(r=>_invSt(r)[1]===k).length;
   const ch=document.getElementById('invChips');
-  if(ch) ch.innerHTML=[['all','الكل',rows.length],['due','عليهم',n('due')],
-                       ['paid','مسدّدة',n('paid')],['pend','تنتظر تأكيدك',n('pend')]]
+  if(ch) ch.innerHTML=[['all','الكل',rows.length],['due','عليهم',n('due')],['paid','مسدّدة',n('paid')],
+                       ['pend','تنتظر تأكيدك',n('pend')],['free','بدون عمولة',n('free')]]
+    .filter(([v,,c])=>v==='all'||v==='due'||c>0||invFil===v)
     .map(([v,l,c])=>`<div class="chip ${invFil===v?'on':''}" onclick="invFil='${v}';renderInv()">${l} (${c})</div>`).join('');
 
   const q=((document.getElementById('invSearch')||{}).value||'').trim().toLowerCase();
-  let list=rows.filter(r=>{
+  const list=rows.filter(r=>{
     if(invFil!=='all' && _invSt(r)[1]!==invFil) return false;
     if(q && !String(r.shop.name||'').toLowerCase().includes(q)) return false;
     return true;
-  }).sort((a,b)=>b.amount-a.amount);
+  });
 
-  const box=document.getElementById('invList');
-  if(box) box.innerHTML = list.length ? list.map(r=>{
-    const [lbl,cls,col]=_invSt(r);
-    const dd=_dueDate(invMonth).toLocaleDateString('ar-IQ');
-    const c=invCalc(r.amount,r.inv,_rl(r)), paid=Math.min(c.paid,r.amount);
+  /* 11/12 عبد: «رتبلي أشكالهن بشكل أكثر احترافي» — كل فترة لحالها (موعدها فوگ)، اللي عليهم عمولة بقائمة،
+     والمعفيين بقائمة مصغّرة تحتها بدل كروت كبيرة بصفر وشريط أخضر */
+  const lg=sh=>sh.img?`<img src="${sh.img}" alt="" loading="lazy">`:`<div class="lg">${esc((sh.name||'؟').charAt(0))}</div>`;
+  const dm=d=>d.toLocaleDateString('ar-IQ',{day:'numeric',month:'long'});
+  const dueRow=r=>{
+    const c=invCalc(r.amount,r.inv,_rl(r)), paid=Math.min(c.paid,r.amount), cr=Number(LEDC[r.shop.id]||0);
     const late=c.rem>0 && Date.now()>r.per.e.getTime()+86400000;
     const pill = c.s==='paid'?['مسدّدة','ok']:(c.s==='pend'?['تنتظر تأكيدك','wait']:(late?['متأخرة','late']:(paid>0?['جزئياً','part']:['مفتوحة','open'])));
-    return `<button class="ixr ${pill[1]}" onclick="openInvOne('${r.rid}')">
-      ${r.shop.img?`<img src="${r.shop.img}" alt="">`:`<div class="lg">${esc((r.shop.name||'؟').charAt(0))}</div>`}
-      <div class="t"><b>${esc(r.shop.name||'مطعم')}</b><span>${r.per.half?'<u class="hp">'+r.per.short+'</u> ':''}عمولة ${_n(r.amount)} · مبيعات ${_n(r.sales)}${LEDC[r.shop.id]>0?` · <b style="display:inline;color:#0E8A5F">رصيد ${_n(LEDC[r.shop.id])}</b>`:''}</span></div>
+    const pc=r.amount>0?Math.min(100,Math.round(paid/r.amount*100)):0;
+    return `<button class="ixr ${pill[1]}" onclick="openInvOne('${r.rid}')">${lg(r.shop)}
+      <div class="t"><b>${esc(r.shop.name||'مطعم')}</b><span>مبيعات ${_n(r.sales)}${paid>0&&c.s!=='paid'?' · اندفع '+_n(paid)+' من '+_n(r.amount):''}${cr>0?` · <u class="cr">رصيد ${_n(cr)}</u>`:''}</span></div>
       <div class="v"><b>${_n(c.s==='paid'?paid:c.rem)}<i>د.ع</i></b><em class="pill ${pill[1]}">${pill[0]}</em></div>
-      <div class="pg"><i style="width:${r.amount>0?Math.min(100,Math.round(paid/r.amount*100)):100}%"></i></div>
+      ${pc>0&&pc<100?`<div class="pg"><i style="width:${pc}%"></i></div>`:''}
     </button>`;
+  };
+  const freeRow=r=>{
+    const f=shopFreeTs(r.shop), why=f>Date.now()?'الإعفاء لحد '+dm(new Date(f)):(f>=r.per.s.getTime()?'كل طلباته بفترة الإعفاء':'ماكو عمولة');
+    return `<button class="ixr" onclick="openInvOne('${r.rid}')">${lg(r.shop)}
+      <div class="t"><b>${esc(r.shop.name||'مطعم')}</b><span>مبيعات ${_n(r.sales)} · ${why}</span></div>
+      <div class="v"><em class="pill fr">معفي</em></div>
+    </button>`;
+  };
+  const keys=[...new Set(list.map(r=>r.per.key))].sort().reverse();
+  const box=document.getElementById('invList');
+  if(box) box.innerHTML = list.length ? keys.map(k=>{
+    const L=list.filter(r=>r.per.key===k), per=L[0].per;
+    const D=L.filter(r=>_invSt(r)[1]!=='free').sort((a,b)=>b.amount-a.amount), F=L.filter(r=>_invSt(r)[1]==='free').sort((a,b)=>b.sales-a.sales);
+    const dueSum=D.reduce((a,r)=>a+invCalc(r.amount,r.inv,_rl(r)).rem,0);
+    return `<div class="ixs"><b>${per.label}</b><span>آخر موعد للتسديد ${dm(per.e)}</span></div>
+      ${D.length?`<div class="ixsub"><span>عليهم عمولة · ${D.length}</span>${dueSum>0?`<b>${_n(dueSum)} د.ع</b>`:''}</div><div class="ixgp">${D.map(dueRow).join('')}</div>`:''}
+      ${F.length?`<div class="ixsub"><span>بدون عمولة · ${F.length}</span><b>مبيعات ${_n(F.reduce((a,r)=>a+r.sales,0))}</b></div><div class="ixgp fr">${F.map(freeRow).join('')}</div>`:''}`;
   }).join('') : (invLoading ? '<div class="empty"><p>جاري حساب عمولة المطاعم…</p></div>' : '<div class="empty"><p>ماكو فواتير بهذا الشهر</p></div>');
 }
 
@@ -24143,7 +24163,8 @@ function renderInvOne(){
   const iv=r.inv||{}, c=invCalc(r.amount,iv,_rl(r)), paid=Math.min(c.paid,r.amount);
   const pc=r.amount>0?Math.min(100,Math.round(paid/r.amount*100)):100;
   const due=r.per.e, late=c.rem>0 && Date.now()>due.getTime()+86400000;
-  const pill = c.s==='paid'?['مسدّدة','ok']:(c.s==='pend'?['تنتظر تأكيدك','wait']:(late?['متأخرة','late']:(paid>0?['مسدّدة جزئياً','part']:['مفتوحة','open'])));
+  const z=!(r.amount>0)&&!(c.paid>0);
+  const pill = z?['معفي','fr']:(c.s==='paid'?['مسدّدة','ok']:(c.s==='pend'?['تنتظر تأكيدك','wait']:(late?['متأخرة','late']:(paid>0?['مسدّدة جزئياً','part']:['مفتوحة','open']))));
   const fd=v=>{ const t=_anyTs(v); return t?new Date(t).toLocaleDateString('ar-IQ',{day:'numeric',month:'short'}):'' };
   const dS=due.toLocaleDateString('ar-IQ',{day:'numeric',month:'short'}), ev=[];
   if(iv.reported_at) ev.push({ts:_anyTs(iv.reported_at), t:'المطعم بلّغ إنه دفع '+_n(iv.amount_paid)+' د.ع', d:fd(iv.reported_at), k:'w'});
@@ -24155,7 +24176,7 @@ function renderInvOne(){
   if(!ev.length) ev.push({t:'انسدّت', d:'', k:'g'});
   const act = c.s==='pend'
     ? `<button class="ix-b main" onclick="invConfirm()"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><span>تأكيد</span></button><button class="ix-b rej" onclick="invReject()"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></i><span>رفض</span></button>`
-    : (c.s==='paid' ? '' : `<button class="ix-b main" onclick="invMarkPaid()"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><span>تحصيل</span></button>`);
+    : (c.s==='paid'||z ? '' : `<button class="ix-b main" onclick="invMarkPaid()"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><span>تحصيل</span></button>`);
   box.innerHTML=`
   <div class="ix">
     <div class="ix-top">
@@ -24164,9 +24185,9 @@ function renderInvOne(){
       <em class="pill ${pill[1]}">${pill[0]}</em>
     </div>
     <div class="ix-amt">
-      <small>${c.s==='paid'?'انسدّت بالكامل':'المبلغ المطلوب'}</small>
+      <small>${z?'ما عليه عمولة بهالفترة':(c.s==='paid'?'انسدّت بالكامل':'المبلغ المطلوب')}</small>
       <b>${_n(c.s==='paid'?paid:c.rem)}<i>د.ع</i></b>
-      <p>${c.s==='paid'?'تم التسديد':(paid?'من أصل '+_n(r.amount)+' · اندفع '+_n(paid):(late?'عدّى آخر موعد للتسديد — ':'آخر موعد للتسديد ')+dS)}</p>
+      <p>${z?'كل طلباته بهالفترة بدون عمولة':c.s==='paid'?'تم التسديد':(paid?'من أصل '+_n(r.amount)+' · اندفع '+_n(paid):(late?'عدّى آخر موعد للتسديد — ':'آخر موعد للتسديد ')+dS)}</p>
       <div class="bar"><i style="width:${pc}%"></i></div>
     </div>
     <div class="ix-acts">
@@ -34691,6 +34712,24 @@ html[data-theme=dark] .h2-row,html[data-theme=dark] .h2-sr{border-color:#2e2846}
 .prevm button{border:0;background:#140d24;color:#fff;border-radius:10px;padding:7px 14px;font:inherit;font-weight:800;font-size:12.5px}
 html[data-theme=dark] .prevm{background:#3a1a20;border-color:#6b2a2e}
 .ixr .t u.hp{text-decoration:none;background:#EFE9FD;color:#5B21B6;border-radius:6px;padding:0 6px;font-weight:800;font-size:11px}
+.ixs{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 4px 2px}
+.ixs b{font-size:15px;font-weight:900;color:#140d24}.ixs span{font-size:11.5px;font-weight:700;color:#8a849c}
+.ixsub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 6px 6px;font-size:12px;font-weight:800;color:#8a849c}.ixsub b{font-size:12px;font-weight:800;color:#5b556e;font-variant-numeric:tabular-nums}
+.ixgp{background:#fff;border:1px solid #ECEAF2;border-radius:18px;overflow:hidden;margin-bottom:6px}
+.ixgp .ixr{border:0;border-radius:0;margin:0;padding:12px 14px;background:transparent;flex-wrap:wrap;gap:12px}
+.ixgp .ixr+.ixr{border-top:1px solid #F2F0F6}.ixgp .ixr:active{background:#F7F5FB}
+.ixgp .ixr::before{display:none}
+.ixgp .ixr img,.ixgp .ixr .lg{width:42px;height:42px;border-radius:12px;font-size:16px}
+.ixgp .ixr .t b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ixgp .ixr .t span{display:block;margin-top:3px;font-size:12px;line-height:1.5}
+.ixgp .ixr .t u.cr{text-decoration:none;color:#0E8A5F;font-weight:800}
+.ixgp .ixr .v{gap:5px}.ixgp .ixr .v b{font-size:15.5px}.ixgp .ixr.late .v b{color:#B42318}
+.ixgp .ixr .pg{flex-basis:calc(100% - 54px);margin:0;margin-inline-start:54px;height:4px}.ixgp .ixr .pg i{background:#6172F3}
+.ixgp.fr .ixr{padding:10px 14px;gap:10px}.ixgp.fr .ixr img,.ixgp.fr .ixr .lg{width:34px;height:34px;border-radius:10px;font-size:14px}
+.ixgp.fr .ixr .t b{font-size:13.5px;font-weight:700}.ixgp.fr .ixr .t span{margin-top:1px;font-size:11.5px}
+.pill.fr{background:#E3F4EC;color:#0E7A53}
+html[data-theme=dark] .ixgp{background:#1c1730;border-color:#2e2846}html[data-theme=dark] .ixgp .ixr+.ixr{border-color:#2e2846}
+html[data-theme=dark] .ixs b{color:#fff}html[data-theme=dark] .ixsub b{color:#cfc9de}html[data-theme=dark] .ixgp .ixr:active{background:#241e3a}
 
 
 
@@ -35197,7 +35236,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v805', seen={}, n=0, q=[], t=null;
+  var VER='v806', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35454,7 +35493,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v805', t0=Date.now();
+  var VER='v806', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
