@@ -4740,8 +4740,6 @@ html[data-theme=dark] #dvbSheet .dvb-susp button{background:#3a2216;color:#fdba7
 #updGate .ug-go svg{width:21px;height:21px}
 #updGate .ug-sub{display:block;margin-top:10px;font-size:12.5px;color:#B3A7DB;font-weight:700}
 #updGate .ug-later{width:100%;height:46px;border:0;background:none;color:#E9E3FF;font:700 14.5px Cairo,Tahoma,sans-serif;margin-top:4px}
-#updGate .ug-web{display:block;width:100%;border:0;background:none;margin-top:14px;padding:8px;font:600 12.5px Cairo,Tahoma,sans-serif;color:#9F93CC}
-#updGate .ug-web b{color:#E9E3FF;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media (max-height:700px){#updGate .ug-card{padding-top:calc(18px + env(safe-area-inset-top))}#updGate .ug-nt{margin-top:16px}#updGate h2{margin-top:18px;font-size:23px}#updGate .ug-l{margin-top:16px;gap:11px}#updGate .ug-act{padding-top:18px}#updGate .ug-go{height:52px}}
 @media (min-height:800px){#updGate .ug-card{padding-top:calc(58px + env(safe-area-inset-top))}#updGate .ug-nt{margin-top:34px}#updGate h2{margin-top:38px}#updGate .ug-l{margin-top:30px;gap:20px}}
 @media (prefers-reduced-motion:reduce){#updGate .ug-nt{animation:none}}
@@ -27679,7 +27677,7 @@ async function updCheck(force){
 }
 function updShow(o){
   /* 11/12 عبد: «خل يحدثون إجباري — صوّرلهم صورة مرتبة» — شاشة التحديث من جديد: إشعار حقيقي الشكل يبيّن الفايدة،
-     3 أسباب قصيرة، زر واحد واضح. وإذا المتجر ما طلّعله «تحديث» (جهاز ما ينطيه گوگل النسخة) يكمّل من المتصفح بدل ما يعلگ */
+     3 أسباب قصيرة، زر واحد واضح (عبد: شيل رابط «كمّل من المتصفح» — الإجباري إجباري) */
   let el=document.getElementById('updGate');
   if(!el){ el=document.createElement('div'); el.id='updGate'; document.body.appendChild(el) }
   const role=typeof me!=='undefined'&&me?me.role:'', isAdm=role==='admin', ios=o.plat==='ios';
@@ -27706,14 +27704,10 @@ function updShow(o){
       <button type="button" class="ug-go" onclick="updGo('${esc(o.url||'')}')">${ios?AS:GP}<span>${ios?'حدّث من App Store':'حدّث من Google Play'}</span></button>
       <small class="ug-sub">ياخذ أقل من دقيقة — نسختك ${esc(o.cur)}</small>
       ${o.force?'':`<button type="button" class="ug-later" onclick="updLater('${esc(o.ver)}')">بعدين</button>`}
-      ${o.force&&!ios?`<button type="button" class="ug-web" onclick="updWeb()">ما يطلعلك «تحديث» بالمتجر؟ <b>كمّل من المتصفح</b></button>`:''}
       ${o.preview?`<button type="button" class="ug-later" onclick="updHide()">سكّر المعاينة</button>`:(o.force&&isAdm?`<button type="button" class="ug-later" onclick="updHide()">كمّل بدون تحديث (للإدارة بس)</button>`:'')}
     </div></div>`;
   requestAnimationFrame(()=>el.classList.add('on'));
 }
-function updWeb(){ const u='https://leemak.app/';
-  try{ if(window.ReactNativeWebView){ window.ReactNativeWebView.postMessage(JSON.stringify({type:'openExternal',payload:{url:u}})); return } }catch(e){}
-  try{ window.open(u,'_blank','noopener') }catch(e){ location.href=u } }
 function updHide(){ const el=document.getElementById('updGate'); if(el) el.classList.remove('on') }
 function updLater(v){ try{ localStorage.setItem('upd_soft_'+v, String(Date.now())) }catch(e){} updHide() }
 function updGo(url){
@@ -35284,7 +35278,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v808', seen={}, n=0, q=[], t=null;
+  var VER='v809', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35541,7 +35535,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v808', t0=Date.now();
+  var VER='v809', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
