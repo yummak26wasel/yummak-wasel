@@ -27245,7 +27245,7 @@ function shKpiBox(k, mine){
   const lv=shLv(k.level), dl=Number(k.deliv||0), dr=Number(k.drops||0), rc=Number(k.rcnt||0), ra=k.rate==null?null:Number(k.rate), cp=k.comp==null?null:Number(k.comp), pts=Number(k.points||0);
   const ok=(b)=>b?'<i class="y">✓</i>':'<i class="n">✗</i>';
   const goal = k.level==='gold' ? '' : `<div class="dkp-goal"><b>حتى ${mine?'تصير':'يصير'} 🥇 ذهبي:</b>
-      <span>${ok(pts>=90)} 90 نقطة أو أكثر</span><span>${ok(rc>=5&&ra>=4.8)} تقييم 4.8 أو أكثر</span>
+      <span>${ok(pts>=90)} 90 نقطة أو أكثر</span><span>${ok(rc>=5&&ra>=4.5)} تقييم 4.5 أو أكثر</span>
       <span>${ok(cp==null||cp>=95)} ${mine?'تكمّل':'يكمّل'} 95% من الطلبات</span><span>${ok(dl>=10)} 10 توصيلات بآخر 30 يوم (${dl})</span></div>`;
   const W=mine?{book:'تحجز الأسبوع الجاي',ord:'الطلبات توصلك قبل غيرك',comp:'تكمّل طلباتك'}:{book:'يحجز الأسبوع الجاي',ord:'الطلبات توصله قبل غيره',comp:'يكمّل طلباته'};
   const OPEN={gold:'الخميس 6 المغرب',silver:'الجمعة 10 الصبح',bronze:'الجمعة 4 العصر'};
@@ -30405,7 +30405,7 @@ ${TG_ACC}
 <div class="tgd-box m">🚫 <b>حسابك ممكن يتوقف إذا:</b><ol><li>نسبة الإكمال صارت <b>أقل من <bdi dir="ltr">90%</bdi></b>.</li><li>تقييمك صار <b>أقل من 4.5</b>.</li><li>تأخرت بفلوس التطبيق <b>أكثر من يومين</b>.</li></ol></div>
 <div class="tgd-cap">المستويات</div>
 <div class="tgd-cards ic">
-  <div><i>🥇</i><b>ذهبي</b><span>90 نقطة، وتقييم 4.8، وتكمّل 95%، و10 توصيلات بالشهر. تحجز الأسبوع الجاي أول واحد (الخميس 6 المغرب)، والطلب يوصلك قبل غيرك.</span></div>
+  <div><i>🥇</i><b>ذهبي</b><span>90 نقطة، وتقييم 4.5، وتكمّل 95%، و10 توصيلات بالشهر. تحجز الأسبوع الجاي أول واحد (الخميس 6 المغرب)، والطلب يوصلك قبل غيرك.</span></div>
   <div><i>🥈</i><b>فضي</b><span>70 نقطة وتقييم 4.5. تحجز الأسبوع الجاي الجمعة 10 الصبح.</span></div>
   <div><i>🥉</i><b>برونزي</b><span>أقل من هيچ. تحجز الأسبوع الجاي الجمعة 4 العصر (اللي يبقى).</span></div>
 </div>
@@ -35615,7 +35615,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v827', seen={}, n=0, q=[], t=null;
+  var VER='v828', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35872,7 +35872,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v827', t0=Date.now();
+  var VER='v828', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
