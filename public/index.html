@@ -35249,7 +35249,7 @@ html[data-theme=dark] .aoper button{background:#1c1730;color:#cfc2ff}
 #aoSheet .aorow>div{flex:1;min-width:0}#aoSheet .aorow b{display:block;font-size:14px;color:#140d24}#aoSheet .aorow span{display:block;font-size:12px;color:#8a849c;margin-top:2px}
 #aoSheet .aorow .aoacts{display:flex;flex-direction:row;gap:8px;flex:none;margin:0}
 /* v711: كم مرة طالب الزبون — يمين سطر رقم المحل */
-#aoSheet .aorow .aosub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-width:0}
+#aoSheet .aorow .aosub{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 8px;margin-top:4px;min-width:0}
 #aoSheet .aorow .aosub>span{margin-top:0;flex:none}
 #aoSheet .aocn{display:flex;flex-wrap:wrap;gap:4px;font-style:normal;min-width:0}
 #aoSheet .aocn i{font-style:normal;font-size:11.5px;font-weight:800;line-height:1.5;padding:2px 9px;border-radius:20px;background:#F3EEFD;color:#5B1FC8;white-space:nowrap}
@@ -35649,7 +35649,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v831', seen={}, n=0, q=[], t=null;
+  var VER='v832', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35906,7 +35906,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v831', t0=Date.now();
+  var VER='v832', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
