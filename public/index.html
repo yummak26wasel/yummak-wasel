@@ -26563,9 +26563,20 @@ async function delShop(id){
     toast(r==='deleted'?'انحذف نهائياً':'انحذف من القوائم — سجلات الفلوس محفوظة');
   }catch(e){ toast(/function|schema/i.test(errMsg(e))?'شغّل admin_delete.sql أول':'خطأ: '+errMsg(e)) }
 }
+/* v823 (عبد 12/12: «ضيفلي اهنا تطلع من يستلم سائق طلب كم دقيقة»): بقائمة طلبات الإدارة، على سطر السايق —
+   شكد صارله من استلم الطلب (picked_at = وكت ما السايق أخذ الطلب)، ولما يتوصّل: «وصّله بـ X د». فوق 30 د يصير أحمر */
+function _aoMin(m){ return m<60?m+' د':Math.floor(m/60)+' س'+(m%60?' و'+(m%60)+' د':'') }
+function _aoDrvT(o,sp){
+  const pk=_anyTs(sp?o.assignedAt:(o.picked_at||o.pickedAt)); if(!pk) return '';
+  const st=o.status, dl=_anyTs(sp?o.deliveredAt:(o.delivered_at||o.deliveredAt));
+  if(st==='delivered'){ if(!dl||dl<pk) return ''; return `<span class="ao-dt done">وصّله بـ ${_aoMin(Math.max(1,Math.round((dl-pk)/60000)))}</span>` }
+  if(st==='cancelled'||st==='rejected') return '';
+  const m=Math.max(0,Math.floor((Date.now()-pk)/60000));
+  return `<span class="ao-dt${m>=30?' late':''}">⏱ ${m<1?'استلمه هسه':'استلمه قبل '+_aoMin(m)}</span>`;
+}
 function aoCard(o){
   return `<div class="oc ${AOCLS(o.status)} aotap" onclick="aoOpen('${o.id}')"> <div class="oh"><span class="oid">#${ONO(o)} · ${esc(o.shopName||'')}</span><span class="st st-${o.status}">${LBL[o.status]||o.status}</span></div> <div class="od"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.7 3.9-5.6 7.5-5.6s6.6 1.9 7.5 5.6"/></svg> ${esc(o.customer||'زبون')} · <span dir="ltr">${esc(o.phone||'—')}</span></div> <div class="od"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg> ${esc(o.addr)}</div>
-    ${o.driverName?`<div class="od" style="color:var(--bl);font-weight:700"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg> ${esc(o.driverName)} — ${esc(o.driverPhone||'—')}${o.commission?` · عمولة ${o.commission.toLocaleString()} ${o.commissionPaid?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h10M7 21h10M7 3c0 4.5 5 5.6 5 9s-5 4.5-5 9M17 3c0 4.5-5 5.6-5 9s5 4.5 5 9"/></svg>'}`:''}</div>`:''}
+    ${o.driverName?`<div class="od" style="color:var(--bl);font-weight:700">${_aoDrvT(o)}<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/></svg> ${esc(o.driverName)} — ${esc(o.driverPhone||'—')}${o.commission?` · عمولة ${o.commission.toLocaleString()} ${o.commissionPaid?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg>':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h10M7 21h10M7 3c0 4.5 5 5.6 5 9s-5 4.5-5 9M17 3c0 4.5-5 5.6-5 9s5 4.5 5 9"/></svg>'}`:''}</div>`:''}
     <div class="op aotm-row">${(o.total||0).toLocaleString()} د.ع<span class="aotm">🕐 ${_aoTime(o.createdAt||o.created_at)}</span></div></div>`;
 }
 /* ═══ v436: «قائمتي» — أقسام + بحث فوق المنتجات، حتى صاحب المطعم يلگى المنتج بسرعة ═══ */
@@ -26708,7 +26719,7 @@ function aoSpCard(o){
     <div class="od">👤 ${esc(o.customer||'زبون')} · <span dir="ltr">${esc(o.phone||'—')}</span>${tel(o.phone,'اتصل بالزبون')}</div>
     ${o.addr?`<div class="od">📍 ${esc(o.addr)}</div>`:''}
     ${items.length?`<div class="od">🛒 ${items.slice(0,4).map(x=>esc(x)).join('، ')}${items.length>4?` +${items.length-4}`:''}</div>`:''}
-    ${o.driverName?`<div class="od" style="color:var(--bl);font-weight:700">🛵 ${esc(o.driverName)} — <span dir="ltr">${esc(o.driverPhone||'—')}</span>${tel(o.driverPhone,'اتصل بالسائق')}</div>`:''}
+    ${o.driverName?`<div class="od" style="color:var(--bl);font-weight:700">${_aoDrvT(o,1)}🛵 ${esc(o.driverName)} — <span dir="ltr">${esc(o.driverPhone||'—')}</span>${tel(o.driverPhone,'اتصل بالسائق')}</div>`:''}
     ${Number(o.billAmount||0)?`<div class="od" style="font-weight:800">🧾 حساب السوق: ${Number(o.billAmount).toLocaleString()} د.ع</div>`:''}
     <div class="op aotm-row"><span>${(Number(o.deliveryFee||0)+Number(o.serviceFee||0)).toLocaleString()} د.ع <small style="font-weight:700;color:var(--mut)">توصيل</small></span><span class="aotm">🕐 ${_aoTime(t)}</span></div></div>`;
 }
@@ -35334,6 +35345,8 @@ html[data-theme=dark] .p4p-h b,html[data-theme=dark] .pr4-t b{color:#fff}html[da
 html[data-theme=dark] .pr4-k i{background:#2d2547;color:#c9c1dd}html[data-theme=dark] .pr4-a>a,html[data-theme=dark] .pr4-a>button{background:#2d2547;color:#ddd6f0}
 html[data-theme=dark] .pr4-a .wa{background:#163826;color:#5BE08F}html[data-theme=dark] .pr4-a .tel{background:#2e2350;color:#c4b5fd}html[data-theme=dark] .pr4-a .del{background:#4a1f26;color:#ff8a8e}
 html[data-theme=dark] .p4p-st>*{border-color:#1d1829}html[data-theme=dark] .p4p-more{background:rgba(255,255,255,.06);color:#c9c1dd}
+.ao-dt{float:left;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:#EAF3FF;color:#2F6FD6;margin-right:6px;line-height:1.6}.ao-dt.late{background:#FFEDEE;color:#DC2626}.ao-dt.done{background:#E7F8EE;color:#15803D}
+html[data-theme=dark] .ao-dt{background:#16233a;color:#93c5fd}html[data-theme=dark] .ao-dt.late{background:#2e1517;color:#fca5a5}html[data-theme=dark] .ao-dt.done{background:#132a1e;color:#86efac}
 /* v822: ملف الزبون */
 #cuSheet .spds-in{background:#F6F4FA}
 #cuSheet .dv2-hero{position:relative;overflow:hidden;margin:0 -16px;padding:16px 16px 14px;background:#2A0B6B;color:#fff;border-radius:22px 22px 0 0}
@@ -35520,7 +35533,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v822', seen={}, n=0, q=[], t=null;
+  var VER='v823', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35777,7 +35790,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v822', t0=Date.now();
+  var VER='v823', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
