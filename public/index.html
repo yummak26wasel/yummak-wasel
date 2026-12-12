@@ -12279,7 +12279,7 @@ async function doAuth(){
 
       if(role==='customer'){
         const addr=document.getElementById('aAddr').value.trim();
-        if(!addr){busy(false);return showErr('اكتب عنوانك داخل عانة')}
+        if(!addr){busy(false);return showErr('اكتب عنوانك (المنطقة وأقرب مكان معروف)')}
         data.addr=addr;
       }else if(role==='store'){
         const sname=document.getElementById('aStore').value.trim();
@@ -17179,7 +17179,7 @@ async function submitOrder(){
     return toast('المحل سكّر —'+nextOpenTxt(shNow));
   }
   if(!me.addr||!me.addr.trim()){
-    const v=await askText('اكتب عنوانك داخل عانة حتى يوصلك الطلب:','مثال: قرب سوق الخضرة');
+    const v=await askText('اكتب عنوانك حتى يوصلك الطلب:','مثال: قرب سوق الخضرة');
     if(!v||!v.trim()){ __revBusy=false; return toast('لازم عنوان حتى نوصّلك') }
     me.addr=v.trim();
     try{ await db.collection('users').doc(uid).update({addr:me.addr}) }
@@ -22854,12 +22854,13 @@ const GEO = {
   anah:      [34.3684, 41.9829],   // مركز مدينة عانة
   rayhana:   [34.3390, 42.0256],   // منطقة الريحانة — v717: عبد 4/12 صحّحناها (قبل [34.4020, 42.0450] شمال شرق — غلط؛ الريحانة جنوب شرق عانة حسب بيوت زبائنها المحفوظة)
   rawa:      [34.4700, 41.9180],   // v744: عبد 5/12 — راوة مدينة ثانية (محلاتها وسواقها إلها)
-  bounds:    [[34.1000, 41.5000],[34.7000, 42.5000]],
+  haditha:   [34.1366, 42.3773],   // v817: عبد 12/12 — حديثة مدينة ثالثة (محلاتها وسواقها إلها)
+  bounds:    [[33.9500, 41.5000],[34.7000, 42.6500]],
   zoneMin:   [34.2900, 41.8300],
   zoneMax:   [34.5000, 42.1800]
 };
 /* v744: المدن — زبون كل مدينة يشوف محلاتها بس (السيرفر: cities / city_of / shops.city / profiles.city) */
-const CITIES={anah:{n:'عانة',c:[34.3684,41.9829]}, rawa:{n:'راوة',c:[34.4700,41.9180]}};
+const CITIES={anah:{n:'عانة',c:[34.3684,41.9829]}, rawa:{n:'راوة',c:[34.4700,41.9180]}, haditha:{n:'حديثة',c:[34.1366,42.3773]}};
 function cityOfLL(lat,lng){ let best='anah',bd=1e9; for(const k in CITIES){ const c=CITIES[k].c, d=Math.pow(c[0]-lat,2)+Math.pow((c[1]-lng)*Math.cos(lat*Math.PI/180),2); if(d<bd){ bd=d; best=k } } return best }
 function shopCity(sh){ return (sh&&sh.city)||'anah' }
 function custCity(){
@@ -22873,11 +22874,13 @@ function _locDef(l){ try{ return !!(l && l.lat && !l.set && Math.abs(l.lat-GEO.a
 function _pView(start,z){ const g=window.__gpsFix; if(g && g.t>=(window.__pOpenT||0)) pMap.setView([g.lat,g.lng],18,{animate:false}); else pMap.setView(start,z,{animate:false}) }
 
 function inZone(lat,lng){
+  if(Math.hypot(lat-GEO.haditha[0], (lng-GEO.haditha[1])*0.83) < 0.11) return true;   /* v817: حديثة وأطرافها (~12 كم) */
   return lat>=GEO.zoneMin[0] && lat<=GEO.zoneMax[0] && lng>=GEO.zoneMin[1] && lng<=GEO.zoneMax[1];
 }
 function zoneName(lat,lng){
   const dA=Math.hypot(lat-GEO.anah[0], lng-GEO.anah[1]);
   const dR=Math.hypot(lat-GEO.rayhana[0], lng-GEO.rayhana[1]), dW=Math.hypot(lat-GEO.rawa[0], lng-GEO.rawa[1]);
+  if(Math.hypot(lat-GEO.haditha[0], lng-GEO.haditha[1]) < Math.min(dA,dR,dW)) return 'حديثة';   /* v817 */
   if(dW<dA && dW<dR) return 'راوة';
   return dR<dA ? 'الريحانة' : 'عانة';
 }
@@ -23163,7 +23166,8 @@ async function openMap(mode, autoGps){
         window.__pZones=[
           L.circle(GEO.anah,{radius:1460,color:'#5917BC',weight:1.5,fillOpacity:.05,interactive:false}),
           L.circle(GEO.rayhana,{radius:2000,color:'#F97402',weight:1.5,fillOpacity:.05,interactive:false}),
-          L.circle(GEO.rawa,{radius:2200,color:'#0E7A53',weight:1.5,fillOpacity:.05,interactive:false})];   /* v744 */
+          L.circle(GEO.rawa,{radius:2200,color:'#0E7A53',weight:1.5,fillOpacity:.05,interactive:false}),   /* v744 */
+          L.circle(GEO.haditha,{radius:3000,color:'#2563EB',weight:1.5,fillOpacity:.05,interactive:false})];   /* v817 */
         pMap.on('move',()=>{
           updateZone();
           const pin=document.querySelector('.ctrpin');
@@ -23273,7 +23277,7 @@ function gpsLocate(){
     window.__gpsFix={lat:la,lng:ln,t:Date.now()}; window.__pTouched=true;   /* v617: قبل كان يضيع إذا الخريطة بعدها تتحمّل */
     if(!pMap) return;   /* الخريطة تروح لهذا الموقع لما تجهز (_pView) */
     pMap.setView([la,ln],18); updateZone();
-    toast(!inZone(la,ln)?'موقعك خارج عانة والريحانة':acc>60?'هذا موقعك التقريبي — حرّك الدبوس لين يصير فوق بيتك بالضبط':'هذا موقعك الحالي');
+    toast(!inZone(la,ln)?'موقعك خارج مناطق التوصيل':acc>60?'هذا موقعك التقريبي — حرّك الدبوس لين يصير فوق بيتك بالضبط':'هذا موقعك الحالي');
   };
   const bad=e=>toast(e&&e.code===1?'ارفض الإذن — فعّل الموقع من إعدادات المتصفح'
              :'ما گدرنا نلگي موقعك — حرّك الخريطة بإيدك لين يصير الدبوس فوق بيتك');
@@ -23294,7 +23298,7 @@ async function confirmMap(){
     setTimeout(async()=>{ for(let i=0;i<30 && myFare==null;i++) await new Promise(r=>setTimeout(r,100)); try{ _op() }catch(e){} },300) };
   if(pMode==='landmark'){ const c0=pMap.getCenter(); closeMap(); lmAskName({lat:+c0.lat.toFixed(6), lng:+c0.lng.toFixed(6)}); return }   /* v449 */
   const c=pMap.getCenter();
-  if(!inZone(c.lat,c.lng)) return toast('الموقع خارج عانة والريحانة — ما نوصّل هناك');
+  if(!inZone(c.lat,c.lng)) return toast('الموقع خارج مناطق التوصيل (عانة، راوة، حديثة) — ما نوصّل هناك');
   if(pMode==='delivery' && window.__pDef && !window.__pTouched && _locDef({lat:c.lat,lng:c.lng})){   /* v617: الدبوس بعده بنص عانة */
     try{ buzz([15,50,15]) }catch(e){}
     return toast('الدبوس بعده بنص عانة — حرّكه لين يصير فوق بيتك، أو اضغط زر موقعي 🎯');
@@ -35649,7 +35653,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v833', seen={}, n=0, q=[], t=null;
+  var VER='v834', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35906,7 +35910,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v833', t0=Date.now();
+  var VER='v834', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
