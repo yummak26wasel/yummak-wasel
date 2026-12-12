@@ -12898,9 +12898,13 @@ const R_EMO=['⭐','😞','😕','🙂','😀','🤩'];
 const R_TXT=['اضغط على نجمة','سيئة','مو زينة','مقبولة','زينة','ممتازة'];
 const R_TAGS={
   shop:{good:['طعم ممتاز','تغليف مرتب','كمية زينة','سعر مناسب','حار وطازج'],bad:['الطعم مو زين','بارد','ناقص شي','تغليف سيء','غالي']},
-  driver:{good:['سريع','محترم','حافظ على الطلب','وصل بالوقت','تعامل راقي'],bad:['تأخّر','ما اتصل','الطلب تخربط','تعامل سيء','ضيّع العنوان']}
+  driver:{good:['سريع','محترم','حافظ على الطلب','وصل بالوقت','تعامل راقي'],bad:['⏰ تأخّر','📞 ما اتصل','😠 تعامل سيء','📦 الطلب تخربط','📍 ضيّع العنوان','🍔 المشكلة من المحل، مو من السايق']}
 };
 let rateTags=[];
+/* v830 (عبد 12/12 «اي»): تقييم السايق أقل من 5 ← لازم سبب؛ «المشكلة من المحل» ما تنحسب على السايق (السيرفر drv_rate_excluded) */
+const R_SHOPF='🍔 المشكلة من المحل، مو من السايق';
+const _rGood=i=>rateStep==='driver'?i>=5:i>=4;
+const _rNeedWhy=()=>rateStep==='driver'&&rateStars>0&&rateStars<5&&!rateTags.length;
 function paintStars(){
   document.getElementById('rateStars').innerHTML=[1,2,3,4,5].map(i=>
     `<button class="${i<=rateStars?'on':''}" onclick="setStars(${i})" aria-label="${i}"><svg class="wic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 3.5 2.7 5.6 6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 10l6-.9z"/></svg></button>`).join('');
@@ -12912,17 +12916,21 @@ function paintStars(){
   const tg=document.getElementById('rateTags');
   if(tg){
     if(!rateStars){ tg.innerHTML=''; return }
-    const set=(R_TAGS[rateStep==='driver'?'driver':'shop']||R_TAGS.shop)[rateStars>=4?'good':'bad'];
-    tg.innerHTML=`<div class="h">${rateStars>=4?'شنو أكثر شي عجبك؟':'شنو اللي ما عجبك؟'}</div>`+set.map(t=>`<button type="button" class="${rateTags.includes(t)?'on':''}" onclick="rateTag(this)">${t}</button>`).join('');
+    const drv=rateStep==='driver', good=_rGood(rateStars);
+    const set=(R_TAGS[drv?'driver':'shop']||R_TAGS.shop)[good?'good':'bad'];
+    tg.innerHTML=`<div class="h">${good?'شنو أكثر شي عجبك؟':drv?'ليش انطيته أقل من 5؟<em class="rs-req">اختار سبب</em>':'شنو اللي ما عجبك؟'}</div>`
+      +set.map(t=>`<button type="button" class="${rateTags.includes(t)?'on':''}${t===R_SHOPF?' shop':''}" onclick="rateTag(this)">${t}</button>`).join('')
+      +(drv&&!good&&rateTags.includes(R_SHOPF)?'<div class="rs-free">✓ هذا التقييم ما ينحسب على السايق</div>':'');
   }
-  const b=document.getElementById('rateBtn'); if(b) b.classList.toggle('dis',!rateStars);
+  const b=document.getElementById('rateBtn'); if(b){ const why=_rNeedWhy(); b.classList.toggle('dis',!rateStars||why); if(!b.disabled) b.textContent=why?'اختار السبب أول':'إرسال التقييم' }
 }
 function rateTag(el){
   const t=el.textContent; const i=rateTags.indexOf(t);
   if(i>=0) rateTags.splice(i,1); else rateTags.push(t);
   el.classList.toggle('on'); buzz&&buzz([6]);
+  if(rateStep==='driver') paintStars();
 }
-function setStars(i){ if((rateStars>=4)!==(i>=4)) rateTags=[]; rateStars=i; paintStars(); buzz&&buzz([8]) }
+function setStars(i){ if(_rGood(rateStars)!==_rGood(i)) rateTags=[]; rateStars=i; paintStars(); buzz&&buzz([8]) }
 const RSKIP='lw_rateskip';
 function rSkipLoad(){
   try{
@@ -12947,6 +12955,7 @@ function closeRate(){
 }
 async function submitRate(){
   if(!rateStars)return toast('اختر عدد النجوم أول');
+  if(_rNeedWhy())return toast('اختار السبب أول — ليش انطيته أقل من 5؟');
   if(!rateOrder)return;
   const o=rateOrder, _nt=(document.getElementById('rateNote').value||'').trim();
   const note=[rateTags.join('، '),_nt].filter(Boolean).join(' — ').slice(0,500);
@@ -35359,6 +35368,11 @@ html[data-theme=dark] .pr4-a .wa{background:#163826;color:#5BE08F}html[data-them
 html[data-theme=dark] .p4p-st>*{border-color:#1d1829}html[data-theme=dark] .p4p-more{background:rgba(255,255,255,.06);color:#c9c1dd}
 .ao-dt{float:left;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:#EAF3FF;color:#2F6FD6;margin-right:6px;line-height:1.6}.ao-dt.late{background:#FFEDEE;color:#DC2626}.ao-dt.done{background:#E7F8EE;color:#15803D}
 html[data-theme=dark] .ao-dt{background:#16233a;color:#93c5fd}html[data-theme=dark] .ao-dt.late{background:#2e1517;color:#fca5a5}html[data-theme=dark] .ao-dt.done{background:#132a1e;color:#86efac}
+/* v830: سبب تقييم السايق */
+.rs-tags .h .rs-req{font-style:normal;color:#E11D48;font-size:12px;margin-inline-start:6px}
+.rs-tags button.shop{border-style:dashed}
+.rs-free{flex-basis:100%;width:100%;margin:10px 0 0;background:#E7F8EE;color:#15803D;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:800;text-align:center}
+html[data-theme=dark] .rs-free{background:#132a1e;color:#86efac}
 /* v826: حسابات السواق — تبويبات */
 #a_dracc .pgtop,#a_dracc .pgsub,#a_dracc #draChips:empty{display:none}#a_dracc:not(.dra-all) .osrch{display:none}
 .dra4-hd{display:flex;align-items:center;gap:10px;padding:4px 2px 14px}.dra4-hd h2{margin:0;flex:1;font-size:22px;font-weight:900;color:#1E1B3A}
@@ -35615,7 +35629,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v829', seen={}, n=0, q=[], t=null;
+  var VER='v830', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35872,7 +35886,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v829', t0=Date.now();
+  var VER='v830', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
