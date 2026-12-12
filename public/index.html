@@ -15701,13 +15701,14 @@ function _promoList(){
     && !(o.starts_at&&Date.parse(o.starts_at)>now) && !(o.ends_at&&Date.parse(o.ends_at)<now)
     && !(o.uses_limit&&Number(o.uses_count||0)>=o.uses_limit));
 }
+/* v827: كود واحد يگدر يكون خصم + توصيل مجاني (offers.free_dlv) */
 function promoRowHTML(){
   const p=promoNow(), r=(_pv.key===_pvKey())?_pv.res:null, code=(orderCode||'').trim();
   if(p){
     const big = p.free_delivery ? 'توصيل مجاني' : Number(p.discount||0).toLocaleString()+' د.ع';
     return `<div class="pr-tk${p.auto?' auto':''}">
       <div class="pr-tk-st"><i class="pr-pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div>
-      <div class="pr-tk-bd"><span>${p.auto?'عرض تلقائي':'كوبون مطبّق'}</span><b>${p.auto?esc(p.title||'عرض'):esc(p.code)}</b><em>${p.free_delivery?'التوصيل علينا':'وفّرت '+big}</em></div>
+      <div class="pr-tk-bd"><span>${p.auto?'عرض تلقائي':'كوبون مطبّق'}</span><b>${p.auto?esc(p.title||'عرض'):esc(p.code)}</b><em>${p.free_delivery&&Number(p.discount||0)>0?'وفّرت '+Number(p.discount).toLocaleString()+' د.ع + التوصيل علينا':p.free_delivery?'التوصيل علينا':'وفّرت '+big}</em></div>
       ${p.auto?`<button type="button" class="pr-lnk" onclick="promoOpen()">عندي كود</button>`:`<button type="button" class="pr-x" onclick="promoClear()" aria-label="إزالة الكوبون">×</button>`}
     </div>`;
   }
@@ -15769,7 +15770,7 @@ async function promoApply(code){
   const prev=orderCode; orderCode=code; await promoRefresh(true);
   if(go){ go.disabled=false; go.textContent='تطبيق' }
   const p=promoNow();
-  if(p && !p.auto){ promoClose(); try{ buzz([15,30,15]) }catch(e){} toast(p.free_delivery?'انطبق — التوصيل مجاني 🎉':'انطبق الكوبون — وفّرت '+Number(p.discount||0).toLocaleString()+' د.ع 🎉'); promoRepaint() }
+  if(p && !p.auto){ promoClose(); try{ buzz([15,30,15]) }catch(e){} toast(p.free_delivery&&Number(p.discount||0)>0?'انطبق — خصم '+Number(p.discount).toLocaleString()+' د.ع + توصيل مجاني 🎉':p.free_delivery?'انطبق — التوصيل مجاني 🎉':'انطبق الكوبون — وفّرت '+Number(p.discount||0).toLocaleString()+' د.ع 🎉'); promoRepaint() }
   else { const why=promoWhy(_pv.res); orderCode=prev&&prev!==code?prev:''; promoRefresh(true); fail(why) }
 }
 function promoClear(){ try{ if(WH.st&&WH.st.code&&String(orderCode).toUpperCase()===WH.st.code) WH.skip=true }catch(e){} orderCode=''; _pv={key:'',res:null}; promoRefresh(true); promoRepaint(); toast('انشال الكوبون') }
@@ -35614,7 +35615,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v826', seen={}, n=0, q=[], t=null;
+  var VER='v827', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35871,7 +35872,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v826', t0=Date.now();
+  var VER='v827', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
