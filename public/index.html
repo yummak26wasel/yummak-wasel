@@ -26420,7 +26420,7 @@ function renderPeople2(fromQ){
         chips+=chip(_ic.bag,n+' طلب',n?'g':'')+(u.addr?chip(_ic.pin,esc(String(u.addr).slice(0,28))+(String(u.addr).length>28?'…':''),'ad'):'')+(_ago(u)?chip(_ic.cal,_ago(u)):'');
         g=u.blocked?'bl':(Date.now()-_jd(u)<864e5)?'new':n?'ord':'none' }
       items.push({g, x:u, html:row({isNew:_isNew4h(u),name:u.name,img:u.photo,phone:u.phone,tag:st,cls:(u.blocked&&!pend)?'off':'',chips,extra:pFil==='driver'?pushBadge(id):'',
-        open:pFil==='driver'?`openDrOne('${id}')`:'',
+        open:pFil==='driver'?`openDrOne('${id}')`:`openCustOne('${id}')`,
         tog:pend?(u.rejected_at?`<button class="ic" onclick="unReject('driver','${id}')" aria-label="تراجع عن الرفض" title="تراجع عن الرفض"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>`:`<button class="ic ok" onclick="okDrvJoin('${id}')" aria-label="موافقة" title="موافقة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`)
          :`<button class="ic" onclick="blockUser('${id}',${!u.blocked})" aria-label="${u.blocked?'تفعيل':'إيقاف'}">${u.blocked?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>`}</button>`,
         del:`delUser('${id}')`})}) });
@@ -26435,6 +26435,44 @@ function renderPeople2(fromQ){
       ${shown.map(it=>it.html).join('')}${!q&&L.length>6?`<button type="button" class="p4p-more" onclick="_p4Open['${key}']=!_p4Open['${key}'];renderPeople2(1)">${_p4Open[key]?'إخفاء':'عرض الكل ('+L.length+')'}</button>`:''}</div>` }).join('');
   box.innerHTML=list||(q?`<div class="pg-empty">ما لگينا أحد بـ «${esc(pQ.trim())}»<br><button type="button" class="tm-view" style="margin-top:10px" onclick="pQ='';renderAdmin()">امسح البحث</button></div>`:('<div class="pg-empty">'+(pFil!=='customer'&&pSub==='wait'?'ماكو أحد ينتظر الموافقة':'ما بيه أحد')+'</div>'));   /* v621 */
 }
+/* v822 (عبد 12/12: «مفروض كل ما اضغط على الزبون يطلعلي تفاصيل شكد طالب وغيرها»): ملف الزبون للإدارة —
+   نفس شكل ملف السايق: بطاقة بنفسجية + أرقام + المحلات اللي يطلب منها + آخر الطلبات + عناوينه. من السيرفر (admin_customer_detail) لأن allOrders بس آخر 300 */
+async function openCustOne(id){
+  const sh=_lmSheet('cuSheet'), u=(allUsers||[]).find(x=>(x.uid||x.id)===id)||{};
+  sh.innerHTML='<div class="spds-in"><div class="spds-grab"></div><div class="lm-empty">… نحمّل</div></div>'; requestAnimationFrame(()=>sh.classList.add('on'));
+  let D; try{ D=await rpc('admin_customer_detail',{p_uid:id}) }catch(e){ sh.classList.remove('on'); return toast(errMsg(e)) }
+  if(!D) return;
+  const P=D.profile||{}, N=D.n||{}, nm=P.name||u.name||'زبون', ph=P.phone||u.phone||'', img=P.photo||u.photo;
+  const money=v=>Number(v||0).toLocaleString('en-US');
+  const ago=t=>{ if(!t) return '—'; const d=Math.floor((Date.now()-new Date(t))/864e5); return d<=0?'اليوم':d===1?'أمس':d<31?'قبل '+d+' يوم':new Date(t).toLocaleDateString('ar-IQ',{day:'numeric',month:'short'}) };
+  const ST={delivered:['توصّل','g'],cancelled:['ملغي','r'],rejected:['مرفوض','r']};
+  const city=acUserCity(u), cityT=(city&&CITIES[city])?CITIES[city].n:'';
+  const shops=(D.shops||[]), rec=(D.recent||[]), adr=(D.addresses||[]), sp=D.special||{}, rt=D.rate||{};
+  const top=shops.length?Math.max(...shops.map(x=>x.n)):1;
+  sh.innerHTML=`<div class="spds-in"><div class="spds-grab"></div>
+    <div class="dv2-hero"><div class="n2-arc"></div>
+      <div class="dv2-hr"><div class="dv2-avr" style="--p:${Math.min(100,(N.delivered||0)*10)}"><div class="dv2-av">${img?`<img src="${esc(img)}" alt="">`:esc(String(nm).trim().charAt(0))}</div></div>
+        <div class="dv2-hn"><b>${esc(nm)}</b><span dir="ltr" style="text-align:right">${esc(ph)}</span><span>زبون${cityT?' · '+cityT:''} · انضم ${ago(P.created_at||u.created_at)}${P.blocked||u.blocked?' · <em class="cu-bl">موقوف</em>':''}</span></div></div>
+      ${ph?`<div class="dv2-hb"><a class="c" href="tel:${esc(ph)}">${DU_LN.ph}اتصال</a><a class="w" href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener">${DU_LN.wa}واتساب</a></div>`:''}</div>
+    <div class="dv2-strip"><div><b>${N.all||0}</b><span>طلب</span></div><div><b>${N.delivered||0}</b><span>توصّل</span></div><div><b>${(N.cancelled||0)+(N.rejected||0)}</b><span>ملغي/مرفوض</span></div><div><b>${money(D.spent)}</b><span>صرف (د.ع)</span></div></div>
+    <div class="cu-sec"><h4>${DU.money} الخلاصة</h4><div class="cu-kv">
+      <div><span>معدّل الطلب</span><b>${D.avg?money(D.avg)+' د.ع':'—'}</b></div>
+      <div><span>أول طلب</span><b>${ago(D.first_at)}</b></div>
+      <div><span>آخر طلب</span><b>${ago(D.last_at)}</b></div>
+      <div><span>قيمة المواد</span><b>${money(D.items)} د.ع</b></div>
+      <div><span>توصيل + خدمة دفعها</span><b>${money(D.fees)} د.ع</b></div>
+      <div><span>خصومات استفاد منها</span><b>${money(D.disc)} د.ع</b></div>
+      <div><span>تقييمه للطلبات</span><b>${rt.n?'⭐ '+rt.avg+' ('+rt.n+')':'ما قيّم'}</b></div>
+      <div><span>اشتريلي / أمانة</span><b>${sp.n?sp.delivered+' من '+sp.n+(sp.spent?' · '+money(sp.spent)+' د.ع':''):'ما طلب'}</b></div>
+      ${N.active?`<div><span>طلبات شغّالة هسه</span><b class="cu-act">${N.active}</b></div>`:''}
+    </div></div>
+    ${shops.length?`<div class="cu-sec"><h4>${DVB_I.box} المحلات اللي يطلب منها</h4>${shops.map(x=>`<div class="cu-shop"><div><b>${esc(x.name)}</b><span>${x.n} طلب${x.spent?' · '+money(x.spent)+' د.ع':''}</span></div><i style="--w:${Math.round(x.n/top*100)}%"></i></div>`).join('')}</div>`:''}
+    <div class="cu-sec"><h4>${DU.note} آخر الطلبات</h4>${rec.length?rec.map(o=>{ const s=ST[o.status]||['شغّال','b'];
+      return `<div class="cu-o"><div><b>${esc(o.shop||'—')}${o.no?` <small>#${o.no}</small>`:''}</b><span>${ago(o.at)}${o.n_items?' · '+o.n_items+' مادة':''}${o.cancel_reason?' · '+esc(String(o.cancel_reason).slice(0,40)):''}</span></div><div class="cu-or"><b>${money(o.total)}</b><em class="${s[1]}">${s[0]}</em></div></div>` }).join(''):'<div class="cu-none">بعده ما طلب ولا مرة</div>'}</div>
+    ${adr.length?`<div class="cu-sec"><h4>${_cuPin} عناوينه (${adr.length})</h4>${adr.map(a=>`<div class="cu-ad"><b>${esc(a.label||'عنوان')}${a.def?' <small>الأساسي</small>':''}</b><span>${esc([a.building,a.note].filter(Boolean).join(' · ')||'—')}</span></div>`).join('')}</div>`:''}
+  </div>`;
+}
+const _cuPin='<svg viewBox="0 0 24 24" fill="none" stroke="#5B1FC8" stroke-width="2"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="#5B1FC8" fill-opacity=".14"/><circle cx="12" cy="10" r="2.3" fill="#F97402" stroke="none"/></svg>';
 /* ═══ v745: زر المدينة فوق لوحة الإدارة (الكل · عانة · راوة) — عبد 5/12 «اريد شي مرتب واحترافي»
    تختار مدينة ← كل شي يتفلتر: الرئيسية والأرقام والطلبات والسواق والمحلات والزبائن وطلبات الانضمام.
    الطريقة: وقت الرسم بس نبدّل القوائم (allOrders/allUsers/allShops/allSpecial) بنسخة المدينة، وبعدها ترجع الكاملة.
@@ -35296,6 +35334,27 @@ html[data-theme=dark] .p4p-h b,html[data-theme=dark] .pr4-t b{color:#fff}html[da
 html[data-theme=dark] .pr4-k i{background:#2d2547;color:#c9c1dd}html[data-theme=dark] .pr4-a>a,html[data-theme=dark] .pr4-a>button{background:#2d2547;color:#ddd6f0}
 html[data-theme=dark] .pr4-a .wa{background:#163826;color:#5BE08F}html[data-theme=dark] .pr4-a .tel{background:#2e2350;color:#c4b5fd}html[data-theme=dark] .pr4-a .del{background:#4a1f26;color:#ff8a8e}
 html[data-theme=dark] .p4p-st>*{border-color:#1d1829}html[data-theme=dark] .p4p-more{background:rgba(255,255,255,.06);color:#c9c1dd}
+/* v822: ملف الزبون */
+#cuSheet .spds-in{background:#F6F4FA}
+#cuSheet .dv2-hero{position:relative;overflow:hidden;margin:0 -16px;padding:16px 16px 14px;background:#2A0B6B;color:#fff;border-radius:22px 22px 0 0}
+#cuSheet .dv2-hn span{opacity:.82}.cu-bl{font-style:normal;background:#FF4D4F;color:#fff;border-radius:8px;padding:0 6px}
+.cu-sec{background:#fff;border-radius:20px;padding:12px 14px;margin-bottom:10px;border:1px solid #EEE8F7}
+.cu-sec h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:14.5px;font-weight:900;color:#1A1033}.cu-sec h4 svg{width:20px;height:20px}
+.cu-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-kv>div{background:#F7F5FB;border-radius:14px;padding:8px 10px;min-width:0}.cu-kv span{display:block;font-size:11px;font-weight:700;color:#8A83A0}.cu-kv b{display:block;font-size:14px;font-weight:900;color:#1A1033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-kv b.cu-act{color:#2F6FD6}
+.cu-shop{position:relative;padding:8px 0}.cu-shop+.cu-shop{border-top:1px solid #F3F0F8}
+.cu-shop b{display:block;font-size:14px;font-weight:800;color:#1A1033}.cu-shop span{font-size:12px;font-weight:700;color:#8A83A0}
+.cu-shop i{display:block;height:6px;border-radius:3px;background:#F1ECFB;margin-top:6px;position:relative;overflow:hidden}.cu-shop i::after{content:'';position:absolute;inset:0 0 0 auto;width:var(--w);background:linear-gradient(90deg,#F97402,#5B1FC8);border-radius:3px}
+.cu-o{display:flex;align-items:center;gap:10px;padding:9px 0}.cu-o+.cu-o{border-top:1px solid #F3F0F8}
+.cu-o>div:first-child{flex:1;min-width:0}.cu-o b{display:block;font-size:13.5px;font-weight:800;color:#1A1033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cu-o b small{color:#A79FBC;font-weight:800}
+.cu-o span{display:block;font-size:11.5px;font-weight:700;color:#8A83A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-or{flex:none;text-align:left}.cu-or b{font-size:13.5px}.cu-or em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 7px;margin-top:2px}
+.cu-or em.g{background:#E7F8EE;color:#15803D}.cu-or em.r{background:#FFEDEE;color:#DC2626}.cu-or em.b{background:#EAF3FF;color:#2F6FD6}
+.cu-ad{padding:7px 0}.cu-ad+.cu-ad{border-top:1px solid #F3F0F8}.cu-ad b{display:block;font-size:13.5px;font-weight:800;color:#1A1033}.cu-ad b small{font-size:10.5px;color:#15803D;background:#E7F8EE;border-radius:7px;padding:0 6px}.cu-ad span{font-size:12px;font-weight:700;color:#8A83A0}
+.cu-none{font-size:13px;font-weight:700;color:#8A83A0;padding:6px 0}
+html[data-theme=dark] #cuSheet .spds-in{background:#17131f}html[data-theme=dark] .cu-sec{background:#221c35;border-color:#2f2745}html[data-theme=dark] .cu-sec h4,html[data-theme=dark] .cu-kv b,html[data-theme=dark] .cu-shop b,html[data-theme=dark] .cu-o b,html[data-theme=dark] .cu-ad b{color:#eee}
+html[data-theme=dark] .cu-kv>div{background:#2d2547}html[data-theme=dark] .cu-shop+.cu-shop,html[data-theme=dark] .cu-o+.cu-o,html[data-theme=dark] .cu-ad+.cu-ad{border-color:#2f2745}html[data-theme=dark] .cu-shop i{background:#2d2547}
 html[data-theme=dark] #asSheet .asbox{background:#1f1a30}html[data-theme=dark] #asSheet .as-grid>div{background:#15121f}
 /* v352: رفض طلب الانضمام ويا السبب */
 #rjSheet{position:fixed;inset:0;background:rgba(20,4,50,.55);z-index:9600;display:none;align-items:flex-end}
@@ -35461,7 +35520,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v821', seen={}, n=0, q=[], t=null;
+  var VER='v822', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35718,7 +35777,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v821', t0=Date.now();
+  var VER='v822', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
