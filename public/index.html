@@ -24553,15 +24553,16 @@ async function loadDrAcc(){
   const drivers=(allUsers||[]).filter(u=>u.role==='driver');
   try{ draPays = await sbGet('driver_payments?select=*&order=created_at.desc') || [] }
   catch(e){ draPays=[] }
-  for(const d of drivers){
+  /* v825: كل السواق سوا (قبل: واحد ورا واحد — بطيء) */
+  await Promise.all(drivers.map(async d=>{
     try{
       const r=await rpc('driver_balance',{p_driver:d.id});
       const m={}; (r||[]).forEach(x=>{ m[x.fee_type]={
         due:Number(x.due||0), paid:Number(x.paid||0), rem:Number(x.remaining||0) } });
       draBal[d.id]=m;
     }catch(e){ draBal[d.id]={} }
-  }
-  renderDrAcc();
+  }));
+  renderDrAcc(); try{ const p=document.getElementById('a_drone'); if(p && p.classList.contains('on')) renderDrOne() }catch(e){}
 }
 function openDrAcc(){
   document.querySelectorAll('#aApp .page').forEach(x=>x.classList.remove('on'));
@@ -24594,46 +24595,43 @@ const _bal = id => {
   return {a, d, due:a.due+d.due, paid:a.paid+d.paid, rem:a.rem+d.rem};
 };
 
+/* v825 (عبد 12/12: «حاول ترتبهن لان اشكالهن بدائية وممفهومة»): حسابات السواق بنفس ستايل «د» —
+   فوق جملة واضحة (عليهم شكد / كلهم مسدّدين) + التأمينات، وبعدين ألواح: عليهم فلوس · ما دفعوا التأمينات · مسدّدين */
+let _draOpen=false;
+function _draDep(id){ if(!depMap||depMap.__err) return null; const d=depMap[id]||{status:'none'}; const need=depAmt(d), paid=depPaid(d);
+  return {st:d.status||'none', need, paid, rest:Math.max(0,need-paid), rep:d.status==='reported'} }
 function renderDrAcc(){
-  const drivers=(allUsers||[]).filter(u=>u.role==='driver');
-  let T={due:0,paid:0,rem:0}, TA={due:0,paid:0,rem:0}, TD={due:0,paid:0,rem:0};
-  drivers.forEach(d=>{ const b=_bal(d.id); T.due+=b.due; T.paid+=b.paid; T.rem+=b.rem;
-    ['due','paid','rem'].forEach(k=>{ TA[k]+=b.a[k]; TD[k]+=b.d[k] }) });
-
+  if(!depMap) setTimeout(()=>depLoad(),0);
+  const drivers=(allUsers||[]).filter(u=>u.role==='driver' && !u.deleted_at);
+  let T={due:0,paid:0,rem:0}; drivers.forEach(d=>{ const b=_bal(d.id); T.due+=b.due; T.paid+=b.paid; T.rem+=b.rem });
+  const pend=(draPays||[]).filter(p=>p.status==='pending').length;
+  const dep=drivers.map(d=>_draDep(d.id)).filter(Boolean), depOk=dep.filter(x=>x.st==='paid'||x.st==='refunded').length, depRep=dep.filter(x=>x.rep).length;
   const top=document.getElementById('draTop');
-  const tp=T.due>0?Math.min(100,Math.round(T.paid/T.due*100)):100;
-  if(top) top.innerHTML=`
-    <div class="dra2-top">
-      <span>حساب كل السواق وية التطبيق</span>
-      ${trio(T)}
-    </div>`;
-
-  const withDue=drivers.filter(d=>_bal(d.id).rem>0).length;
-  const clear =drivers.filter(d=>_bal(d.id).rem<=0).length;
-  const ch=document.getElementById('draChips');
-  if(ch) ch.innerHTML=[['all','الكل',drivers.length],['due','عليه مبلغ',withDue],['ok','مسدّد',clear]]
-    .map(([v,l,n])=>`<div class="chip ${draFil===v?'on':''}" onclick="draFil='${v}';renderDrAcc()">${l} (${n})</div>`).join('');
-
+  if(top) top.innerHTML=`<div class="dra3-sum ${T.rem>0?'due':'ok'}">
+      <div class="dra3-big">${T.rem>0?`<span>عليهم للتطبيق</span><b>${T.rem.toLocaleString()} <small>د.ع</small></b><em>سدّدوا ${T.paid.toLocaleString()} من أصل ${T.due.toLocaleString()}</em>`
+        :`<i>✓</i><div><b>ماكو فلوس على السواق</b><em>${T.due>0?'كلهم سدّدوا رسوم التطبيق':'لحد هسه ماكو رسوم تطبيق عليهم'}</em></div>`}</div>
+      <div class="dra3-tl">
+        <div class="${dep.length&&depOk<drivers.length?'w':''}"><span>💰 التأمينات</span><b>${dep.length?depOk+' من '+drivers.length:'…'}</b><em>${depRep?depRep+' يگولون دفعوا ⏳':'دفعوا كاملة'}</em></div>
+        <div class="${pend?'w':''}"><span>🧾 دفعات تنتظرك</span><b>${pend}</b><em>${pend?'افتح السايق ووافق':'ماكو شي ينتظر'}</em></div>
+      </div></div>`;
+  const ch=document.getElementById('draChips'); if(ch) ch.innerHTML='';
   const q=((document.getElementById('draSearch')||{}).value||'').trim().toLowerCase();
-  let list=drivers.filter(d=>{
-    const b=_bal(d.id);
-    if(draFil==='due' && b.rem<=0) return false;
-    if(draFil==='ok'  && b.rem>0)  return false;
-    if(q && !String(d.name||'').toLowerCase().includes(q) && !String(d.phone||'').includes(q) && !_phMatch(d.phone,q)) return false;
-    return true;
-  }).sort((x,y)=>_bal(y.id).rem-_bal(x.id).rem);
-
+  const L=drivers.filter(d=>!q || String(d.name||'').toLowerCase().includes(q) || String(d.phone||'').includes(q) || _phMatch(d.phone,q));
+  const grp=d=>{ const b=_bal(d.id), x=_draDep(d.id); if(b.rem>0) return 'due'; if(x && x.st!=='paid' && x.st!=='refunded') return 'dep'; return 'ok' };
+  const row=d=>{ const b=_bal(d.id), x=_draDep(d.id), nm=(d.name||'؟').trim(); const ch=[];
+    if(b.rem>0) ch.push(`<i class="o">عليه ${b.rem.toLocaleString()} د.ع</i>`); else if(b.due>0) ch.push('<i class="g">✓ الرسوم مسدّدة</i>');
+    if(x){ if(x.st==='paid') ch.push('<i class="g">✓ التأمينات</i>'); else if(x.st==='refunded') ch.push('<i>التأمينات رجعت له</i>');
+      else ch.push(`<i class="${x.rep?'w':'r'}">التأمينات: ${x.rep?'يگول دفع ⏳':x.paid?'باقي '+x.rest.toLocaleString():'ما دفع'}</i>`) }
+    const pn=(draPays||[]).filter(p=>p.driver_id===d.id&&p.status==='pending').length; if(pn) ch.push(`<i class="w">🧾 ${pn} دفعة تنتظرك</i>`);
+    return `<div class="dra3-r" onclick="openDrOne('${d.id}')"><div class="dra3-av">${d.photo?`<img src="${esc(d.photo)}" alt="" onerror="this.outerHTML='<span>${esc(nm.charAt(0))}</span>'">`:`<span>${esc(nm.charAt(0))}</span>`}</div>
+      <div class="dra3-m"><b>${esc(nm)}</b><span dir="ltr">${esc(d.phone||'')}</span><div>${ch.join('')}</div></div>${b.rem>0?`<div class="dra3-amt"><b>${b.rem.toLocaleString()}</b><span>عليه</span></div>`:''}<i class="dra3-ch">${DU_LN.chev}</i></div>` };
+  const G=[['due','عليهم فلوس للتطبيق','o'],['dep','ما كمّلوا التأمينات','r'],['ok','مسدّدين','g']];
   const box=document.getElementById('draList');
-  if(box) box.innerHTML = list.length ? list.map(d=>{
-    const b=_bal(d.id);
-    return `<div class="drow drow2" onclick="openDrOne('${d.id}')">
-      ${d.photo?`<img class="av" src="${d.photo}" alt="">`:`<div class="av">${esc((d.name||'؟').charAt(0))}</div>`}
-      <div class="mid"><b>${esc(d.name||'سائق')}</b><span dir="ltr">${esc(d.phone||'')}</span></div>
-      <div class="st ${b.rem>0?'r':'g'}">${b.rem>0?'عليه <b>'+b.rem.toLocaleString()+'</b>':'✓ مسدّد'}</div>
-      <div class="ft"><div class="pb"><i style="width:${b.due>0?Math.min(100,Math.round(b.paid/b.due*100)):100}%"></i></div>
-        <span>سدّد ${b.paid.toLocaleString()} من أصل ${b.due.toLocaleString()} د.ع <b class="go">دفعاته ›</b></span></div>
-    </div>`;
-  }).join('') : '<div class="empty"><p>ماكو سائقين</p></div>';
+  if(box) box.innerHTML=L.length?G.map(([k,t,c])=>{ let l=L.filter(d=>grp(d)===k); if(!l.length) return '';
+      if(k==='due') l.sort((x,y)=>_bal(y.id).rem-_bal(x.id).rem);
+      const cut=k==='ok' && !q && l.length>6 && !_draOpen, sh=cut?l.slice(0,6):l;
+      return `<div class="dra3-p ${c}"><div class="dra3-ph"><b><em>${l.length}</em>${t}</b></div>${sh.map(row).join('')}${k==='ok'&&!q&&l.length>6?`<button type="button" class="dra3-more" onclick="_draOpen=!_draOpen;renderDrAcc()">${_draOpen?'إخفاء':'عرض الكل ('+l.length+')'}</button>`:''}</div>` }).join('')
+    :`<div class="dra3-empty">${q?'ماكو سايق بهذا الاسم أو الرقم':'ماكو سواق'}</div>`;
 }
 
 function openDrOne(id){
@@ -24646,28 +24644,22 @@ function openDrOne(id){
 function renderDrOne(){
   const box=document.getElementById('drOne'); if(!box) return;
   const d=(allUsers||[]).find(x=>x.id===_drOne); if(!d) return;
-  const b=_bal(d.id);
+  if(!depMap) setTimeout(()=>depLoad(),0);
+  const b=_bal(d.id), nm=(d.name||'سائق').trim(), ph=d.phone||'';
   const pays=(draPays||[]).filter(p=>p.driver_id===d.id);
-  const done=(allOrders||[]).filter(o=>o.driverUid===d.id && o.status==='delivered').length;
-
-  const pr=b.due>0?Math.min(100,Math.round(b.paid/b.due*100)):100;
-  const part=(ttl,x)=>x.due>0||x.paid>0?`<div class="dr1-p"><b>${ttl}</b><span>مطلوب ${x.due.toLocaleString()} · سدّد ${x.paid.toLocaleString()} · <em class="${x.rem>0?'r':'g'}">${x.rem>0?'باقي '+x.rem.toLocaleString():'✓ خالص'}</em></span></div>`:'';
-
+  const part=(ttl,x)=>x.due>0||x.paid>0?`<div class="dra3-fee"><b>${ttl}</b><span>مطلوب ${x.due.toLocaleString()} · سدّد ${x.paid.toLocaleString()}</span><em class="${x.rem>0?'o':'g'}">${x.rem>0?'باقي '+x.rem.toLocaleString():'✓ خالص'}</em></div>`:'';
   box.innerHTML=`
-    <div class="dr1">
-      <div class="hd">
-        ${d.photo?`<img class="av" src="${d.photo}" alt="">`:`<div class="av">${esc((d.name||'؟').charAt(0))}</div>`}
-        <div><b>${esc(d.name||'سائق')}</b><span dir="ltr">${esc(d.phone||'')}</span><span>${done} طلب وصّله</span></div>
-      </div>
-      <div class="dr1-city"><span>المدينة <small>(توصله طلباتها بس)</small></span>${cityPickHTML('driver',d.id,d.city)}</div>
-      ${trio(b)}
-      ${depNote(d.id)}
-      <button class="ub ub-s prt-bt" onclick="openStmt('driver','${d.id}','${esc(String(d.name||'').replace(/'/g,''))}')">📄 كشف الحساب بالتاريخ</button>
-      <button class="ub ub-s prt-bt" onclick="drPrint()"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg> طباعة كشف الحساب</button>
-      ${part('رسوم خدمة التطبيق',b.a)}${part('رسوم السائق',b.d)}
-    </div>
-
-    <div class="sechd"><h3>كل دفعة سدّدها</h3>${pays.filter(p=>p.status==='pending').length?`<span class="cnt">${pays.filter(p=>p.status==='pending').length}</span>`:''}</div>
+    <div class="dra3-hero"><div class="n2-arc"></div>
+      <div class="dra3-hr"><div class="dra3-hav">${d.photo?`<img src="${esc(d.photo)}" alt="">`:esc(nm.charAt(0))}</div>
+        <div><b>${esc(nm)}</b><span dir="ltr">${esc(ph)}</span></div></div>
+      ${ph?`<div class="dv2-hb"><a class="c" href="tel:${esc(ph)}">${DU_LN.ph}اتصال</a><a class="w" href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener">${DU_LN.wa}واتساب</a></div>`:''}</div>
+    <div class="dra3-st ${b.rem>0?'due':'ok'}">${b.rem>0?`<span>عليه للتطبيق</span><b>${b.rem.toLocaleString()} <small>د.ع</small></b><em>سدّد ${b.paid.toLocaleString()} من أصل ${b.due.toLocaleString()} د.ع</em><div class="dra3-pb"><i style="width:${b.due>0?Math.min(100,Math.round(b.paid/b.due*100)):0}%"></i></div>`
+      :`<i>✓</i><div><b>ماكو عليه شي للتطبيق</b><em>${b.due>0?'سدّد كل رسومه ('+b.due.toLocaleString()+' د.ع)':'لحد هسه ماكو رسوم تطبيق عليه'}</em></div>`}</div>
+    ${part('رسوم خدمة التطبيق',b.a)||part('رسوم السائق',b.d)?`<div class="dra3-card"><h4>تفاصيل الرسوم</h4>${part('رسوم خدمة التطبيق',b.a)}${part('رسوم السائق',b.d)}</div>`:''}
+    <div class="dra3-card"><h4>💰 التأمينات</h4><p class="dra3-x">فلوس ضمان يدفعها السايق أول ما يشتغل (${_dpF(DEP_AMT)})، وترجعله إذا ترك الشغل.</p>${depNote(d.id)||'<div class="dep-adm">… نحمّل</div>'}</div>
+    <div class="dra3-card"><h4>📍 المدينة</h4><p class="dra3-x">توصله طلبات هالمدينة بس.</p>${cityPickHTML('driver',d.id,d.city)}</div>
+    <div class="dra3-btns"><button class="ub ub-s prt-bt" onclick="openStmt('driver','${d.id}','${esc(String(d.name||'').replace(/'/g,''))}')">📄 كشف الحساب</button><button class="ub ub-s prt-bt" onclick="drPrint()"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg> طباعة</button></div>
+    <div class="dra3-card"><h4>🧾 دفعاته للتطبيق ${pays.filter(p=>p.status==='pending').length?`<span class="cnt">${pays.filter(p=>p.status==='pending').length} تنتظرك</span>`:''}</h4>
     <div class="paylog">
       ${pays.length ? pays.map(p=>{
         const wait=p.status==='pending';
@@ -24682,6 +24674,7 @@ function renderDrOne(){
           ${wait?`<button class="sl-bt" onclick="okPay('${p.id}')">وافق</button>`:''}
         </div>`;
       }).join('') : '<div class="payr"><div class="pt"><span>بعده ما سدّد ولا دفعة</span></div></div>'}
+    </div>
     </div>`;
 }
 
@@ -30630,6 +30623,7 @@ async function depLoad(force){
   catch(e){ depMap={__err:1} }
   try{ renderJoin2() }catch(e){}
   try{ const p=document.getElementById('a_drone'); if(p && p.classList.contains('on')) renderDrOne() }catch(e){}
+  try{ const p=document.getElementById('a_dracc'); if(p && p.classList.contains('on')) renderDrAcc() }catch(e){}
 }
 /* v670: عبد — «أكدر أكتب شكد دفع كل سائق وشكد باقي عليه». التأمينات على دفعات: paid_amount = شكد دفع لحد هسه */
 function depPaid(d){ const p=Number(d&&d.paid_amount); if(p>0) return p; return (d&&d.status==='paid')?depAmt(d):0 }
@@ -35350,6 +35344,49 @@ html[data-theme=dark] .pr4-a .wa{background:#163826;color:#5BE08F}html[data-them
 html[data-theme=dark] .p4p-st>*{border-color:#1d1829}html[data-theme=dark] .p4p-more{background:rgba(255,255,255,.06);color:#c9c1dd}
 .ao-dt{float:left;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:#EAF3FF;color:#2F6FD6;margin-right:6px;line-height:1.6}.ao-dt.late{background:#FFEDEE;color:#DC2626}.ao-dt.done{background:#E7F8EE;color:#15803D}
 html[data-theme=dark] .ao-dt{background:#16233a;color:#93c5fd}html[data-theme=dark] .ao-dt.late{background:#2e1517;color:#fca5a5}html[data-theme=dark] .ao-dt.done{background:#132a1e;color:#86efac}
+/* v825: حسابات السواق */
+#a_dracc .pgsub{display:none}
+.dra3-sum{border-radius:24px;padding:16px;margin-bottom:12px}.dra3-sum.ok{background:#E7F8EE}.dra3-sum.due{background:#FFF2E6}
+.dra3-big{display:flex;align-items:center;gap:12px}
+.dra3-big>i{flex:none;width:48px;height:48px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:900}
+.dra3-big b{display:block;font-size:17px;font-weight:900;color:#14532D}.dra3-big em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#3F7D58}
+.dra3-sum.due .dra3-big{display:block}.dra3-sum.due .dra3-big span{display:block;font-size:13px;font-weight:800;color:#9A3412}
+.dra3-sum.due .dra3-big b{font-size:34px;color:#C2410C;line-height:1.2}.dra3-sum.due .dra3-big b small{font-size:15px}.dra3-sum.due .dra3-big em{color:#9A3412}
+.dra3-tl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.dra3-tl>div{background:#fff;border-radius:16px;padding:10px 12px}.dra3-tl span{display:block;font-size:12px;font-weight:800;color:#5F5778}.dra3-tl b{display:block;font-size:19px;font-weight:900;color:#1A1033}.dra3-tl em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#8A83A0}
+.dra3-tl>div.w b{color:#C2410C}
+.dra3-p{border-radius:24px;padding:12px;margin:12px 0}.dra3-p.o{background:#FFF2E6}.dra3-p.r{background:#FFEDEE}.dra3-p.g{background:#E7F8EE}
+.dra3-ph{margin:2px 2px 10px}.dra3-ph b{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:900;color:#1A1033}
+.dra3-ph em{font-style:normal;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:13px;color:#fff;padding:0 7px}
+.dra3-p.o .dra3-ph em{background:#EA7A0C}.dra3-p.r .dra3-ph em{background:#EF4444}.dra3-p.g .dra3-ph em{background:#16A34A}
+.dra3-r{display:flex;align-items:center;gap:11px;background:#fff;border-radius:18px;padding:11px 12px;cursor:pointer}.dra3-r+.dra3-r{margin-top:8px}.dra3-r:active{background:#FAF8FD}
+.dra3-av{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#EEE9F8;color:#6B4FC0;display:grid;place-items:center;font-size:18px;font-weight:900}.dra3-av img{width:100%;height:100%;object-fit:cover}
+.dra3-m{flex:1;min-width:0}.dra3-m b{display:block;font-size:15px;font-weight:900;color:#1A1033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dra3-m>span{display:block;text-align:right;font-size:12.5px;font-weight:800;color:#8A83A0}
+.dra3-m>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dra3-m>div i{font-style:normal;height:22px;padding:0 8px;border-radius:11px;background:#F5F3F9;color:#5F5778;font-size:11px;font-weight:800;display:inline-flex;align-items:center}
+.dra3-m>div i.o{background:#FFF1E6;color:#C2410C}.dra3-m>div i.r{background:#FFEDEE;color:#DC2626}.dra3-m>div i.g{background:#E7F8EE;color:#15803D}.dra3-m>div i.w{background:#FFF6E0;color:#B45309}
+.dra3-amt{flex:none;text-align:center;line-height:1.15}.dra3-amt b{display:block;font-size:17px;font-weight:900;color:#C2410C}.dra3-amt span{font-size:10.5px;font-weight:800;color:#A79FBC}
+.dra3-ch{flex:none;color:#C9C2D9;display:grid}.dra3-ch svg{width:18px;height:18px}
+.dra3-more{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;background:rgba(255,255,255,.65);color:#5F5778;font:800 13px Cairo,Tahoma,sans-serif;height:40px}
+.dra3-empty{background:#F4F2F8;border-radius:22px;padding:28px 16px;text-align:center;color:#8A80A6;font-weight:800}
+.dra3-hero{position:relative;overflow:hidden;background:#2A0B6B;color:#fff;border-radius:24px;padding:16px;margin-bottom:12px}
+.dra3-hr{position:relative;display:flex;align-items:center;gap:12px}.dra3-hav{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;background:#4A1DB0;display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 0 0 3px rgba(255,255,255,.2)}.dra3-hav img{width:100%;height:100%;object-fit:cover}
+.dra3-hr b{display:block;font-size:19px;font-weight:900}.dra3-hr span{display:block;text-align:right;font-size:13px;font-weight:700;opacity:.8}
+.dra3-st{border-radius:22px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dra3-st.ok{background:#E7F8EE}.dra3-st.due{background:#FFF2E6;display:block}
+.dra3-st>i{flex:none;width:46px;height:46px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:900}
+.dra3-st b{display:block;font-size:16.5px;font-weight:900;color:#14532D}.dra3-st em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#3F7D58}
+.dra3-st.due span{display:block;font-size:13px;font-weight:800;color:#9A3412}.dra3-st.due b{font-size:32px;color:#C2410C}.dra3-st.due b small{font-size:15px}.dra3-st.due em{color:#9A3412}
+.dra3-pb{height:8px;border-radius:4px;background:#fff;margin-top:10px;overflow:hidden}.dra3-pb i{display:block;height:100%;background:#16A34A;border-radius:4px}
+.dra3-card{background:#fff;border:1px solid #EEE8F7;border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.dra3-card h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:15px;font-weight:900;color:#1A1033}.dra3-card h4 .cnt{margin-right:auto;font-size:11.5px;background:#FFF1E6;color:#C2410C;border-radius:10px;padding:2px 8px}
+.dra3-x{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#8A83A0;line-height:1.6}
+.dra3-card .dep-adm{margin:0;border-radius:14px;padding:10px 12px;font-size:13px}.dra3-card .dep-adm button{border-radius:12px;padding:8px 14px}
+.dra3-fee{display:flex;align-items:center;gap:8px;padding:8px 0;flex-wrap:wrap}.dra3-fee+.dra3-fee{border-top:1px solid #F3F0F8}.dra3-fee b{font-size:13.5px;font-weight:900;color:#1A1033}.dra3-fee span{font-size:12px;font-weight:700;color:#8A83A0}.dra3-fee em{margin-right:auto;font-style:normal;font-size:12px;font-weight:900;border-radius:9px;padding:2px 8px}.dra3-fee em.o{background:#FFF1E6;color:#C2410C}.dra3-fee em.g{background:#E7F8EE;color:#15803D}
+.dra3-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.dra3-btns .prt-bt{margin:0!important;height:48px;border-radius:16px;font-size:14px}
+.dra3-card .paylog{margin:6px 0 0}
+html[data-theme=dark] .dra3-sum.ok,html[data-theme=dark] .dra3-st.ok,html[data-theme=dark] .dra3-p.g{background:#132a1e}html[data-theme=dark] .dra3-sum.due,html[data-theme=dark] .dra3-st.due,html[data-theme=dark] .dra3-p.o{background:#2b1d12}html[data-theme=dark] .dra3-p.r{background:#2e1517}
+html[data-theme=dark] .dra3-tl>div,html[data-theme=dark] .dra3-r,html[data-theme=dark] .dra3-card{background:#221c35;border-color:#2f2745}html[data-theme=dark] .dra3-tl b,html[data-theme=dark] .dra3-m b,html[data-theme=dark] .dra3-ph b,html[data-theme=dark] .dra3-card h4,html[data-theme=dark] .dra3-fee b{color:#eee}
+html[data-theme=dark] .dra3-big b,html[data-theme=dark] .dra3-st b{color:#86efac}html[data-theme=dark] .dra3-m>div i{background:#2d2547;color:#c9c1dd}
 /* v822: ملف الزبون */
 #cuSheet .spds-in{background:#F6F4FA}
 #cuSheet .dv2-hero{position:relative;overflow:hidden;margin:0 -16px;padding:16px 16px 14px;background:#2A0B6B;color:#fff;border-radius:22px 22px 0 0}
@@ -35536,7 +35573,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v824', seen={}, n=0, q=[], t=null;
+  var VER='v825', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35793,7 +35830,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v824', t0=Date.now();
+  var VER='v825', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
