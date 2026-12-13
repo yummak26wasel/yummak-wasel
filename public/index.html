@@ -12122,7 +12122,11 @@ async function ordTesterLoad(){
   catch(e){ window.__ordTester=false }
   try{ paintOrdSoon() }catch(e){}
 }
+/* v835: مدينة بعدها ما بيها محلات (حديثة) — يسجّلون ويتصفحون محلات عانة، بس الطلب مسدود */
+function cityClosed(){ try{ if(me && me.role && me.role!=='customer') return ''; const c=custCity(), raw=shopsAllRaw||[];
+  if(c==='anah' || !CITIES[c] || !raw.length) return ''; return raw.some(sh=>shopCity(sh)===c) ? '' : c }catch(e){ return '' } }
 async function ordGate(){
+  { const cc=cityClosed(); if(cc){ showOrdersSoon(cc); return false } }
   if(ordersOpen()) return true;
   await ordTesterLoad();
   if(ordersOpen()) return true;
@@ -12131,22 +12135,25 @@ async function ordGate(){
   if(ordersOpen()) return true;
   showOrdersSoon(); return false;
 }
-function showOrdersSoon(){
+function showOrdersSoon(cc){
   let v=document.getElementById('ordSoonView');
-  if(!v){ v=document.createElement('div'); v.id='ordSoonView'; v.className='soonv';
-    v.innerHTML=`<div class="sn-in">
+  if(!v){ v=document.createElement('div'); v.id='ordSoonView'; v.className='soonv'; document.body.appendChild(v) }
+  const n=cc&&CITIES[cc]?esc(CITIES[cc].n):'';
+  v.innerHTML=`<div class="sn-in">
       <img src="792707e8.png" alt="" onerror="this.style.display='none'">
       <div class="sn-rk">🚀</div>
-      <h2>الطلبات تبدي قريباً</h2>
-      <p>حسابك جاهز ✓ وتگدر تتصفح المطاعم والمحلات من هسه.<br>أول ما نفتح الطلبات نبلغك بإشعار.</p>
+      <h2>${n?'التوصيل ل'+n+' قريباً':'الطلبات تبدي قريباً'}</h2>
+      <p>${n?'حسابك جاهز ✓ وتگدر تتصفح محلات عانة من هسه.<br>أول ما يبدي التوصيل ل'+n+' نبلغك بإشعار.':'حسابك جاهز ✓ وتگدر تتصفح المطاعم والمحلات من هسه.<br>أول ما نفتح الطلبات نبلغك بإشعار.'}</p>
       <button onclick="document.getElementById('ordSoonView').classList.remove('on')">تمام</button>
     </div>`;
-    document.body.appendChild(v) }
   v.classList.add('on');
 }
 function paintOrdSoon(){
   try{ if(me && window.__ordTesterUid!==uid) ordTesterLoad() }catch(e){}
   const b=document.getElementById('ordSoonBan'); if(!b) return;
+  const _cc=cityClosed();
+  if(_cc){ b.style.display=''; b.dataset.cc=_cc; b.innerHTML='<span>🚀</span><div><b>التوصيل ل'+esc(CITIES[_cc].n)+' قريباً</b><small>تصفّح محلات عانة هسه — وأول ما نبدي عدكم نبلغك.</small></div>'; return }
+  if(b.dataset.cc){ b.dataset.cc=''; b.innerHTML='' }
   const show = !!me && (me.role==='customer' || (typeof shopMode!=='undefined' && shopMode)) && !ordersOpen();
   b.style.display = show ? '' : 'none';
   if(show && !b.innerHTML) b.innerHTML='<span>🚀</span><div><b>الطلبات تبدي قريباً</b><small>حسابك جاهز ✓ — تصفّح هسه، وأول ما نفتح نبلغك.</small></div>';
@@ -12688,6 +12695,7 @@ function applyShops(docs){
   try{ _lmPrep(docs) }catch(e){}   /* v531 */
   shopsAllRaw = docs;
   shops = (me && me.role && me.role!=='customer') ? docs : docs.filter(sh=>shopCity(sh)===custCity());   /* v744: الزبون يشوف محلات مدينته بس */
+  if(!(me && me.role && me.role!=='customer') && !shops.length && custCity()!=='anah') shops = docs.filter(sh=>shopCity(sh)==='anah');   /* v835: مدينة بلا محلات (حديثة) تتصفح محلات عانة — الطلب مسدود بـ ordGate */
   window.__shopsLoaded = true;
   try{ renderCats() }catch(e){}   /* v379: «قريباً» على الأقسام الفاضية */
   try{ if(me && me.role==='customer' && !docs.__cached) shopsCacheSave(docs) }catch(e){}
@@ -35653,7 +35661,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v834', seen={}, n=0, q=[], t=null;
+  var VER='v835', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35910,7 +35918,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v834', t0=Date.now();
+  var VER='v835', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
