@@ -3553,7 +3553,11 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
 .cat-row.cro{padding:13px 15px}
 .cro-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .cro-subs i{font-style:normal;font-size:12px;font-weight:700;color:var(--g);background:#F4F0FB;border-radius:999px;padding:5px 11px;line-height:1.4}
-.cro-subs i u{text-decoration:none;opacity:.55;margin-inline-start:2px}
+.cro-subs i u,.cro-subs button u{text-decoration:none;opacity:.55;margin-inline-start:2px}
+.cro-subs button{font:inherit;font-size:12.5px;font-weight:800;color:var(--g);background:#F4F0FB;border:0;border-radius:999px;padding:7px 12px;line-height:1.4;cursor:pointer}
+.cat-row.cro.go{cursor:pointer}.cat-row.cro.go:active{background:#FAF8FF}
+.cro-go{margin-inline-start:auto;font-size:22px;font-weight:700;color:#B7AED0;padding-inline-start:8px}
+.cro-nav{margin:0 0 12px}
 html[data-theme=dark] .cro-subs i{background:#2a2342;color:#CDBFF5}
 .cat-row.drag{opacity:.75;box-shadow:0 8px 20px rgba(91,43,201,.18);border-color:#C9B8F0}
 .cat-nm{flex:1;min-width:0;text-align:right}
@@ -9773,15 +9777,17 @@ function _stfCats(){ return (me&&me.staff&&Array.isArray(me.staff.cats)&&me.staf
 function _stfCatRO(){ return !!(me && me.staff && me.staff.can_categories!==true && _stfCats()) }
 function _catsROPaint(box){
   const tops=_cTop(myCats), cnt=document.getElementById('catCount');
-  const hp=document.querySelector('#q_cats .stf-hd p'); if(hp) hp.textContent='أقسامك بالمحل — للعرض بس';
+  const hp=document.querySelector('#q_cats .stf-hd p'); if(hp) hp.textContent='أقسامك بالمحل — اضغط القسم تشوف منتجاته';
   const nt=document.querySelector('#q_cats .stf-note'); if(nt) nt.style.display='none';
   if(cnt) cnt.textContent=tops.length;
   if(!tops.length){ box.innerHTML='<div class="stf-empty">ماكو أقسام إلك بعد<br>صاحب المحل يحددها من «الموظفين»</div>'; return }
   const nOf=c=>{ if(!c._ro) return _catCntAll(c.id); const u=new Set(); _cSubs(myCats,c.id).forEach(x=>(_catPids[x.id]||[]).forEach(i=>u.add(i))); return u.size };
-  box.innerHTML=tops.map(c=>{ const subs=_cSubs(myCats,c.id);
-    return `<div class="cat-row cro"><div class="cat-nm"><b>${esc(c.name||'')}</b><span>${nOf(c)} منتج${subs.length?' · '+(subs.length===1?'قسم فرعي واحد':subs.length+' أقسام فرعية'):''}</span>`
-      +(subs.length?`<div class="cro-subs">${subs.map(x=>`<i>${esc(x.name||'')} <u>${_catCntAll(x.id)}</u></i>`).join('')}</div>`:'')
-      +`</div></div>` }).join('');
+  /* v838: عبد — «اريد هاي هيج ترتيب يبين للموظف»: القسم ينفتح ويطلع منتجاته بنفس ترتيب صاحب المحل (صور الأنواع · تعديل · متوفر) */
+  const qq=v=>JSON.stringify(v).replace(/"/g,'&quot;');
+  box.innerHTML=tops.map(c=>{ const subs=_cSubs(myCats,c.id), go=!c._ro;
+    return `<div class="cat-row cro${go?' go':''}"${go?` onclick="catProdsOpen(${qq(c.id)})"`:''}><div class="cat-nm"><b>${esc(c.name||'')}</b><span>${nOf(c)} منتج${subs.length?' · '+(subs.length===1?'قسم فرعي واحد':subs.length+' أقسام فرعية'):''}</span>`
+      +(subs.length?`<div class="cro-subs">${subs.map(x=>`<button type="button" onclick="event.stopPropagation();catProdsOpen(${qq(x.id)})">${esc(x.name||'')} <u>${_catCntAll(x.id)}</u></button>`).join('')}</div>`:'')
+      +`</div>${go?'<span class="cro-go" aria-hidden="true">‹</span>':''}</div>` }).join('');
 }
 function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return;
   const ok=new Set(myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))).map(c=>String(c.id)));
@@ -10226,7 +10232,8 @@ async function catProdsOpen(catId){
 }
 
 function catProdsClose(){
-  if(_cpParent){ const pid=_cpParent.id; _cpParent=null; return catProdsOpen(pid) }   /* v390: من القسم الفرعي نرجع لقسمه */
+  if(_cpParent && !_cpParent._ro){ const pid=_cpParent.id; _cpParent=null; return catProdsOpen(pid) }   /* v390: من القسم الفرعي نرجع لقسمه.  v838: القسم الأب مو للموظف ← نرجع للقائمة */
+  _cpParent=null;
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
   const pg=document.getElementById('q_cats');
   if(pg) pg.classList.add('on');
@@ -10240,8 +10247,12 @@ function cpSubsPaint(){
   const tabs=document.getElementById('cpTabs');
   if(!el && tabs){ el=document.createElement('div'); el.id='cpSubs'; tabs.parentNode.insertBefore(el,tabs) }
   if(!el) return;
-  if(!_cpCat || _cpCat.auto || _cpCat.virtual || !_mkMine()){ el.innerHTML=''; return }
   const q=v=>JSON.stringify(v).replace(/"/g,'&quot;');
+  if(_stfCatRO()){   /* v838: الموظف — أقسامه الفرعية للتنقل بس */
+    const subs=(_cpCat && !_cpParent && !_cpCat.auto && !_cpCat.virtual) ? _cSubs(myCats,_cpCat.id) : [];
+    el.innerHTML=subs.length?`<div class="cro-subs cro-nav">${subs.map(x=>`<button type="button" onclick="catProdsOpen(${q(x.id)})">${esc(x.name||'')} <u>${_catCnt[x.id]||0}</u></button>`).join('')}</div>`:'';
+    return }
+  if(!_cpCat || _cpCat.auto || _cpCat.virtual || !_mkMine()){ el.innerHTML=''; return }
   if(_cpParent){
     const c=_cpCat;
     el.innerHTML=`<div class="cps"><div class="cps-sub">
@@ -10326,11 +10337,13 @@ function catProdsRender(){
   if(t) t.textContent = _cpCat ? (_cpParent ? _cpParent.name+' ← '+_cpCat.name : _cpCat.name) : '';
   try{ cpSubsPaint() }catch(e){ console.warn('cpSubs', e) }
   const rb=document.getElementById('cpRenameBt');
-  if(rb) rb.style.display = (_cpCat&&(_cpCat.auto||_cpCat.virtual)) ? 'none' : '';
+  if(rb) rb.style.display = (_cpCat&&(_cpCat.auto||_cpCat.virtual)) || _stfCatRO() ? 'none' : '';
   if(_cpCat && !_cpCat.auto){ try{ _catRecount() }catch(e){} _cpLinks=_catMemberIds(_cpCat) }
   const inCount=_cpLinks.length;
   const tabs=document.getElementById('cpTabs');
-  if(tabs) tabs.innerHTML = (_cpCat&&_cpCat.virtual) ? `<button class="cp-tab on">بلا تصنيف (${inCount})</button>`
+  if(_stfCatRO()) _cpTab=1;
+  if(tabs) tabs.innerHTML = _stfCatRO() ? `<button class="cp-tab on">المنتجات (${inCount})</button>`
+    : (_cpCat&&_cpCat.virtual) ? `<button class="cp-tab on">بلا تصنيف (${inCount})</button>`
     : (_cpCat&&_cpCat.auto)
     ? `<button class="cp-tab on">الأكثر مبيعاً (${inCount})</button>`
     : `<button class="cp-tab${_cpTab===1?' on':''}" onclick="cpTab(1)">المنتجات (${inCount})</button>`
@@ -10362,6 +10375,7 @@ function cpPaintList(){
     const all=ps.filter(p=>_cpLinks.includes(_cpPid(p))).filter(p=>!q || String(p.name||'').includes(q));
     const list=all.slice(0,CP_MAX);
     const own=_cpCat?String(_cpCat.name||'').trim():'';
+    const RO=_stfCatRO(), ED=!RO || !!(me && me.staff && me.staff.can_products===true);   /* v838: الموظف — تعديل ومتوفر بس (إذا إله «إدارة المنتجات»)، بلا نقل ولا حذف */
     box.innerHTML =
       `<div class="cp-srch">
          <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -10376,15 +10390,15 @@ function cpPaintList(){
           <div class="cp-th">${_cpThumb(p)}</div>
           <div class="cp-nm" onclick="prodFormOpen(${q})" style="cursor:pointer"><b>${esc(p.name||'')}${on?'':` <em class="cp-out">${OUT}</em>`}</b><span>${pPriceLbl(p)}</span>${sub?`<i class="cp-in">${esc(sub)}</i>`:''}</div>
           ${_cpVarStrip(p)}
-          <div class="cp-act">
+          ${ED?`<div class="cp-act${RO?' ro':''}">
             <button type="button" class="cp-b ed" onclick="prodFormOpen(${q})"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20h4l10-10a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6z"/><path d="M14 6.6 17.4 10"/></svg> تعديل</button>
             <button type="button" class="cp-b av ${on?'on':'off'}" onclick="cpAvail(${q})" aria-pressed="${on}"><span class="tg${on?' on':''}" aria-hidden="true"></span> ${on?'متوفر':OUT}</button>
-            <button type="button" class="cp-b mv" onclick="cpMoveOne(${q})"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h14M13 6l6 6-6 6"/></svg> نقل</button>
-            <button type="button" class="cp-b rm" onclick="cpDelOne(${q})" aria-label="حذف المنتج"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg> حذف</button>
-          </div>
+            ${RO?'':`<button type="button" class="cp-b mv" onclick="cpMoveOne(${q})"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h14M13 6l6 6-6 6"/></svg> نقل</button>
+            <button type="button" class="cp-b rm" onclick="cpDelOne(${q})" aria-label="حذف المنتج"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg> حذف</button>`}
+          </div>`:''}
         </div>` }).join('') + (all.length>list.length?`<div class="cp-hint">يطلع أول ${CP_MAX} من ${all.length} — دوّر بالبحث حتى تلگى الباقي</div>`:'')
         : `<div class="stf-empty">${vir?'كل المنتجات بأقسامها ✓':'ماكو منتجات بهذا التصنيف'}</div>`)
-      + (vir ? '' : `<button class="cat-add" onclick="cpGoNewProduct()">
+      + ((vir||RO) ? '' : `<button class="cat-add" onclick="cpGoNewProduct()">
            <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج جديد</button>
          <button class="cp-alt" onclick="cpTab(2)">
            <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h14M13 6l6 6-6 6"/></svg> جيب منتجات من تصنيفات ثانية</button>`);
@@ -35716,7 +35730,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v837', seen={}, n=0, q=[], t=null;
+  var VER='v838', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35973,7 +35987,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v837', t0=Date.now();
+  var VER='v838', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
