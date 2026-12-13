@@ -26640,6 +26640,7 @@ function renderPeople2(fromQ){
 /* v822 (عبد 12/12: «مفروض كل ما اضغط على الزبون يطلعلي تفاصيل شكد طالب وغيرها»): ملف الزبون للإدارة —
    نفس شكل ملف السايق: بطاقة بنفسجية + أرقام + المحلات اللي يطلب منها + آخر الطلبات + عناوينه. من السيرفر (admin_customer_detail) لأن allOrders بس آخر 300 */
 async function openCustOne(id){
+  { const a=document.getElementById('aoSheet'); if(a&&a.classList.contains('ao-top')) aoClose() }   /* v848: جاي من طلب انفتح من ملف الزبون نفسه */
   const sh=_lmSheet('cuSheet'), u=(allUsers||[]).find(x=>(x.uid||x.id)===id)||{};
   sh.innerHTML='<div class="spds-in"><div class="spds-grab"></div><div class="lm-empty">… نحمّل</div></div>'; requestAnimationFrame(()=>sh.classList.add('on'));
   let D; try{ D=await rpc('admin_customer_detail',{p_uid:id}) }catch(e){ sh.classList.remove('on'); return toast(errMsg(e)) }
@@ -26670,7 +26671,7 @@ async function openCustOne(id){
     </div></div>
     ${shops.length?`<div class="cu-sec"><h4>${DVB_I.box} المحلات اللي يطلب منها</h4>${shops.map(x=>`<div class="cu-shop"><div><b>${esc(x.name)}</b><span>${x.n} طلب${x.spent?' · '+money(x.spent)+' د.ع':''}</span></div><i style="--w:${Math.round(x.n/top*100)}%"></i></div>`).join('')}</div>`:''}
     <div class="cu-sec"><h4>${DU.note} آخر الطلبات</h4>${rec.length?rec.map(o=>{ const s=ST[o.status]||['شغّال','b'];
-      return `<div class="cu-o"><div><b>${esc(o.shop||'—')}${o.no?` <small>#${o.no}</small>`:''}</b><span>${ago(o.at)}${o.n_items?' · '+o.n_items+' مادة':''}${o.cancel_reason?' · '+esc(String(o.cancel_reason).slice(0,40)):''}</span></div><div class="cu-or"><b>${money(o.total)}</b><em class="${s[1]}">${s[0]}</em></div></div>` }).join(''):'<div class="cu-none">بعده ما طلب ولا مرة</div>'}</div>
+      return `<div class="cu-o${o.id?' tap':''}"${o.id?` onclick="cuOrdOpen('${esc(String(o.id))}','${o.k==='s'?'s':'o'}')"`:''}><div><b>${esc(o.shop||'—')}${o.no?` <small>#${o.no}</small>`:''}</b><span>${ago(o.at)}${o.n_items?' · '+o.n_items+' مادة':''}${o.cancel_reason?' · '+esc(String(o.cancel_reason).slice(0,40)):''}</span></div><div class="cu-or"><b>${money(o.total)}</b><em class="${s[1]}">${s[0]}</em></div></div>` }).join(''):'<div class="cu-none">بعده ما طلب ولا مرة</div>'}</div>
     ${adr.length?`<div class="cu-sec"><h4>${_cuPin} عناوينه (${adr.length})</h4>${adr.map(a=>`<div class="cu-ad"><b>${esc(a.label||'عنوان')}${a.def?' <small>الأساسي</small>':''}</b><span>${esc([a.building,a.note].filter(Boolean).join(' · ')||'—')}</span></div>`).join('')}</div>`:''}
   </div>`;
 }
@@ -26927,10 +26928,11 @@ function aoSpCard(o){
 }
 /* v742: عبد 5/12 — «اشتريلي: خليني اضغط عليها ويبين الحساب اللي يكتبه السائق، شكد» — تفاصيل طلب اشتريلي (عرض بس) */
 function aoSpOpen(id){
-  const o=(allSpecial||[]).find(x=>String(x.id)===String(id)); if(!o) return;
+  const o=(allSpecial||[]).find(x=>String(x.id)===String(id))||(window.__aoSX||{})[id]; if(!o) return;
   let sh=document.getElementById('aoSheet');
   if(!sh){ sh=document.createElement('div'); sh.id='aoSheet'; sh.onclick=e=>{ if(e.target===sh) aoClose() };
     sh.innerHTML='<div class="aobox" id="aoBox"></div>'; document.body.appendChild(sh) }
+  sh.classList.remove('ao-top');
   sh.dataset.oid='';
   const n=v=>Number(v||0).toLocaleString();
   const tm=v=>{ const t=_anyTs(v); return t?new Date(t).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'' };
@@ -27064,7 +27066,7 @@ function renderAOrders(){
   const more=_all.length>list.length?`<button type="button" class="aomore" onclick="window._aoLim=(window._aoLim||60)+60;renderAOrders()">عرض ${Math.min(60,_all.length-list.length)} طلب بعد (${_all.length-list.length} باقي)</button>`:'';   /* v445: قبل يوكف عند 60 بدون ما يگول */
   box.innerHTML=(_aoGroup(_all,list,x=>x.sp?aoSpCard(x.o):aoCard(x.o)) || '<div class="pg-empty">ما بيه طلبات</div>')+more+note;
 }
-function aoClose(){ const sh=document.getElementById('aoSheet'); if(sh) sh.classList.remove('on') }
+function aoClose(){ const sh=document.getElementById('aoSheet'); if(sh){ sh.classList.remove('on'); sh.classList.remove('ao-top') } }
 const AO_IC={shop:'<path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v7.5h13V12"/><path d="M10 19.5v-4h4v4"/>',
   user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1-3.6 3.8-5.4 7.2-5.4s6.2 1.8 7.2 5.4"/>',
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -27075,11 +27077,24 @@ function _aoAv(img,k){
   if(img) return `<span class="aoav aoav-${k} ph"><img src="${esc(img)}" alt="" loading="lazy" onerror="_aoAvErr(this,'${k}')"></span>`;
   return `<span class="aoav aoav-${k}">${_aoIc(k)}</span>`;
 }
+/* v848 (عبد 14/12 «مفروض من اضغط على طلب اشوف فاتورة تطلعلي»): ملف الزبون ← الضغط على طلب يفتح ورقته (فاتورته) فوگ الملف.
+   الطلب القديم (مو من آخر 300) نجيبه من السيرفر ونحفظه بـ __aoX بس — ما نخلطه ويا قائمة الطلبات */
+async function cuOrdOpen(id,k){
+  const sp=k==='s', L=sp?(allSpecial||[]):(allOrders||[]);
+  if(!L.some(x=>String(x.id)===String(id)) && !((sp?window.__aoSX:window.__aoX)||{})[id]){
+    try{ const d=await db.collection(sp?'specialOrders':'orders').doc(id).get(); if(!(d&&d.exists)) return toast('ما لگيت الطلب');
+      const M=sp?(window.__aoSX=window.__aoSX||{}):(window.__aoX=window.__aoX||{}); M[id]={...d.data(), id:d.id} }
+    catch(e){ return toast(errMsg(e)) }
+  }
+  sp?aoSpOpen(id):aoOpen(id);
+  const sh=document.getElementById('aoSheet'); if(sh) sh.classList.add('ao-top');
+}
 function aoOpen(id){
-  const o=(allOrders||[]).find(x=>String(x.id)===String(id)); if(!o) return;
+  const o=(allOrders||[]).find(x=>String(x.id)===String(id))||(window.__aoX||{})[id]; if(!o) return;
   let sh=document.getElementById('aoSheet');
   if(!sh){ sh=document.createElement('div'); sh.id='aoSheet'; sh.onclick=e=>{ if(e.target===sh) aoClose() };
     sh.innerHTML='<div class="aobox" id="aoBox"></div>'; document.body.appendChild(sh) }
+  sh.classList.remove('ao-top');
   const n=v=>Number(v||0).toLocaleString();
   const t=_anyTs(o.created_at)||_anyTs(o.createdAt);
   const tel=(ph,lbl)=>ph?`<span class="aoacts"><a class="aocall aowa" href="https://wa.me/${dvbWa(ph)}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg></a><a class="aocall" href="tel:${esc(ph)}" aria-label="${lbl}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5B1FC8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 6.5 6.5l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg></a></span>`:'';   /* v610: عبد — واتساب جنب الاتصال */
@@ -35626,6 +35641,9 @@ html[data-theme=dark] .ao-dt{background:#16233a;color:#93c5fd}html[data-theme=da
 #aoSheet .aorow.aocus{cursor:pointer;border-radius:16px;transition:background .15s}#aoSheet .aorow.aocus:active{background:#F4F0FF}
 #cuSheet{z-index:9600}
 .aocus-go{font-style:normal;font-size:11.5px;font-weight:800;color:#6D28D9;background:#F1EEFB;border-radius:999px;padding:2px 9px;margin-inline-start:8px;vertical-align:middle;white-space:nowrap}
+/* v848: طلبات ملف الزبون تنفتح */
+#aoSheet.ao-top{z-index:9700}
+.cu-o.tap{cursor:pointer;border-radius:14px;transition:background .15s}.cu-o.tap:active{background:#F4F0FF}
 /* v846: المحادثة بورقة الطلب بالإدارة */
 .aoch{margin:14px 0 4px;background:#fff;border:1px solid #EEEAF7;border-radius:20px;padding:12px}
 .aoch-0{display:flex;align-items:center;gap:8px;justify-content:center;color:#8D88A6;font-size:13px;font-weight:800;background:#FAF9FD}
@@ -35942,7 +35960,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v848', seen={}, n=0, q=[], t=null;
+  var VER='v849', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36199,7 +36217,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v848', t0=Date.now();
+  var VER='v849', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
