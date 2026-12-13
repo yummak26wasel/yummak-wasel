@@ -8984,6 +8984,21 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
 let myFare = null, fareBusy = false;
 
 function fareNow(){ return Number(myFare || SET.deliveryFee || 1250) }
+/* v844: عبد 14/12 — «ليش خط مستقيم تره ماكو هيج شي»: برّا المدينة الأجرة بالشارع من المحل لبيت الزبون (calc_fare_shop).
+   داخل المدينة تبقى الأساسية — ما نسأل السيرفر. نفس الحساب بالسيرفر (fix_order) فالسلة = اللي ينحسب */
+const _fareSh={};
+function _fareShK(sid){ return sid+'|'+Number(me.loc.lat).toFixed(5)+','+Number(me.loc.lng).toFixed(5) }
+function fareShopPeek(sid){ try{ if(!sid||!me||!me.loc||!me.loc.lat||!myFare||myFare<=1000) return fareNow(); const v=_fareSh[_fareShK(sid)]; return v?v:fareNow() }catch(e){ return fareNow() } }
+function fareShop(sid){
+  const f=fareNow();
+  try{ if(!sid||!me||!me.loc||!me.loc.lat||!myFare||myFare<=1000) return f }catch(e){ return f }
+  const k=_fareShK(sid); if(_fareSh[k]!=null) return _fareSh[k]||f;
+  _fareSh[k]=0;
+  rpc('calc_fare_shop',{p_shop:sid,p_lat:me.loc.lat,p_lng:me.loc.lng}).then(v=>{ _fareSh[k]=Number(v)||f;
+    try{ renderCart() }catch(e){} try{ if(document.getElementById('p_checkout').classList.contains('on')) renderCheckout() }catch(e){} try{ renderShops() }catch(e){}
+  }).catch(()=>{ _fareSh[k]=f });
+  return f;
+}
 /* v734: عبد 5/12 — الطلب الچبير أجرته أكثر (فوگ أجرة المسافة، الزيادة للسايق): 75,000 ← +500 · 100,000 ← +1,000 · 200,000 ← +1,500 (settings.dlvBig؛ نفس السيرفر dlv_big_add) */
 function dlvBigAdd(sub){ const b=SET&&SET.dlvBig; if(!Array.isArray(b)) return 0; const t=Number(sub)||0; let a=0, f=-1; b.forEach(x=>{ const fr=Number(x&&x.from)||0; if(fr>0&&t>=fr&&fr>f){ f=fr; a=Number(x.add)||0 } }); return Math.max(0,Math.round(a)) }
 
@@ -14496,7 +14511,7 @@ function shopRowHTML(s){
   const sub=[SEC_ONE[shopSec(s)]||'', tag].filter(Boolean).filter((x,i,A)=>A.indexOf(x)===i).join(' · ');
   const st=shopSoon(s)?'قريباً':(typeof nextOpenTxt==='function'?nextOpenTxt(s):'مغلق');
   const rate=(rt&&rt.cnt>=5)?`<span class="r">${SR_STAR}${rt.avg.toFixed(1)}<small>(${rt.cnt})</small></span>`:'<span class="r n">جديد</span>';
-  const fee=off==='توصيل مجاني'?'<span class="f free">توصيل مجاني</span>':`<span class="f">توصيل ${Number(fareNow()||0).toLocaleString('en-US')}</span>`;
+  const fee=off==='توصيل مجاني'?'<span class="f free">توصيل مجاني</span>':`<span class="f">توصيل ${Number(fareShopPeek(s&&s.id)||0).toLocaleString('en-US')}</span>`;
   const ic='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg>';
   return `<div class="sr-card${op?'':' off'}" role="button" tabindex="0" onclick="openShop('${s.id}')">
     <span class="sr-logo">${s.img?`<img loading="lazy" decoding="async" src="${sImg(s.img)}" alt="">`:ic}${(off&&off!=='توصيل مجاني')?`<em class="sr-off">${esc(off)}</em>`:''}</span>
@@ -14774,6 +14789,7 @@ try{ new MutationObserver(ms=>{ if(LZ.raf) return; for(const m of ms) for(const 
 function openShop(id){
   { const _s=shops.find(s=>s.id===id); if(_s && shopSoon(_s) && !(me && me.role==='admin')){ toast((_s.name||'هذا المحل')+' — قريباً إن شاء الله'); return } }   /* v538 */
   curShop=shops.find(s=>s.id===id); if(!curShop)return;
+  try{ fareShop(id) }catch(e){}   /* v844: أجرة الشارع لهذا المحل تجهز قبل السلة */
   if(curShop.menu_n>0 && _lmHave(curShop)) _lmRefresh(curShop);   /* v531: المنيو المحفوظ يبين فوراً، والجديد يجي بالخلفية إذا تغيّر */
   try{ __imgLite=lzSlowNet() }catch(e){ __imgLite=false }   /* v571 */
   LZ.t0=Date.now(); LZ.sid=String(id).slice(0,8); LZ.cnt=0; LZ.vq=[]; LZ.bg=[]; LZ.rt=[]; LZ.gen++; LZ.run=0; LZ.slow=0;   /* v514: كل محل يبدي بعدّاد نظيف */
@@ -15787,7 +15803,7 @@ async function promoRefresh(force){
 }
 function promoNow(){ return (_pv.key===_pvKey() && _pv.res && _pv.res.ok) ? _pv.res : null }
 function billCalc(sub){
-  const p=promoNow(), svc=svcFee(sub), dlv=fareNow()+dlvBigAdd(sub);
+  const p=promoNow(), svc=svcFee(sub), dlv=fareShop(cart&&cart[0]&&cart[0].shopId)+dlvBigAdd(sub);
   const disc=p?Number(p.discount||0):0, freeD=!!(p&&p.free_delivery);
   const dlvPay=freeD?0:dlv;
   return {sub,svc,dlv,dlvPay,disc,freeD,p,tot:sub-disc+svc+dlvPay,saved:disc+(freeD?dlv:0)};
@@ -15833,7 +15849,7 @@ function _promoEst(o){
   const sub=cartSub();
   if(o.kind==='percent'){ let d=Math.round(sub*Number(o.value||0)/100); if(o.max_discount) d=Math.min(d,Number(o.max_discount)); return d }
   if(o.kind==='fixed') return Math.min(Number(o.value||0),sub);
-  if(o.kind==='free_delivery') return fareNow()+dlvBigAdd(sub);
+  if(o.kind==='free_delivery') return fareShop(cart&&cart[0]&&cart[0].shopId)+dlvBigAdd(sub);
   return 0;
 }
 function promoRepaint(){
@@ -17688,7 +17704,7 @@ function rxMineCard(r){
   const [stT,stC]=RX_ST[r.status]||['',''];
   let mid='';
   if(r.status==='quoted'){
-    const K=_rxKeep[r.id]||{}, sub=_rxSubKeep(r), dlv=fareNow()+dlvBigAdd(sub), svc=svcFee(sub);
+    const K=_rxKeep[r.id]||{}, sub=_rxSubKeep(r), dlv=fareShop(r.shop_id||r.shopId)+dlvBigAdd(sub), svc=svcFee(sub);
     mid=`<div class="rx-q"><div class="rx-qh">الصيدلية كتبت:</div>${(r.quote||[]).map((x,i)=>{ const n=i+1, pr=`<b>${_rxN(Number(x.price)*Number(x.qty||1))}</b>`, nm=`${esc(x.name)}${Number(x.qty)>1?` <em>×${x.qty}</em>`:''}`;
         if(!x.alt) return `<div class="rx-ql"><span>${nm}</span>${pr}</div>`;
         return `<div class="rx-alt ${K[n]===false?'off':''}"><div class="rx-ql"><span><i class="rx-tg">بديل عن «${esc(x.alt)}»</i>${nm}</span>${pr}</div><div class="rx-seg"><button type="button" class="${K[n]===true?'on':''}" onclick="rxKeep('${r.id}',${n},true)">أريده</button><button type="button" class="${K[n]===false?'on n':''}" onclick="rxKeep('${r.id}',${n},false)">ما أريده</button></div></div>` }).join('')}
@@ -35926,7 +35942,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v847', seen={}, n=0, q=[], t=null;
+  var VER='v848', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36183,7 +36199,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v847', t0=Date.now();
+  var VER='v848', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
