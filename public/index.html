@@ -14057,7 +14057,7 @@ function renderHomeLoc(){
   try{ heroGreeting() }catch(e){}
   const a=document.getElementById('homeAddr'), card=document.querySelector('#p_home .hcard');
   const ok=hasLoc();
-  if(a) a.textContent = ok ? (me.addr||'عانة – الأنبار') : 'ما حددت موقعك بعد';
+  if(a) a.textContent = ok ? (me.addr||(((CITIES[custCity()]||{}).n||'عانة')+' – الأنبار')) : 'ما حددت موقعك بعد';   /* v836: زبون حديثة ما ينكتبله «عانة» */
   if(card){
     card.classList.toggle('need',!ok);
     const l1=card.querySelector('.hc-l'), chg=card.querySelector('.hc-btn');
@@ -35661,7 +35661,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v835', seen={}, n=0, q=[], t=null;
+  var VER='v836', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35918,7 +35918,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v835', t0=Date.now();
+  var VER='v836', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
