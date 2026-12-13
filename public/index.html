@@ -3550,13 +3550,12 @@ button:not(:disabled):active,.rcard:active,.mrow:active,.cat2:active,.daychip:ac
 .cat-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #EFECF7;
   border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(22,32,92,.04)}
 .cat-row.hid{opacity:.6}
-.cat-row.cro{padding:13px 15px}
+.cat-row.cro{padding:13px 15px}.cat-row.cro.go{padding:12px}.cat-row.cro .cat-img{cursor:inherit}.cat-img .cat-l{color:#A08BDF}
 .cro-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .cro-subs i{font-style:normal;font-size:12px;font-weight:700;color:var(--g);background:#F4F0FB;border-radius:999px;padding:5px 11px;line-height:1.4}
 .cro-subs i u,.cro-subs button u{text-decoration:none;opacity:.55;margin-inline-start:2px}
 .cro-subs button{font:inherit;font-size:12.5px;font-weight:800;color:var(--g);background:#F4F0FB;border:0;border-radius:999px;padding:7px 12px;line-height:1.4;cursor:pointer}
 .cat-row.cro.go{cursor:pointer}.cat-row.cro.go:active{background:#FAF8FF}
-.cro-go{margin-inline-start:auto;font-size:22px;font-weight:700;color:#B7AED0;padding-inline-start:8px}
 .cro-nav{margin:0 0 12px}
 html[data-theme=dark] .cro-subs i{background:#2a2342;color:#CDBFF5}
 .cat-row.drag{opacity:.75;box-shadow:0 8px 20px rgba(91,43,201,.18);border-color:#C9B8F0}
@@ -9782,12 +9781,19 @@ function _catsROPaint(box){
   if(cnt) cnt.textContent=tops.length;
   if(!tops.length){ box.innerHTML='<div class="stf-empty">ماكو أقسام إلك بعد<br>صاحب المحل يحددها من «الموظفين»</div>'; return }
   const nOf=c=>{ if(!c._ro) return _catCntAll(c.id); const u=new Set(); _cSubs(myCats,c.id).forEach(x=>(_catPids[x.id]||[]).forEach(i=>u.add(i))); return u.size };
-  /* v838: عبد — «اريد هاي هيج ترتيب يبين للموظف»: القسم ينفتح ويطلع منتجاته بنفس ترتيب صاحب المحل (صور الأنواع · تعديل · متوفر) */
+  /* v838: عبد — «اريد هاي هيج ترتيب يبين للموظف»: القسم ينفتح ويطلع منتجاته بنفس ترتيب صاحب المحل.
+     v839: «تصنيفات هم اريدها تطلع هيج» — نفس كروت صاحب المحل (صورة · اسم · عدد)، بلا تعديل ولا حذف ولا سحب.
+     القسم الأب اللي مو إله (عنده قسمه الفرعي بس) ينعرض قسمه الفرعي كرت لحاله */
   const qq=v=>JSON.stringify(v).replace(/"/g,'&quot;');
-  box.innerHTML=tops.map(c=>{ const subs=_cSubs(myCats,c.id), go=!c._ro;
-    return `<div class="cat-row cro${go?' go':''}"${go?` onclick="catProdsOpen(${qq(c.id)})"`:''}><div class="cat-nm"><b>${esc(c.name||'')}</b><span>${nOf(c)} منتج${subs.length?' · '+(subs.length===1?'قسم فرعي واحد':subs.length+' أقسام فرعية'):''}</span>`
-      +(subs.length?`<div class="cro-subs">${subs.map(x=>`<button type="button" onclick="event.stopPropagation();catProdsOpen(${qq(x.id)})">${esc(x.name||'')} <u>${_catCntAll(x.id)}</u></button>`).join('')}</div>`:'')
-      +`</div>${go?'<span class="cro-go" aria-hidden="true">‹</span>':''}</div>` }).join('');
+  const rows=[]; tops.forEach(c=>{ if(!c._ro) rows.push({c,up:''}); else _cSubs(myCats,c.id).forEach(x=>rows.push({c:x,up:c.name||''})) });
+  if(cnt) cnt.textContent=rows.length;
+  const GO='<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg>';
+  box.innerHTML=rows.map(({c,up})=>{ const ns=up?0:_cSubs(myCats,c.id).length, q=qq(c.id);
+    return `<div class="cat-row cro go" onclick="catProdsOpen(${q})">
+      ${_mkMine()?`<span class="cat-img${c.img?' has':''}" aria-hidden="true">${c.img?`<img loading="lazy" src="${esc(c.img)}" alt="">`:'<svg class="cat-l" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>'}</span>`:''}
+      <div class="cat-nm"><b>${esc(c.name||'')}</b><span>${up?esc(up)+' ← ':''}${up?_catCntAll(c.id):nOf(c)} منتج${ns?' · '+ns+' أقسام فرعية':''}</span></div>
+      <span class="cat-ic ed" aria-hidden="true">${GO}</span>
+    </div>` }).join('');
 }
 function _stfCatFilter(){ const S=_stfCats(); if(!S||!Array.isArray(myCats)) return;
   const ok=new Set(myCats.filter(c=>S.includes(String(c.id))||(c.parent_id&&S.includes(String(c.parent_id)))).map(c=>String(c.id)));
@@ -35730,7 +35736,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v838', seen={}, n=0, q=[], t=null;
+  var VER='v839', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35987,7 +35993,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v838', t0=Date.now();
+  var VER='v839', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
