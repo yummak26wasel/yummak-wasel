@@ -26369,6 +26369,15 @@ function renderAdmin(){
 /* ═══ v181 انضمام + المشتركين بستايل جديد + حذف آمن ═══ */
 let pQ='', pSub='ok';   /* v743: عبد 5/12 — المقبولين والمنتظرين كلٌّ بقسم */
 const _notDeleted = x => !x.deleted_at;
+async function restoreShop(id){   /* v842 */
+  const sh=(allShops||[]).find(x=>x.id===id);
+  const yes=await askConfirm('ترجّع «'+esc((sh&&sh.name)||'المحل')+'»؟<div style="margin-top:6px;font-size:13px">حساب صاحبه ينفتح ويگدر يدخل. المحل يرجع مثل ما جان، بس يبقى مسكّر لحد ما صاحبه يفتحه.</div>',{title:'ترجيع المحل',ok:'إي، رجّعه'});
+  if(!yes) return;
+  try{ const r=await rpc('admin_restore_shop',{p_shop:id});
+    if(sh){ sh.deleted_at=null; sh.self_del_at=null }
+    toast(String(r).indexOf('pending')>-1?'رجع ✓ — هسه بطلبات المحلات، وافق عليه حتى يطلع للزبائن':'رجع ✓ — صاحبه يگدر يدخل ويفتح المحل'); renderAdmin() }
+  catch(e){ toast('ما رجع: '+errMsg(e)) }
+}
 function _jd(x){ const t=_anyTs(x.created_at)||_anyTs(x.createdAt); return t||0 }
 function _jdTxt(x,pre){ const t=_jd(x); if(!t) return ''; const d=Math.floor((Date.now()-t)/86400000);
   return (pre||'انضم')+' '+new Date(t).toLocaleDateString('ar-IQ',{day:'numeric',month:'long',year:'numeric'})+(d<=0?' · اليوم':d===1?' · أمس':d<31?' · قبل '+d+' يوم':'') }
@@ -26393,7 +26402,9 @@ function renderJoin2(){
   const rjS=(allShops||[]).filter(x=>_notDeleted(x)&&x.approved!==true&&x.rejected_at), rjD=(allUsers||[]).filter(u=>_notDeleted(u)&&u.role==='driver'&&u.approved!==true&&u.rejected_at);
   try{ bnPendLoad() }catch(e){}   /* v384: بنرات تنتظر موافقتك */
   const _nb=(_bnPend||[]).length;
-  const jb=document.getElementById('joinCnt'); if(jb){ const n=ps.length+pd.length+_nb; jb.style.display=n?'flex':'none'; jb.textContent=n }
+  /* v842: عبد — «مفروض تصير موافقتي قبل الحذف» ← طلبات حذف: محل حذف حسابه بآخر 7 أيام — يتصل بيه ويرجّعه بضغطة */
+  const dr=(allShops||[]).filter(x=>x.self_del_at && x.deleted_at && Date.now()-_anyTs(x.self_del_at)<7*864e5).sort((a,b)=>_anyTs(b.self_del_at)-_anyTs(a.self_del_at));
+  const jb=document.getElementById('joinCnt'); if(jb){ const n=ps.length+pd.length+_nb+dr.length; jb.style.display=n?'flex':'none'; jb.textContent=n }
   const card=(o)=>`<div class="jc">
       <div class="jc-h">${_av(o.img,o.name)}<div class="t"><b>${esc(o.name||'—')}</b><span>${o.sub}</span></div><em class="pill ${o.tag[1]}">${o.tag[0]}</em></div>
       ${o.jd?`<div class="jd">🗓️ ${o.jd}</div>`:''}
@@ -26422,7 +26433,14 @@ function renderJoin2(){
     .filter(x=>x.k===(joinFil==='shop'?'shop':'driver'))
     .sort((a,b)=>String(b.t).localeCompare(String(a.t)));
   const rjHtml=rjAll.length?`<details class="rj-list"><summary>المرفوضين (${rjAll.length}) ‹</summary>${rjAll.map(x=>`<div class="rj-row"><div><b>${x.k==='shop'?'🏪':'🛵'} ${esc(x.n||'—')}</b><span>${esc(x.r||'')}${x.f?' · نهائي':''}</span></div><button type="button" onclick="unReject('${x.k}','${x.id}')">تراجع</button></div>`).join('')}</details>`:'';
-  box.innerHTML=`<div class="pg-h"><h2>طلبات الانضمام</h2><span>${ps.length+pd.length+_nb} ينتظر موافقتك</span></div>` + seg
+  const TEL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8h3.1l1.6 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.6v3.1a1.9 1.9 0 0 1-2.1 1.9C10.9 19 5 13.1 4.3 5.9a1.9 1.9 0 0 1 1.9-2.1z"/></svg>',
+        WA='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M8.9 9.5c.6 2.6 3.2 5.2 5.8 5.8l1.2-1.4 2 .9v1.6c-3.6.5-8.1-4-9.6-7.6h1.6l1 2z"/></svg>';
+  const drHtml=(dr.length && joinFil!=='banner')?`<div class="jdel"><div class="jdel-h"><b>طلبات حذف (${dr.length})</b><span>محلات حذفت حسابها بنفسها. المحل مخفي عن الزبائن — اتصل بيه، وإذا يريد يرجع اضغط «رجّعه»</span></div>
+    ${dr.map(sh=>{ const left=Math.max(1,Math.ceil((7*864e5-(Date.now()-_anyTs(sh.self_del_at)))/864e5));
+      return `<div class="jdel-r"><div class="t"><b>${esc(sh.name||'—')}</b><span>حذف حسابه ${_agoTx(sh.self_del_at)} · يصير نهائي بعد ${left===1?'يوم':left+' أيام'}</span></div>
+      <div class="jc-a"><button class="ok" onclick="restoreShop('${sh.id}')">رجّعه</button>
+      ${sh.phone?`<a class="ic" href="tel:${esc(sh.phone)}" aria-label="اتصال">${TEL}</a><a class="ic wa" href="https://wa.me/${dvbWa(sh.phone)}" target="_blank" rel="noopener" aria-label="واتساب">${WA}</a>`:''}</div></div>` }).join('')}</div>`:'';
+  box.innerHTML=`<div class="pg-h"><h2>طلبات الانضمام</h2><span>${ps.length+pd.length+_nb} ينتظر موافقتك</span></div>` + drHtml + seg
     + (html||`<div class="pg-empty">✓ ماكو ${joinFil==='banner'?'بنرات تنتظر':('طلبات '+(joinFil==='shop'?'محلات':'سواق'))}</div>`) + (joinFil==='banner'?'':rjHtml);
   const t=document.querySelector('#a_join>h3.ttl'); if(t) t.style.display='none';
 }
@@ -34973,6 +34991,13 @@ html[data-theme=dark] .ixm button{background:#2a2440;border-color:#3a3456;color:
 .jc-a .ok{flex:1.3;background:#140d24;color:#fff}.jc-a .no{flex:1;background:#F6F5FA;color:#140d24}
 .ic{width:44px;height:44px;border-radius:13px;border:0;background:#F6F5FA;color:#140d24;display:grid;place-items:center;flex:none;text-decoration:none}
 .ic.del{background:#FEF0EE;color:#D92D20}
+.jdel{background:#FFF7F5;border:1px solid #F7D9D3;border-radius:20px;padding:14px;margin:0 0 14px}
+.jdel-h b{display:block;font-size:15px;font-weight:900;color:#B42318}
+.jdel-h span{display:block;font-size:12.5px;font-weight:600;color:#6B5E66;line-height:1.7;margin-top:3px}
+.jdel-r{background:#fff;border-radius:16px;padding:12px;margin-top:10px}
+.jdel-r .t b{display:block;font-size:14.5px;font-weight:800;color:#140d24}
+.jdel-r .t span{display:block;font-size:12px;font-weight:600;color:#7A7290;margin-top:2px}
+.jdel-r .jc-a{margin-top:10px}
 .seg{display:flex;background:#F2F0F7;border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px 4px;font:inherit;font-weight:800;font-size:13.5px;color:#6b6580;display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button i{font-style:normal;font-size:11px;background:rgba(0,0,0,.06);border-radius:8px;padding:1px 7px}
@@ -35741,7 +35766,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v841', seen={}, n=0, q=[], t=null;
+  var VER='v842', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35998,7 +36023,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v841', t0=Date.now();
+  var VER='v842', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
