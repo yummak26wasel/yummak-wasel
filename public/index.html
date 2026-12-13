@@ -3625,6 +3625,7 @@ html[data-theme=dark] .cro-subs i{background:#2a2342;color:#CDBFF5}
 .cp-th{width:46px;height:46px;border-radius:12px;background:var(--g3);flex:none;overflow:hidden;
   display:flex;align-items:center;justify-content:center;color:#B9AECB}
 .cp-th img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-thb{border:0;padding:0;font:inherit;cursor:zoom-in}   /* v841: عبد — الصورة الرئيسية تنفتح كبيرة من تضغطها */
 .cp-th .wic{width:22px;height:22px}
 .cp-nm{flex:1;min-width:0;text-align:right}
 .cp-nm b{display:block;font-size:14px;font-weight:800;color:var(--txt)}
@@ -10393,7 +10394,7 @@ function cpPaintList(){
         /* v391: تعديل · متوفر/نفذ.  v579: «إزالة» صارت «نقل» — تختار وين تروح (أو «بلا تصنيف») */
         return `
         <div class="cp-row cp-r2${on?'':' out'}">
-          <div class="cp-th">${_cpThumb(p)}</div>
+          ${p.img?`<button type="button" class="cp-th cp-thb" data-src="${esc(p.img)}" data-nm="${esc(p.name||'')}" onclick="imgView(this.dataset.src,this.dataset.nm)" aria-label="كبّر الصورة">${_cpThumb(p)}</button>`:`<div class="cp-th">${_cpThumb(p)}</div>`}
           <div class="cp-nm" onclick="prodFormOpen(${q})" style="cursor:pointer"><b>${esc(p.name||'')}${on?'':` <em class="cp-out">${OUT}</em>`}</b><span>${pPriceLbl(p)}</span>${sub?`<i class="cp-in">${esc(sub)}</i>`:''}</div>
           ${_cpVarStrip(p)}
           ${ED?`<div class="cp-act${RO?' ro':''}">
@@ -35740,7 +35741,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v840', seen={}, n=0, q=[], t=null;
+  var VER='v841', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -35997,7 +35998,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v840', t0=Date.now();
+  var VER='v841', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
