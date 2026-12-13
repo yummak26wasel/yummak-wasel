@@ -10663,7 +10663,7 @@ function prodFormOpen(pid){
   const ds=document.getElementById('pfDesc'); if(ds) ds.value = p ? (p.desc||'') : '';
   _pfImg = p ? (p.img||'') : '';
   prodFormPaintImg();
-  szRows = p && Array.isArray(p.sizes) ? p.sizes.map(z=>({n:z.n,p:z.p,d:z.d||'',img:z.img||'',out:z.out===true})) : []; szLabel=(p&&p.sizeLabel)||''; _szOpen=-1; _szBaseP=p?(Number(p.price)||0):0; szPaint();
+  szRows = p && Array.isArray(p.sizes) ? p.sizes.map(z=>({n:z.n,p:z.p,d:z.d||'',img:z.img||'',out:z.out===true})) : []; szLabel=(p&&p.sizeLabel)||''; window._szOrig=szRows.map(z=>String(z.n).trim()+':'+(parseInt(z.p)||0)).join('|'); _szOpen=-1; _szBaseP=p?(Number(p.price)||0):0; szPaint();
   optRows = p && Array.isArray(p.opts) ? p.opts.map(o=>({n:o.n,p:o.p,img:o.img||''})) : []; renderOpts();
   pfLead = pLead(p); leadPaint();
   pfKg={on:!!pKgW(p), w:(p&&p.w)?String(p.w):''}; kgPaint();   /* v381 */
@@ -20642,7 +20642,16 @@ function szLinkMain(mainVal){
   const v=parseInt(String(mainVal||'').replace(/[^0-9]/g,''))||0, base=_szBaseP;
   if(!(v>0) || !(base>0) || v===base) return;
   const rows=szRows.filter(z=>String(z.n||'').trim());
-  if(rows.length && rows.every(z=>(parseInt(z.p)||0)===base)) rows.forEach(z=>{ z.p=v });
+  if(rows.length && rows.every(z=>(parseInt(z.p)||0)===base)){ rows.forEach(z=>{ z.p=v }); return }
+  /* v847 (عبد 13/12: «ابو حسنين يكلي من يعدل سعر ما يتعدل يرجع نفسه»): الأحجام بأسعار مختلفة (كيلو/نص كيلو/ربع كيلو)
+     جان السعر الفوگ ينتجاهل ويرجع سعر أول حجم. هسه: إذا أول حجم = السعر القديم، نحدّث كل الأحجام ويّاه
+     (الوزن بالكسر من الكيلو، والباقي بنفس النسبة) — مقرّبة لأقرب 250 لفوگ */
+  if(rows.length && (parseInt(rows[0].p)||0)===base && rows.map(z=>String(z.n).trim()+':'+(parseInt(z.p)||0)).join('|')===szRows.filter(z=>String(z.n||'').trim()).map(z=>String(z.n).trim()+':'+(parseInt(z.p)||0)).join('|') && window._szOrig===rows.map(z=>String(z.n).trim()+':'+(parseInt(z.p)||0)).join('|')){
+    const FR={'كيلو':1,'كيلو واحد':1,'نص كيلو':.5,'نصف كيلو':.5,'ربع كيلو':.25,'كيلوين':2,'2 كيلو':2,'3 كيلو':3,'5 كيلو':5};
+    const up=x=>Math.max(250,Math.ceil(x/250)*250), was=rows.map(z=>z.n+' '+(parseInt(z.p)||0));
+    rows.forEach((z,i)=>{ const f=FR[String(z.n).trim()]; z.p = i===0 ? v : (f ? up(v*f) : up((parseInt(z.p)||0)*v/base)) });
+    try{ toast('حدّثت أسعار الأحجام ويّا السعر: '+rows.map(z=>z.n+' '+Number(z.p).toLocaleString('en-US')).join('، ')) }catch(e){}
+  }
 }
 function szUniform(p){ const sz=Array.isArray(p&&p.sizes)?p.sizes.filter(z=>z&&String(z.n||'').trim()):[]; return sz.length>0 && sz.every(z=>Number(z.p)===Number(p.price)) }
 function szToggle(i){ _szOpen=(_szOpen===i)?-1:i; szPaint() }
@@ -21015,7 +21024,7 @@ function editProduct(id){
       b.innerHTML='<div class="ph"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2.8" y="7" width="18.4" height="13" rx="2.4"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.6 7l1.4-2.6h4L15.4 7"/></svg></div><div class="tx">صورة المنتج (اختيارية)</div><div class="sub">اضغط لإضافة صورة</div>'}
   }
   optRows=(p.opts||[]).map(o=>({n:o.n,p:o.p,img:o.img||''})); renderOpts();
-  szRows=(Array.isArray(p.sizes)?p.sizes:[]).map(z=>({n:z.n,p:z.p,d:z.d||'',img:z.img||'',out:z.out===true})); szLabel=p.sizeLabel||''; _szOpen=-1; _szBaseP=Number(p.price)||0; szPaint();
+  szRows=(Array.isArray(p.sizes)?p.sizes:[]).map(z=>({n:z.n,p:z.p,d:z.d||'',img:z.img||'',out:z.out===true})); szLabel=p.sizeLabel||''; window._szOrig=szRows.map(z=>String(z.n).trim()+':'+(parseInt(z.p)||0)).join('|'); _szOpen=-1; _szBaseP=Number(p.price)||0; szPaint();
   pfLead=pLead(p); leadPaint();
   pfKg={on:!!pKgW(p), w:(p&&p.w)?String(p.w):''}; kgPaint();   /* v381 */
   pfWas=(p&&p.was)?String(p.was):''; wasPaint();   /* v384 */
@@ -35917,7 +35926,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v846', seen={}, n=0, q=[], t=null;
+  var VER='v847', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36174,7 +36183,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v846', t0=Date.now();
+  var VER='v847', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
