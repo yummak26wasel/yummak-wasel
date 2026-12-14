@@ -14502,7 +14502,7 @@ function _srOff(s){
   const b=shopBestOffer(s), pct=Number(s.discount||s.discountPercent||0)||b.pct;
   if(pct) return 'خصم '+pct+'%';
   if(b.fix) return 'خصم '+Number(b.fix).toLocaleString('en-US');
-  if(s.freeDelivery||s.free_delivery||b.free) return 'توصيل مجاني';
+  if(s.freeDelivery||s.free_delivery||s.free_dlv||b.free) return 'توصيل مجاني';
   return '';
 }
 function shopRowHTML(s){
@@ -14512,7 +14512,7 @@ function shopRowHTML(s){
   const sub=[SEC_ONE[shopSec(s)]||'', tag].filter(Boolean).filter((x,i,A)=>A.indexOf(x)===i).join(' · ');
   const st=shopSoon(s)?'قريباً':(typeof nextOpenTxt==='function'?nextOpenTxt(s):'مغلق');
   const rate=(rt&&rt.cnt>=5)?`<span class="r">${SR_STAR}${rt.avg.toFixed(1)}<small>(${rt.cnt})</small></span>`:'<span class="r n">جديد</span>';
-  const fee=off==='توصيل مجاني'?'<span class="f free">توصيل مجاني</span>':`<span class="f">توصيل ${Number(fareShopPeek(s&&s.id)||0).toLocaleString('en-US')}</span>`;
+  const fee=(off==='توصيل مجاني'||(s&&s.free_dlv))?'<span class="f free">توصيل مجاني</span>':`<span class="f">توصيل ${Number(fareShopPeek(s&&s.id)||0).toLocaleString('en-US')}</span>`;
   const ic='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9.5h16V10"/><path d="M3 10 5 4.5h14L21 10z"/><path d="M9.5 19.5v-5h5v5"/></svg>';
   return `<div class="sr-card${op?'':' off'}" role="button" tabindex="0" onclick="openShop('${s.id}')">
     <span class="sr-logo">${s.img?`<img loading="lazy" decoding="async" src="${sImg(s.img)}" alt="">`:ic}${(off&&off!=='توصيل مجاني')?`<em class="sr-off">${esc(off)}</em>`:''}</span>
@@ -15803,9 +15803,13 @@ async function promoRefresh(force){
   _pv.res=res; promoRepaint();
 }
 function promoNow(){ return (_pv.key===_pvKey() && _pv.res && _pv.res.ok) ? _pv.res : null }
+/* v851: توصيل مجاني على حساب المحل (shops.free_dlv) — بغداد ماركت. بالطلب تنسجل dlv_shop = الأجرة */
+function shopFreeDlv(sid){ try{ const sh=(shops||[]).find(x=>x.id===sid)||(shopsAllRaw||[]).find(x=>x.id===sid); return !!(sh&&sh.free_dlv) }catch(e){ return false } }
+function dlvShopOf(o){ return Number(o&&(o.dlv_shop||o.dlvShop)||0) }
 function billCalc(sub){
-  const p=promoNow(), svc=svcFee(sub), dlv=fareShop(cart&&cart[0]&&cart[0].shopId)+dlvBigAdd(sub);
-  const disc=p?Number(p.discount||0):0, freeD=!!(p&&p.free_delivery);
+  const sid=cart&&cart[0]&&cart[0].shopId;
+  const p=promoNow(), svc=svcFee(sub), dlv=fareShop(sid)+dlvBigAdd(sub);
+  const disc=p?Number(p.discount||0):0, freeD=!!(p&&p.free_delivery)||shopFreeDlv(sid);
   const dlvPay=freeD?0:dlv;
   return {sub,svc,dlv,dlvPay,disc,freeD,p,tot:sub-disc+svc+dlvPay,saved:disc+(freeD?dlv:0)};
 }
@@ -15932,7 +15936,8 @@ function drvMoneyBox(o){
   }
   const m=drvSplit(o), dw=discWho(o);
   const dnote=dw&&dw.app?`<div class="tb-m-sub dsc-note">🎁 خصم ${N(dw.app)} على حساب <b>التطبيق</b> — تنطي المحل ${N(m.toShop)} بس، والباقي يرجعله من التطبيق. أجرتك ما تنقص.</div>`
-    :(dw&&dw.shop?`<div class="tb-m-sub dsc-note">🏷️ خصم ${N(dw.shop)} على حساب <b>المحل</b> — تنطيه ${N(m.toShop)} بس. أجرتك ما تنقص.</div>`:'');
+    :(dlvShopOf(o)&&dw&&dw.shop===dlvShopOf(o)?`<div class="tb-m-sub dsc-note">🛵 توصيل مجاني على حساب <b>المحل</b> — تنطيه ${N(m.toShop)} بس. أجرتك ${N(o.deliveryFee)} كاملة.</div>`
+    :(dw&&dw.shop?`<div class="tb-m-sub dsc-note">🏷️ خصم ${N(dw.shop)} على حساب <b>المحل</b> — تنطيه ${N(m.toShop)} بس. أجرتك ما تنقص.</div>`:''));
   return `<div class="tb-m"><div class="tb-m-top"><span>تحصّل من الزبون</span><b>${N(m.total)} <small>د.ع</small></b></div>
     <div class="tb-m-3">${col('تسلّمه للمحل',N(m.toShop),m.disc>0?('بعد خصم '+N(m.disc)):'')}${m.app?col(m.com?'للتطبيق':'رسوم الخدمة',N(m.app),m.com?'رسوم الخدمة + عمولتك':'تبقى يمك للتطبيق'):''}${col('أجرتك',N(m.mine+m.comp),m.comp?'توصيل مجاني — التطبيق يعوّضك':'','me')}</div>${dnote}</div>`;
 }
@@ -17572,9 +17577,9 @@ function _renderTrack0(){
     </div>`).join('')}
     <div class="trk-bill">
       <div class="bl"><span>سعر المنتجات</span><b>${Number(o.sub||0).toLocaleString()} د.ع</b></div>
-      <div class="bl"><span>أجرة التوصيل</span><b>${Number(o.deliveryFee||0).toLocaleString()} د.ع</b></div>
+      <div class="bl"><span>أجرة التوصيل</span><b>${dlvShopOf(o)?`<s class="pr-old">${Number(o.deliveryFee||0).toLocaleString()}</s> <span style="color:#16A34A">مجاني</span>`:Number(o.deliveryFee||0).toLocaleString()+' د.ع'}</b></div>
       ${o.serviceFee?`<div class="bl"><span>رسوم الخدمة</span><b>${Number(o.serviceFee).toLocaleString()} د.ع</b></div>`:''}
-      ${o.discount?`<div class="bl"><span>الخصم</span><b style="color:#16A34A">− ${Number(o.discount).toLocaleString()} د.ع</b></div>`:''}
+      ${(Number(o.discount||0)-dlvShopOf(o))>0?`<div class="bl"><span>الخصم</span><b style="color:#16A34A">− ${(Number(o.discount)-dlvShopOf(o)).toLocaleString()} د.ع</b></div>`:''}
       <div class="bl"><span>طريقة الدفع</span><b>نقداً عند الاستلام</b></div>
       <div class="bl tt"><span>المجموع الكلي</span><b>${Number(o.total||0).toLocaleString()} د.ع</b></div>
     </div>
@@ -17988,7 +17993,7 @@ const TRKI=[
         ${(o.items||[]).map(i=>`<div class="oitem"><span>${itNmHTML(i)} × ${i.qty}${itWeighed(i)?' · ⚖️ '+kgTxt(i.aw)+' كغم':''}</span><b>${i.gone?`<s class="itg-n">${itGoneAmt(i).toLocaleString()}</s>`:`${i.kg&&!itWeighed(i)?'≈ ':''}${itLine(i).toLocaleString()}`}</b></div>`).join('')}
         <div class="oitem sep"><span>سعر المنتجات</span><b>${Number(o.sub||0).toLocaleString()}</b></div>
         ${o.serviceFee?`<div class="oitem"><span>رسوم الخدمة</span><b>${Number(o.serviceFee).toLocaleString()}</b></div>`:''}
-        <div class="oitem"><span>أجرة التوصيل</span><b>${Number(o.deliveryFee||SET.deliveryFee).toLocaleString()}</b></div> <div class="oitem tot"><span>المجموع الكلي</span><b>${Number(o.total||0).toLocaleString()} د.ع</b></div> </div>
+        <div class="oitem"><span>أجرة التوصيل</span><b>${dlvShopOf(o)?'مجاني':Number(o.deliveryFee||SET.deliveryFee).toLocaleString()}</b></div> <div class="oitem tot"><span>المجموع الكلي</span><b>${Number(o.total||0).toLocaleString()} د.ع</b></div> </div>
       ${(!done&&o.status!=='rejected'&&o.status!=='cancelled')?`
       <div class="eta">
         <span>${o.scheduled_for&&['pending','accepted'].includes(o.status)?'📅 حجز — يوصلك':'يوصلك الطلب'}</span>
@@ -19640,12 +19645,12 @@ function renderOrdDet(){
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg><span>مجموع الأصناف</span><b>${sub.toLocaleString()} د.ع</b></div>
       <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.6 7h11v9.5h-11z"/><path d="M13.6 10.5h4l2.8 3v3h-6.8z"/><circle cx="6.6" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg><span>رسوم خدمة التوصيل</span><b>${dlv.toLocaleString()} د.ع</b></div>
       ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString();
-        return `<div class="odt-sr"><span>🎁 ${esc(o.offer_title||'خصم')}</span><b style="color:#16A34A">− ${N(dw.d)} د.ع</b></div>` })()}
+        return `<div class="odt-sr"><span>${dlvShopOf(o)&&!o.offer_title?'🛵 توصيل مجاني (عليكم)':'🎁 '+esc(o.offer_title||'خصم')}</span><b style="color:#16A34A">− ${N(dw.d)} د.ع</b></div>` })()}
       <div class="odt-dash"></div>
       <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">الزبون يدفع</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
       ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString(), cash=cashToShop(o);
         return dw.app ? moneySplitHTML(o,'shop')
-          : `<div class="odt-dsc">🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل). السائق ينطيكم ${N(cash)}.</div>` })()}
+          : `<div class="odt-dsc">${dlvShopOf(o)&&!o.offer_title?`🛵 <b>التوصيل المجاني ${N(dlvShopOf(o))} عليكم</b>`:`🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل)`}. السائق ينطيكم ${N(cash)}.</div>` })()}
     </div>
 
     ${o.note?`<div class="odt-note">
@@ -35968,7 +35973,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v850', seen={}, n=0, q=[], t=null;
+  var VER='v851', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36225,7 +36230,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v850', t0=Date.now();
+  var VER='v851', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
