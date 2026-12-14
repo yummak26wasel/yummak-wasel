@@ -10306,6 +10306,16 @@ function cpSubsPaint(){
     ${subs.length?'<div class="cp-hint" style="margin:8px 0 0">📷 حط صورة لكل قسم فرعي. امسك ⇆ واسحب يمين أو يسار حتى ترتّبها — الي يمين يطلع أول للزبون.</div>':''}</div>`;
   catBindDrag('subRows');
 }
+/* v850 (عبد 14/12 فيديو «اكو مشكلة اثناء كتابة»): البحث بالتصنيفات جان يبني الصفحة كلها ويا مربع البحث بكل حرف،
+   فالكيبورد يتسكّر بعد كل حرف. هسه إذا المربع مفتوح (عليه المؤشر) نبدّل اللي حواليه بس ونخليه بمكانه */
+function _cpSetHTML(box, html){
+  const a=document.activeElement, keep=(a&&a.tagName==='INPUT'&&box.contains(a))?a.closest('.cp-srch'):null;
+  if(!keep || keep.parentNode!==box){ box.innerHTML=html; return }
+  const tmp=document.createElement('div'); tmp.innerHTML=html;
+  const nk=tmp.querySelector(':scope > .cp-srch'); if(!nk){ box.innerHTML=html; return }
+  [...box.childNodes].forEach(n=>{ if(n!==keep) n.remove() });
+  let before=true; [...tmp.childNodes].forEach(n=>{ if(n===nk){ before=false; return } if(before) box.insertBefore(n, keep); else box.appendChild(n) });
+}
 function cpSearch1(v){ _cpQ1=String(v||'').trim(); cpPaintList() }
 function cpSearch2(v){ _cpQ2=String(v||'').trim(); cpPaintList() }
 
@@ -10399,7 +10409,7 @@ function cpPaintList(){
     const list=all.slice(0,CP_MAX);
     const own=_cpCat?String(_cpCat.name||'').trim():'';
     const RO=_stfCatRO(), ED=!RO || !!(me && me.staff && me.staff.can_products===true);   /* v838: الموظف — تعديل ومتوفر بس (إذا إله «إدارة المنتجات»)، بلا نقل ولا حذف */
-    box.innerHTML =
+    _cpSetHTML(box,
       `<div class="cp-srch">
          <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
          <input type="text" placeholder="دوّر بمنتجات هذا التصنيف…" value="${esc(q)}" oninput="cpSearch1(this.value)">
@@ -10424,7 +10434,7 @@ function cpPaintList(){
       + ((vir||RO) ? '' : `<button class="cat-add" onclick="cpGoNewProduct()">
            <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج جديد</button>
          <button class="cp-alt" onclick="cpTab(2)">
-           <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h14M13 6l6 6-6 6"/></svg> جيب منتجات من تصنيفات ثانية</button>`);
+           <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h14M13 6l6 6-6 6"/></svg> جيب منتجات من تصنيفات ثانية</button>`));
     return;
   }
 
@@ -10439,7 +10449,7 @@ function cpPaintList(){
   const list=all.slice(0,CP_MAX);
   const allSel=list.length && list.every(p=>_cpSel.includes(_cpPid(p)));
   const nm=esc(_cpCat?_cpCat.name:'');
-  box.innerHTML =
+  _cpSetHTML(box,
     `<div class="cp-hint">اختار المنتجات اللي تريدها بتصنيف <b>«${nm}»</b>. جنب كل منتج مكتوب وين هو هسه.</div>
      <div class="cp-srch">
        <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -10459,7 +10469,7 @@ function cpPaintList(){
     + `<div class="cp-mvbar${_cpSel.length?' on':''}">
          <button class="cat-add" ${_cpSel.length?'':'disabled'} onclick="cpAddSelected(false)">انقلها لـ «${nm}» (${_cpSel.length})</button>
          <button class="cp-alt" ${_cpSel.length?'':'disabled'} onclick="cpAddSelected(true)">خليها بمكانها وتطلع هنا هم</button>
-       </div>`;
+       </div>`);
 }
 const CP_MAX=200;
 function cpSelAll(on){
@@ -35973,7 +35983,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v851', seen={}, n=0, q=[], t=null;
+  var VER='v852', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36230,7 +36240,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v851', t0=Date.now();
+  var VER='v852', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
