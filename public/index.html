@@ -16200,19 +16200,24 @@ async function openDiscOwed(force){
   const _hasDue=Object.keys(dm).length>0, _dd=d=>d?new Date(String(d).slice(0,10)+'T00:00:00').toLocaleDateString('ar-IQ',{day:'numeric',month:'long'}):'';
   rows.forEach(x=>{ const d=dm[x.shop_id]; x._due=_hasDue?Number((d&&d.due_now)||0):Math.max(0,Number(x.remaining||0)); x._cur=d?Number(d.cur_amount||0):0; x._curEnd=d?d.cur_end:null });
   const due=rows.reduce((a,x)=>a+x._due,0);
-  box.innerHTML=`<div class="dco-list">
-    <div class="dco-sum"><span>مجموع اللي تطلبه المطاعم هسه</span><b>${due.toLocaleString()} د.ع</b></div>
-    ${rows.length?rows.map(x=>{const rem=x._due, nm=esc(String(x.shop_name||'').replace(/'/g,''));   /* v629: عبد 30/11 — «ممرتبة» — كل محل بطاقة: الاسم وحالته، وتحته الأرقام */
-      const act=Number(x.pending)>0?'<span class="dc2-st w">⏳ بانتظار تأكيد المطعم</span>':(rem>0?`<button class="dc2-pay" onclick="payDiscOwed('${x.shop_id}',${rem},'${nm}')">سدّدت</button>`:(x._cur>0?'<span class="dc2-st w">⏳ الفترة ماشية</span>':'<span class="dc2-st ok">✓ خالص</span>'));
-      return `<div class="dc2">
-      <div class="dc2-h"><b>${esc(x.shop_name||'محل')}</b>${act}</div>
-      <div class="dc2-m">${Number(x.orders_count||0)} طلب بخصم · المجموع ${Number(x.total||0).toLocaleString()} · مسدّد ${Number(x.paid||0).toLocaleString()}</div>
-      <div class="dc2-k">
-        <div class="dc2-c${rem>0?' on':''}"><span>يطلب هسه</span><b>${rem.toLocaleString()} د.ع</b></div>
-        ${x._cur>0?`<div class="dc2-c cur"><span>الفترة الماشية</span><b>${x._cur.toLocaleString()} د.ع</b><em>تنسدد بعد ${_dd(x._curEnd)}</em></div>`:''}
+  /* v874: عبد 15/12 — «شكل الكروت مو احترافي» ← «مثل القديم بس مرتب» وبألوان التطبيق (اختار الشكل هـ):
+     لوگو المطعم + الاسم + زر «سدّدت»، مربعين (يطلب هسه بنفسجي غامج / الفترة الماشية فاتح)، وتحت المجموع والمسدّد والكشوفات */
+  const _shL=(typeof allShops!=='undefined'?allShops:[])||[], _f=v=>Number(v||0).toLocaleString();
+  const _lg=x=>{ const sh=_shL.find(y=>String(y.id)===String(x.shop_id))||{}, im=sh.img||sh.image_url||sh.logo||'';
+    const ch=esc(String(x.shop_name||'م').replace(/^(مطعم|مطاعم|افران|أفران|كافيه)\s+/,'').trim().charAt(0).toUpperCase()||'م');
+    return im?`<span class="dx-av"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${ch}'"></span>`:`<span class="dx-av">${ch}</span>` };
+  box.innerHTML=`<div class="dx-wrap">
+    <div class="dx-sum"><span>مجموع اللي تطلبه المطاعم هسه</span><b>${_f(due)}<small>د.ع</small></b></div>
+    ${rows.length?rows.map(x=>{const rem=x._due, nm=esc(String(x.shop_name||'').replace(/'/g,''));
+      const act=Number(x.pending)>0?'<span class="dx-st w">⏳ بانتظار تأكيد المطعم</span>':(rem>0?`<button class="dx-pay" onclick="payDiscOwed('${x.shop_id}',${rem},'${nm}')">سدّدت</button>`:(x._cur>0?`<span class="dx-st">⏳ ينتظر ${esc(_dd(x._curEnd))}</span>`:'<span class="dx-st ok">✓ خالص</span>'));
+      return `<div class="dx">
+      <div class="dx-h">${_lg(x)}<div class="dx-n"><b>${esc(x.shop_name||'محل')}</b><span>${Number(x.orders_count||0)} طلب بخصم</span></div>${act}</div>
+      <div class="dx-k">
+        <div class="dx-c ${rem>0?'now':'zero'}"><span>يطلب هسه</span><b>${_f(rem)}<small>د.ع</small></b></div>
+        <div class="dx-c${x._cur>0?'':' zero'}"><span>الفترة الماشية</span><b>${_f(x._cur)}<small>د.ع</small></b>${x._cur>0&&x._curEnd?`<em>تنسدد بعد ${esc(_dd(x._curEnd))}</em>`:''}</div>
       </div>
-      ${(Number(x.paid)>0||Number(x.pending)>0)?`<a class="dco-sl" onclick="stmtList('disc','${x.shop_id}','${nm}')">📄 الكشوفات</a>`:''}
-    </div>`}).join(''):'<div class="dco-empty">ماكو خصومات على التطبيق لحد هسه</div>'}
+      <div class="dx-f"><span>المجموع <b>${_f(x.total)}</b> · مسدّد <b>${_f(x.paid)}</b>${Number(x.pending)>0?` · ينتظر تأكيد <b>${_f(x.pending)}</b>`:''}</span>${(Number(x.paid)>0||Number(x.pending)>0)?`<a onclick="stmtList('disc','${x.shop_id}','${nm}')">📄 الكشوفات</a>`:''}</div>
+    </div>`}).join(''):'<div class="dx-empty">ماكو خصومات على التطبيق لحد هسه</div>'}
   </div>`;
   finShow('aDiscOwed');
 }
@@ -33564,6 +33569,33 @@ html[data-theme=dark] .pr-tk-bd,html[data-theme=dark] .pr-tk.auto .pr-tk-bd{back
 .dco-row .ok{font-size:12px;font-weight:800;color:#15803D}
 .dco-empty{text-align:center;color:#8A82A0;font-size:13px;padding:16px 0}
 .dc2{padding:12px 0;border-bottom:1px solid #F2F0F7}.dc2:last-child{border-bottom:0}
+/* v874: تعويض الخصومات — بطاقة لكل مطعم (مثل القديم بس مرتب، بنفسجي التطبيق) */
+.dx-wrap{margin:-2px 0 12px}
+.dx-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #ECE7F7;border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.dx-sum span{font-size:13px;font-weight:800;color:#6B6480}
+.dx-sum b{font-size:21px;font-weight:900;color:#5B2BC9;white-space:nowrap}.dx-sum b small{font-size:12px;font-weight:800;color:#9C88D8;margin-inline-start:3px}
+.dx{background:#fff;border:1px solid #ECE7F7;border-radius:20px;padding:14px;margin-bottom:10px}
+.dx-h{display:flex;align-items:center;gap:11px}
+.dx-av{flex:none;width:44px;height:44px;border-radius:14px;background:#F3EFFD;color:#5B2BC9;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;overflow:hidden;border:1px solid #EEE9F8}
+.dx-av img{width:100%;height:100%;object-fit:cover;display:block}
+.dx-n{flex:1;min-width:0}.dx-n b{display:block;font-size:15px;font-weight:900;color:#1B1533;line-height:1.35}
+.dx-n span{display:block;font-size:11.5px;font-weight:700;color:#8A82A0;margin-top:1px}
+.dx-pay{flex:none;border:0;border-radius:12px;padding:8px 16px;background:#5B2BC9;color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 10px -4px rgba(91,43,201,.55)}
+.dx-st{flex:none;font-size:11.5px;font-weight:800;border-radius:99px;padding:5px 10px;background:#F3EFFD;color:#6B4FC0;white-space:nowrap}
+.dx-st.w{background:#FFF4E5;color:#B45309}.dx-st.ok{background:#E8F7EE;color:#15803D}
+.dx-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.dx-c{border-radius:15px;padding:10px 12px;background:#F7F5FC;min-width:0}
+.dx-c span{display:block;font-size:11.5px;font-weight:800;color:#8A82A0}
+.dx-c b{display:block;font-size:18px;font-weight:900;color:#1B1533;margin-top:1px;white-space:nowrap}
+.dx-c b small{font-size:11px;font-weight:800;color:#A49CB6;margin-inline-start:3px}
+.dx-c em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#8A82A0;margin-top:1px}
+.dx-c.now{background:linear-gradient(135deg,#6A3BE0,#4B12A8)}
+.dx-c.now span{color:#D9CCFA}.dx-c.now b{color:#fff}.dx-c.now b small{color:#C9B8F5}
+.dx-c.zero b{color:#B8B0CC}
+.dx-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #F1EEF7;font-size:12px;font-weight:700;color:#8A82A0}
+.dx-f b{color:#1B1533;font-weight:900}
+.dx-f a{flex:none;color:#5B2BC9;font-weight:800;cursor:pointer}
+.dx-empty{background:#fff;border:1px solid #ECE7F7;border-radius:18px;text-align:center;color:#8A82A0;font-size:13px;padding:18px}
 .dc2-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.dc2-h b{flex:1;min-width:0;font-size:15px;font-weight:900;color:#1B1533;line-height:1.4}
 .dc2-st{flex:none;font-size:12px;font-weight:800;border-radius:9px;padding:4px 9px;white-space:nowrap}.dc2-st.w{background:#FFF4E5;color:#B45309}.dc2-st.ok{background:#E8F7EE;color:#15803D}
 .dc2-pay{flex:none;border:0;border-radius:10px;padding:7px 14px;background:#15803D;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
@@ -36286,7 +36318,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v873', seen={}, n=0, q=[], t=null;
+  var VER='v874', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36543,7 +36575,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v873', t0=Date.now();
+  var VER='v874', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
