@@ -2882,21 +2882,15 @@ h3.ttl{font-size:16px;margin:2px 0 14px}
 /* نافذة عرض الموقع — للسائق والزبون */
 #viewMapSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:5000;display:none;align-items:flex-end}
 #viewMapSheet.on{display:flex}
-.fdl{position:relative;background:#fff;border-radius:18px 18px 0 0;padding:11px 14px 26px;margin:0 8px -16px;box-shadow:0 -8px 24px rgba(30,20,80,.10)}
-.fdl + .spbar{position:relative;z-index:1}
-.fdl-r{display:flex;align-items:center;gap:10px}
-.fdl-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#FFF1E4;color:#E26200}
-.fdl-ic svg{width:17px;height:17px;transform:scaleX(-1)}
-.fdl-t{flex:1;min-width:0;font-size:13px;line-height:1.45;font-weight:700;color:#2B2350}
-.fdl-t b{font-weight:900;color:#E26200;white-space:nowrap}
-.fdl-n{flex:none;direction:ltr;font-size:11.5px;font-weight:800;color:#9A93B5;font-variant-numeric:tabular-nums}
-.fdl-tr{height:5px;border-radius:99px;background:#F1ECFA;margin-top:10px;overflow:hidden;position:relative}
-.fdl-tr i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:linear-gradient(270deg,#FFB067,#F97402);transition:width .5s cubic-bezier(.2,.9,.25,1)}
-.fdl.ok .fdl-ic{background:#E5F7EE;color:#0E9F6E}.fdl.ok .fdl-ic svg{transform:none}
-.fdl.ok .fdl-t b{color:#0E9F6E}.fdl.ok .fdl-tr i{background:#12B76A}
-.fdl.inb{border-radius:14px;margin:2px 0 10px;padding:11px 12px 12px;box-shadow:none;background:#FFF9F3;border:1px solid #FFE6D1}
-.fdl.inb.ok{background:#F1FBF6;border-color:#CDEFDC}
-.fdl.inb .fdl-tr{background:#fff}
+.fdl{background:#fff;border-radius:16px;padding:11px 16px 13px;margin:0 0 8px;box-shadow:0 6px 20px rgba(30,20,80,.10)}
+.fdl-t{display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;font-size:13px;line-height:1.5;font-weight:700;color:#4A4365}
+.fdl-t b{font-weight:900;color:#5B21B6;white-space:nowrap}
+.fdl-t svg{width:16px;height:16px;flex:none;fill:none;stroke:#12B76A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fdl-tr{height:4px;border-radius:99px;background:#EEE9F8;margin-top:9px;overflow:hidden;position:relative}
+.fdl-tr i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:#5B21B6;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.fdl.ok .fdl-t{color:#067647;font-weight:800}.fdl.ok .fdl-tr i{background:#12B76A}
+.fdl.inb{box-shadow:none;background:none;border-radius:0;padding:4px 0 12px;margin:0}
+.fdl.inb .fdl-t{justify-content:flex-start;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.fdl-tr i{transition:none}}
 .aorow.aomap{cursor:pointer}.aorow.aomap:active{opacity:.7}.aorow .aomap-t{color:var(--g);font-weight:800}
 #viewMap{width:100%;height:100%}
@@ -15836,15 +15830,13 @@ function _shById(sid){ try{ return (shops||[]).find(x=>x.id===sid)||(shopsAllRaw
 function shopFreeDlv(sid,sub){ const sh=_shById(sid); return !!(sh&&sh.free_dlv) && (sub==null || Number(sub)>=Number(sh.free_dlv_min||0)) }
 /* v854: عبد — «ليش منسوي مثل شريط … حسابه 6 وصل لنص الشريط، يوصل 8 ينترس»: شريط يتعبّى لحد التوصيل المجاني */
 function fdlBarHTML(sh,sub,inb){
+  /* v856: عبد «سوي انت واحد مرتب» — بسيط وهادئ: سطر كلام بالوسط + خط رفيع بلون التطبيق، بلا أيقونات ولا أرقام زايدة */
   const mn=Number(sh&&sh.free_dlv&&sh.free_dlv_min||0); if(!mn) return '';
   sub=Number(sub||0); const ok=sub>=mn, pct=Math.max(2,Math.min(100,Math.round(sub/mn*100))), F=v=>Number(v).toLocaleString('en-US');
   if(ok&&inb) return '';   /* بالسلة: سطر «مجاني» و«وفّرت» يكفون */
-  const ic=ok?'<path d="m6.5 12.5 3.5 3.5 7.5-8"/>':'<circle cx="5.6" cy="17.4" r="2.9"/><circle cx="18.4" cy="17.4" r="2.9"/><path d="M8.5 17.4h7l-3-8h-2M15.5 9.4h3l1 4"/>';
-  return `<div class="fdl${ok?' ok':''}${inb?' inb':''}"><div class="fdl-r">
-      <span class="fdl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>
-      <span class="fdl-t">${ok?'<b>التوصيل مجاني</b> على طلبك':`باقي <b>${F(mn-sub)} د.ع</b> للتوصيل المجاني`}</span>
-      ${ok||inb?'':`<span class="fdl-n">${F(sub)} / ${F(mn)}</span>`}
-    </div><div class="fdl-tr" role="progressbar" aria-valuemin="0" aria-valuemax="${mn}" aria-valuenow="${Math.min(sub,mn)}"><i style="width:${pct}%"></i></div></div>`;
+  return `<div class="fdl${ok?' ok':''}${inb?' inb':''}">
+    <div class="fdl-t">${ok?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg>التوصيل مجاني على هذا الطلب':`ضيف <b>${F(mn-sub)} د.ع</b> ويصير التوصيل مجاني`}</div>
+    <div class="fdl-tr" role="progressbar" aria-valuemin="0" aria-valuemax="${mn}" aria-valuenow="${Math.min(sub,mn)}"><i style="width:${pct}%"></i></div></div>`;
 }
 function freeDlvTxt(sh){ const m=Number(sh&&sh.free_dlv_min||0); return m>0?'توصيل مجاني فوق '+m.toLocaleString('en-US'):'توصيل مجاني' }
 function dlvShopOf(o){ return Number(o&&(o.dlv_shop||o.dlvShop)||0) }
@@ -36016,7 +36008,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v855', seen={}, n=0, q=[], t=null;
+  var VER='v856', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36273,7 +36265,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v855', t0=Date.now();
+  var VER='v856', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
