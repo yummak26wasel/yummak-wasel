@@ -5556,6 +5556,23 @@ html[data-theme=dark] #xfSheet .xf-box{background:#1d1830}
 html[data-theme=dark] #xfSheet b#xfT,html[data-theme=dark] #xfSheet .xf-in input{color:#ece8f7}
 html[data-theme=dark] .xr-note{background:#2d2410;color:#f3d9a4;border-color:#4a3a15}
 .trk-row.trk-rate>.ic{color:#F59E0B}
+#fpSheet{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-end;justify-content:center}
+#fpSheet.on{display:flex}
+#fpSheet .fp-bd{position:absolute;inset:0;background:rgba(20,4,50,.55)}
+#fpSheet .fp-box{position:relative;background:#fff;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;text-align:center;box-shadow:0 -10px 40px rgba(20,4,50,.25)}
+#fpSheet .fp-ic{width:56px;height:56px;border-radius:50%;background:#FDECEA;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 8px}
+#fpSheet b#fpT{display:block;font-size:18px;font-weight:900;color:#1B1533}
+#fpSheet p{font-size:14px;font-weight:700;color:#5E5675;line-height:1.85;margin:6px 0 10px}
+#fpSheet p b{color:#C2362B}
+#fpSheet .fp-fee{background:#FFF4E0;border:1px solid #FAD9A6;color:#8A4B08;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;margin-bottom:12px}
+#fpSheet .fp-bt{display:flex;flex-direction:column;gap:8px}
+#fpSheet .fp-bt button{border:0;border-radius:14px;padding:13px;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer}
+#fpSheet .fp-u{background:var(--g);color:#fff}
+#fpSheet .fp-m{background:#F1EEF6;color:#3B2F63}
+#fpSheet .fp-ok{background:transparent;color:#7A7190;font-size:13px!important;padding:8px!important}
+html[data-theme=dark] #fpSheet .fp-box{background:#1d1830}
+html[data-theme=dark] #fpSheet b#fpT{color:#ece8f7}
+html[data-theme=dark] #fpSheet p{color:#bdb6d3}
 .trk-row.trk-rate>.ic .wic{fill:#F59E0B}
 .trk-row.trk-rate>.tx{font-weight:900}
 .setl-h .st{flex:1;min-width:0;display:block;white-space:normal;padding:0;border-radius:0;line-height:1.45}
@@ -17259,7 +17276,83 @@ async function checkout(){
   if(shNow && !isOpenNow(shNow) && !schedTs()) return toast('المحل سكّر —'+nextOpenTxt(shNow)+(schedCan(shNow)?' — تگدر تحجز من «وقت التوصيل»':''));
   if(!(await locGuard(document.getElementById('ck_btn')))){ if(window.__lgAddr){ window.__ordPick=checkout; ordPickMark() } return }   /* v448 */
   if(!ordMapGate(checkout)) return;   /* v641: بكل طلب — الزبون يأكد الدبوس بإيده */
+  if(!(await farPinGuard(document.getElementById('ck_btn')))) return;   /* v870 */
   openReview();
+}
+/* ═══ v870: عبد 15/12 — زبون حدد موقع غلط (2.3 كم عن بيته) وطلعت أجرته 2,250: «شلون نحل مشكلة تحديد خطأ»
+   قبل الإرسال نقارن الدبوس بـ: عنوانه المعتاد (المكان اللي وصله أكثر طلبات) ومكانه هسه (الـGPS، نطلبه بدون إجبار).
+   إذا الدبوس بعيد عن الاثنين (أكثر من 700 م) نسأله. قريب من واحد منهن = يمشي عادي بدون إزعاج ═══ */
+const FP_FAR=700;
+let __fpOk='';
+function _fpUsual(){
+  try{
+    const L=(myOrders||[]).filter(o=>o&&o.status==='delivered'&&o.customerUid===uid&&o.loc&&o.loc.lat&&!o.self_pickup);
+    if(!L.length) return null;
+    const g={};
+    L.forEach(o=>{ const k=Number(o.loc.lat).toFixed(3)+','+Number(o.loc.lng).toFixed(3); const t=Number(o.deliveredAt||o.createdAt||0)||0;
+      if(!g[k]) g[k]={n:0,t:0,o}; g[k].n++; if(t>=g[k].t){ g[k].t=t; g[k].o=o } });
+    const b=Object.values(g).sort((a,c)=>c.n-a.n||c.t-a.t)[0];
+    return b?{loc:b.o.loc, addr:b.o.addr||'', n:b.n}:null;
+  }catch(e){ return null }
+}
+function _fpTx(m){ return m<1000?('حوالي '+(Math.round(m/50)*50)+' متر'):('حوالي '+(m/1000).toFixed(1)+' كم') }
+async function farPinGuard(btn){
+  try{
+    const pin=lgLoc(); if(!pin||!pin.lat) return true;
+    const key=Number(pin.lat).toFixed(4)+','+Number(pin.lng).toFixed(4);
+    if(__fpOk===key) return true;
+    const u=_fpUsual(), dU=u?_dist(pin,u.loc):null;
+    if(u && dU<=FP_FAR) return true;                         /* نفس عنوانه المعتاد */
+    let c=null, old=null;
+    if(navigator.geolocation){
+      if(btn){ old=btn.innerHTML; btn.disabled=true; btn.textContent='… نتأكد من موقعك' }
+      try{ c=await _lgPos() }catch(e){ c=null }
+      if(btn&&old!=null){ btn.disabled=false; btn.innerHTML=old }
+      if(c && c.acc>500) c=null;                               /* الـGPS مو دقيق — ما نعتمده */
+    }
+    const dG=c?_dist(pin,c):null;
+    if(c && dG<=Math.max(FP_FAR,c.acc)) return true;         /* هو هسه بنفس المكان */
+    if(!u && !c) return true;                                /* ماكو شي نقارن بيه */
+    const r=await fpAsk(u,dU,dG,pin);
+    if(r==='ok'){ __fpOk=key; return true }
+    if(r==='usual' && u){
+      me.loc=Object.assign({}, u.loc, {set:1}); if(u.addr) me.addr=u.addr;
+      window.__ordPickedAt=Date.now(); try{ __lgSkip=_lgKey() }catch(_){} __fpOk=Number(me.loc.lat).toFixed(4)+','+Number(me.loc.lng).toFixed(4);
+      myFare=null; try{ loadFare() }catch(e){}
+      try{ renderCheckout() }catch(e){} try{ renderCart(); renderAccount(); renderHomeLoc() }catch(e){}
+      toast('رجّعنا الدبوس لعنوانك المعتاد — راجع الأجرة واضغط «إرسال الطلب»');
+      try{ await db.collection('users').doc(uid).update({loc:me.loc, addr:me.addr}); try{ bootSave() }catch(_){} }catch(e){}
+      return false;
+    }
+    if(r==='map'){ window.__ordPick=checkout; openMap('delivery',false); ordPickMark(); return false }
+    return false;
+  }catch(e){ return true }
+}
+function fpAsk(u,dU,dG,pin){
+  return new Promise(res=>{
+    let el=document.getElementById('fpSheet');
+    if(!el){ el=document.createElement('div'); el.id='fpSheet'; document.body.appendChild(el) }
+    const sid=cart&&cart[0]&&cart[0].shopId, fee=sid?Number(fareShopPeek(sid)||0):0, base=Number(SET&&SET.deliveryFee||1000);
+    const lines=[];
+    if(u&&dU!=null) lines.push(`بعيد <b>${_fpTx(dU)}</b> عن عنوانك المعتاد${u.addr?` «${esc(u.addr)}»`:''}`);
+    if(dG!=null) lines.push(`وبعيد <b>${_fpTx(dG)}</b> عن مكانك هسه`);
+    el.innerHTML=`<div class="fp-bd"></div><div class="fp-box" role="dialog" aria-modal="true" aria-labelledby="fpT">
+      <div class="fp-ic" aria-hidden="true">📍</div>
+      <b id="fpT">تأكد من مكان التوصيل</b>
+      <p>الدبوس اللي حددته ${lines.join('،<br>')}.</p>
+      ${fee>base?`<div class="fp-fee">أجرة التوصيل لهذا المكان: <b>${fee.toLocaleString()} د.ع</b></div>`:''}
+      <div class="fp-bt">
+        ${u?'<button type="button" class="fp-u">🏠 رجّعني لعنواني المعتاد</button>':''}
+        <button type="button" class="fp-m">📍 أصحّح الدبوس على الخريطة</button>
+        <button type="button" class="fp-ok">إي، هذا المكان صح — كمّل</button>
+      </div></div>`;
+    const done=v=>{ el.classList.remove('on'); res(v) };
+    el.querySelector('.fp-bd').onclick=()=>done('cancel');
+    const bu=el.querySelector('.fp-u'); if(bu) bu.onclick=()=>done('usual');
+    el.querySelector('.fp-m').onclick=()=>done('map');
+    el.querySelector('.fp-ok').onclick=()=>done('ok');
+    el.classList.add('on');
+  });
 }
 /* ═══ v551: تنبيه الزحمة بصفحة السلة — يطلع بس وقت الزحمة أو ماكو مندوب (مثل طلبات وأوبر إيتس).
    ينحسب من الطلبات اللي تنتظر سائق والسواق اللي على الدوام (busy_eta). إذا زحمة يتلوّن برتقالي.
@@ -36188,7 +36281,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v870', seen={}, n=0, q=[], t=null;
+  var VER='v871', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36445,7 +36538,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v870', t0=Date.now();
+  var VER='v871', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
