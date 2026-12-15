@@ -31179,7 +31179,11 @@ function __friendly(t){
 }
 function toast(t){
   const e=document.getElementById('toast');
-  e.textContent=__friendly(t); e.classList.add('on'); buzz(14);
+  e.textContent=__friendly(t);
+  /* v862: عبد — «انضاف للسلة كاعد تحجب»: إذا شريط السلة (والتوصيل المجاني) ظاهر بصفحة المحل، الرسالة تطلع فوگه */
+  try{ const sb=document.getElementById('spBar'), r=(sb&&sb.classList.contains('on'))?sb.getBoundingClientRect():null;
+    e.style.bottom=(r&&r.height>0&&r.top<window.innerHeight)?Math.round(window.innerHeight-r.top+10)+'px':'' }catch(_){}
+  e.classList.add('on'); buzz(14);
   clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2800);
 }
 document.addEventListener('click',()=>{ if(actx&&actx.state==='suspended')actx.resume() },{once:true});
@@ -36052,7 +36056,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v861', seen={}, n=0, q=[], t=null;
+  var VER='v862', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36309,7 +36313,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v861', t0=Date.now();
+  var VER='v862', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
