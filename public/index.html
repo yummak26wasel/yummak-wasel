@@ -2880,6 +2880,25 @@ h3.ttl{font-size:16px;margin:2px 0 14px}
 
 /* ═══════════ نظام الخرائط ═══════════ */
 #mapSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:5000;display:none;align-items:flex-end}
+#geoSoft{position:fixed;inset:0;z-index:10060;display:none;align-items:flex-end;justify-content:center}
+#geoSoft.on{display:flex}
+#geoSoft .gs-bd{position:absolute;inset:0;background:rgba(20,4,50,.55);opacity:0;transition:opacity .2s}
+#geoSoft.in .gs-bd{opacity:1}
+#geoSoft .gs-box{position:relative;width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:0 18px calc(16px + env(safe-area-inset-bottom));text-align:center;overflow:hidden;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+#geoSoft.in .gs-box{transform:none}
+#geoSoft .gs-art{position:relative;height:150px;margin:0 -18px 14px}
+#geoSoft .gs-art svg{position:absolute;inset:0;width:100%;height:100%}
+#geoSoft .gs-art img{position:absolute;bottom:6px;left:22%;width:70px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+#geoSoft b#gsT{display:block;font-size:19px;font-weight:900;color:#1B1533}
+#geoSoft p{font-size:14px;font-weight:700;color:#5E5675;line-height:1.8;margin:6px 4px 14px}
+#geoSoft button{display:block;width:100%;border:0;border-radius:15px;padding:14px;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+#geoSoft .gs-ok{background:var(--g);color:#fff;box-shadow:0 8px 20px rgba(91,33,182,.28)}
+#geoSoft .gs-no{background:transparent;color:#5E5675;margin-top:6px}
+#geoSoft small{display:block;font-size:11.5px;font-weight:700;color:#9A93AE;margin-top:2px}
+@media (prefers-reduced-motion:reduce){#geoSoft .gs-box,#geoSoft .gs-bd{transition:none}}
+html[data-theme=dark] #geoSoft .gs-box{background:#1d1830}
+html[data-theme=dark] #geoSoft b#gsT{color:#ece8f7}
+html[data-theme=dark] #geoSoft p{color:#bdb6d3}
 #mapSheet.on{display:flex}
 /* نافذة عرض الموقع — للسائق والزبون */
 #viewMapSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:5000;display:none;align-items:flex-end}
@@ -12113,9 +12132,10 @@ function addrAskCancel(){
   const sh=document.getElementById('addrAskSheet'); if(sh) sh.classList.remove('on');
   if(__addrAskResolve){ __addrAskResolve(null); __addrAskResolve=null }
 }
-function addrAskUseGPS(){
+async function addrAskUseGPS(){
   const bt=document.getElementById('addrAskLocBt'), i=document.getElementById('addrAskInput');
   if(!navigator.geolocation){ toast('جهازك ما يدعم تحديد الموقع'); return }
+  if(!(await geoSoftAsk())){ if(i) i.focus(); return }   /* v875 */
   if(bt) bt.querySelector('.tx b').textContent='… جاري تحديد موقعك';
   navigator.geolocation.getCurrentPosition(
     ()=>{ if(i) i.value='موقعي الحالي'; if(bt) bt.querySelector('.tx b').textContent='استخدام موقعي الحالي'; if(i) i.focus(); },
@@ -23729,8 +23749,47 @@ function updateZone(){
 }
 
 /* ── تحديد الموقع بالـ GPS ── */
-function gpsLocate(){
+/* ═══ v875: عبد — نافذة إذن الموقع «شكلها بدائي» و«فضحتنا عبالها ويب»: قبل ما الجهاز يسأل لأول مرة،
+   نطلّع شاشتنا إحنا (بشكل التطبيق) تشرح ليش. إذا گال «أحدده بإيدي» ما نسأله الجهاز أبداً بهذي الجلسة.
+   تطبيق الأندرويد مالتنا يسأل بنافذة أندرويد نفسها — ما نطلّع شي ═══ */
+let __geoSoftNo=0;
+async function geoSoftAsk(){
+  try{
+    if(window.ReactNativeWebView || /; wv\)/.test(navigator.userAgent||'')) return true;
+    if(!(navigator.permissions && navigator.permissions.query)) return true;
+    const st=await navigator.permissions.query({name:'geolocation'});
+    if(st.state!=='prompt') return true;
+  }catch(e){ return true }
+  if(__geoSoftNo && Date.now()-__geoSoftNo<30*60*1000) return false;
+  return await new Promise(res=>{
+    let el=document.getElementById('geoSoft');
+    if(!el){ el=document.createElement('div'); el.id='geoSoft'; document.body.appendChild(el) }
+    el.innerHTML=`<div class="gs-bd"></div><div class="gs-box" role="dialog" aria-modal="true" aria-labelledby="gsT">
+      <div class="gs-art" aria-hidden="true">
+        <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B0F8C"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs>
+          <rect width="320" height="150" fill="url(#gsG)"/>
+          <g stroke="rgba(255,255,255,.13)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 112 C70 96 120 128 200 104 S300 70 340 84"/><path d="M60 -10 C74 40 52 90 84 160"/><path d="M250 -10 C232 50 270 96 246 160"/></g>
+          <g stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="7 8" fill="none"><path d="M-10 112 C70 96 120 128 200 104 S300 70 340 84"/></g>
+          <circle cx="160" cy="70" r="40" fill="rgba(247,147,30,.18)"/><circle cx="160" cy="70" r="24" fill="rgba(247,147,30,.28)"/>
+          <path d="M160 92s20-18 20-32a20 20 0 1 0-40 0c0 14 20 32 20 32z" fill="#F7931E"/><circle cx="160" cy="60" r="7.5" fill="#fff"/>
+        </svg>
+        <img src="drv-bike-m.webp" alt="" width="70" height="88" onerror="this.remove()">
+      </div>
+      <b id="gsT">خلّي السائق يوصل لباب بيتك</b>
+      <p>اسمح لواصل ليمك يعرف موقعك، ونحدد بيتك على الخريطة بضغطة وحدة. ما نستعمله إلا للتوصيل.</p>
+      <button type="button" class="gs-ok">📍 اسمح بالموقع</button>
+      <button type="button" class="gs-no">أحدده بإيدي على الخريطة</button>
+      <small>بعدها يسألك جهازك مرة وحدة — اختار «السماح»</small></div>`;
+    const done=v=>{ el.classList.remove('in'); setTimeout(()=>el.classList.remove('on'),220); if(!v) __geoSoftNo=Date.now(); res(v) };
+    el.querySelector('.gs-ok').onclick=()=>done(true);
+    el.querySelector('.gs-no').onclick=()=>done(false);
+    el.querySelector('.gs-bd').onclick=()=>done(false);
+    el.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+  });
+}
+async function gpsLocate(){
   if(!navigator.geolocation) return toast('جهازك ما يدعم تحديد الموقع');
+  if(!(await geoSoftAsk())) return toast('حرّك الخريطة بإصبعك لين يصير الدبوس فوق بيتك');
   toast('… جاري تحديد موقعك');
   const ok=p=>{
     const la=p.coords.latitude, ln=p.coords.longitude, acc=Number(p.coords.accuracy)||0;
@@ -36318,7 +36377,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v874', seen={}, n=0, q=[], t=null;
+  var VER='v875', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36575,7 +36634,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v874', t0=Date.now();
+  var VER='v875', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
