@@ -2880,6 +2880,8 @@ h3.ttl{font-size:16px;margin:2px 0 14px}
 
 /* ═══════════ نظام الخرائط ═══════════ */
 #mapSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:5000;display:none;align-items:flex-end}
+.pw-mask{-webkit-text-security:disc;text-security:disc}
+.pw-mask.pw-plain{-webkit-text-security:none;text-security:none}
 #geoSoft{position:fixed;inset:0;z-index:10060;display:none;align-items:flex-end;justify-content:center}
 #geoSoft.on{display:flex}
 #geoSoft .gs-bd{position:absolute;inset:0;background:rgba(20,4,50,.55);opacity:0;transition:opacity .2s}
@@ -11447,7 +11449,7 @@ function _safeImg(u){ u=String(u||''); return (u.indexOf(SB_URL+'/storage/v1/obj
 /* v445: البحث بالرقم يلگى أي صيغة (07… / 964… / 7…) */
 function _phMatch(ph,q){ const a=phoneCore(ph), b=phoneCore(q); return b.length>=4 && a.includes(b) }
 function _enDigits(v){ return String(v==null?'':v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)) }
-document.addEventListener('input',function(e){ const t=e.target; if(!t||!(t.tagName==='INPUT'||t.tagName==='TEXTAREA')||t.type==='password') return;
+document.addEventListener('input',function(e){ const t=e.target; if(!t||!(t.tagName==='INPUT'||t.tagName==='TEXTAREA')||t.type==='password'||(t.dataset&&t.dataset.pwm)) return;
   const v=t.value; if(!/[٠-٩۰-۹]/.test(v)) return; let a=null,b=null; try{ a=t.selectionStart; b=t.selectionEnd }catch(_){}
   t.value=_enDigits(v); try{ if(a!=null) t.setSelectionRange(a,b) }catch(_){} },true);
 function phoneCore(v){
@@ -12061,7 +12063,7 @@ function setMode(m,el){
   const act=el||bs[m==='login'?0:1]; if(act)act.classList.add('on');
   document.getElementById('signupOnly').style.display=m==='signup'?'block':'none';
   { const ar=document.querySelector('#auth .authrow'); if(ar) ar.style.display=m==='signup'?'none':''; }   /* v378: «تذكرني / نسيت كلمة المرور» للدخول بس */
-  { const pw=document.getElementById('aPass'); if(pw){ pw.placeholder=m==='signup'?'مثل najma582 — حروف وأرقام':'كلمة المرور'; pwHint(pw, m==='signup' && !!pw.value); pw.autocomplete=m==='signup'?'new-password':'current-password' } }   /* v443: الحسابات الجديدة 8 */
+  { const pw=document.getElementById('aPass'); if(pw){ pw.placeholder=m==='signup'?'مثل najma582 — حروف وأرقام':'كلمة المرور'; pwHint(pw, m==='signup' && !!pw.value); if(!pw.dataset.pwm) pw.autocomplete=m==='signup'?'new-password':'current-password' } }   /* v443: الحسابات الجديدة 8 */
   const bt=document.getElementById('authBtnTxt');
   if(bt)bt.textContent=m==='signup'?'إنشاء الحساب':'دخول';
   document.getElementById('authHint').innerHTML=m==='signup'
@@ -12082,10 +12084,24 @@ async function setRemember(){
 /* إظهار/إخفاء كلمة المرور */
 function togglePass(btn){
   const i=document.getElementById('aPass');
+  if(i.dataset.pwm){ const on=!i.classList.contains('pw-plain'); i.classList.toggle('pw-plain',on); btn.classList.toggle('shown',on); return }   /* v877 */
   const on=i.type==='password';
   i.type=on?'text':'password';
   btn.classList.toggle('shown',on);
 }
+/* v877: عبد — «هاي شنو الهزالة»: داخل تطبيقنا طلعت نافذة «تستخدم كلمة مرورك المحفوظة مع https://leemak.app؟» وتفضح إنه موقع.
+   النافذة تطلع لأن الحقل نوعه «كلمة مرور». داخل التطبيق بس: نخليه حقل عادي والحروف نقاط (نفس الشكل)،
+   فخدمة حفظ كلمات المرور ما تعتبرها شاشة دخول وما تسأل. بالموقع يبقى مثل ما هو */
+function _inNativeApp(){ try{ return !!window.ReactNativeWebView || /WaselLeemak\//.test(navigator.userAgent||'') }catch(e){ return false } }
+function pwNativeMask(){
+  if(!_inNativeApp()) return;
+  ['aPass','rsPass','rsPass2'].forEach(id=>{ const i=document.getElementById(id); if(!i||i.dataset.pwm) return;
+    i.dataset.pwm='1'; i.type='text'; i.classList.add('pw-mask');
+    ['autocomplete','autocorrect','autocapitalize'].forEach(a=>i.setAttribute(a,'off')); i.setAttribute('spellcheck','false');
+    i.setAttribute('name','f'+Math.random().toString(36).slice(2,8)); i.setAttribute('data-form-type','other') });
+  const ph=document.getElementById('aPhone'); if(ph){ ph.setAttribute('autocomplete','off'); ph.setAttribute('data-form-type','other') }
+}
+try{ pwNativeMask(); document.addEventListener('DOMContentLoaded',pwNativeMask) }catch(e){}
 /* نسيت كلمة المرور — حساباتنا برقم هاتف مو إيميل، فنحوّله للدعم */
 /* ═══ نسيان كلمة المرور — رمز واتساب ═══ */
 let rsToken='', rsCore='', rsWait=0, rsStep=1, rsToks=[], rsSendP=null;   /* v532: نفس فكرة otpToks */
@@ -36373,7 +36389,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v876', seen={}, n=0, q=[], t=null;
+  var VER='v877', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36630,7 +36646,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v876', t0=Date.now();
+  var VER='v877', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
