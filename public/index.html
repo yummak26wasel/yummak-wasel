@@ -23274,7 +23274,9 @@ function setPeriod(d, el){
   if(el) el.classList.add('on');
   try{ renderDriver() }catch(e){ __silent(e,'renderDriver') }
   try{ renderShop() }catch(e){}
-  try{ if(me && me.role==='store') renderStore() }catch(e){ __silent(e,'renderStore') }
+  /* v879: عبد (أدمن وموظف ببغداد ماركت) — «اهنا عندك يعلك»: يضغط «اليوم» والأرقام تبقى مال 7 أيام.
+     كان يعيد الرسم بس إذا الحساب «محل»؛ هسه أي واحد فاتح لوحة المحل (صاحبه، موظف، أدمن) */
+  try{ const _sa=document.getElementById('sApp'); if(me && myShopDoc && (me.role==='store' || (_sa && _sa.classList.contains('on')))) renderStore() }catch(e){ __silent(e,'renderStore') }
 }
 function inPeriod(ts){
   if(!ts) return false;
@@ -36415,7 +36417,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v878', seen={}, n=0, q=[], t=null;
+  var VER='v879', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36672,7 +36674,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v878', t0=Date.now();
+  var VER='v879', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
