@@ -23609,14 +23609,74 @@ async function tarekyTiles(map){
     const lyr=L.maplibreGL({ style:(MAP_NEW?OFM_STYLE:TAREKY_STYLE), attributionControl:false });
     lyr.addTo(map);
     const gl=lyr.getMaplibreMap&&lyr.getMaplibreMap();
-    const tmr=setTimeout(()=>{ if(!done){ try{ map.removeLayer(lyr) }catch(_){} fallback('style timeout') } },4000);   /* v665: كان 9000 */
+    const _mT0=performance.now(); let _mS=null;   /* v880: قياس */
+    const tmr=setTimeout(()=>{ if(!done){ try{ map.removeLayer(lyr) }catch(_){} if(!MAP_NEW) _mpMapLog({ok:false, err:'timeout', style_ms:_mS, total_ms:Math.round(performance.now()-_mT0)}); fallback('style timeout') } },4000);   /* v665: كان 9000 */
     if(gl){
-      gl.once('load',()=>{ if(!done){ done=true; clearTimeout(tmr) } if(!MAP_NEW) _tkPoi(gl) });
+      try{ gl.once('styledata',()=>{ _mS=Math.round(performance.now()-_mT0) }) }catch(_){}
+      gl.once('load',()=>{ if(!done){ done=true; clearTimeout(tmr); if(!MAP_NEW) _mpMapLog({ok:true, style_ms:_mS, total_ms:Math.round(performance.now()-_mT0)}) } if(!MAP_NEW) _tkPoi(gl) });
       gl.on('error',ev=>{ const st=ev&&ev.error&&ev.error.status; if(!MAP_NEW) tkTrip(st,'style'); if(!done && (st===401||st===403||st===429||!gl.isStyleLoaded())){ clearTimeout(tmr); try{ map.removeLayer(lyr) }catch(_){} fallback('style error '+(st||'')) } });
     }
     try{ L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution(MAP_NEW?'© OpenFreeMap © OpenMapTiles © OpenStreetMap':'© OpenMapTiles © OpenStreetMap').addTo(map) }catch(_){}
   }catch(e){ fallback(String(e&&e.message||e)) }
 }
+/* ══ v880: قياس «طريق» — كل 8 ساعات بكل تلفون (بالخلفية، ما يبين شي) نقيس: الستايل، ملف المصادر، صورة خريطة (z14 فوگ عانة)، خط عربي،
+   ونوع النت وشركة الإنترنت (من /_cf). حتى نعرف إذا البطء من شركة نت معيّنة ونرسل لـ«طريق» أرقام بالضبط. الجدول: map_probe ══ */
+function _mpConn(){ try{ const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection; if(!c) return {}; return {net:c.effectiveType||'', ctype:c.type||'', downlink:(c.downlink!=null?c.downlink:null), rtt:(c.rtt!=null?c.rtt:null)} }catch(_){ return {} } }
+function _mpRT(url){ try{ const e=performance.getEntriesByName(new URL(url,location.href).href).pop(); if(!e) return null; const r={dur:Math.round(e.duration)}; if(e.responseStart>0){ r.dns=Math.round(e.domainLookupEnd-e.domainLookupStart); r.tcp=Math.round(e.connectEnd-e.connectStart); r.tls=e.secureConnectionStart>0?Math.round(e.connectEnd-e.secureConnectionStart):0; r.ttfb=Math.round(e.responseStart-e.requestStart); r.dl=Math.round(e.responseEnd-e.responseStart); if(e.nextHopProtocol) r.h=e.nextHopProtocol } return r }catch(_){ return null } }
+async function _mpGet(url, ms, kind){
+  const ac=(typeof AbortController!=='undefined')?new AbortController():null, t0=performance.now();
+  const tm=setTimeout(()=>{ try{ ac&&ac.abort() }catch(_){} }, ms);
+  try{
+    const r=await fetch(url,{cache:'no-store', credentials:'omit', signal:ac?ac.signal:undefined});
+    let body=null; if(kind==='json'){ try{ body=await r.json() }catch(_){ body=null } } else { const b=await r.arrayBuffer(); body=b.byteLength }
+    return {ms:Math.round(performance.now()-t0), st:r.status, body};
+  }catch(e){ return {ms:Math.round(performance.now()-t0), st:0, err:(e&&e.name==='AbortError')?'timeout':String(e&&e.message||e).slice(0,60)} }
+  finally{ clearTimeout(tm) }
+}
+function _mpTile(z,lat,lon){ const n=Math.pow(2,z), r=lat*Math.PI/180; return {x:Math.floor((lon+180)/360*n), y:Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)} }
+function _mpCF(){ return Promise.race([fetch('/_api/cf',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null), new Promise(r=>setTimeout(()=>r(null),6000))]) }
+function _mpSend(o, cf){ try{ if(cf){ o.asn=cf.asn; o.org=cf.org; o.pfx=cf.pfx; o.colo=cf.colo; (o.d=o.d||{}).via=cf.via||'' } if(typeof rpc==='function') rpc('map_probe_log',{p:o}).catch(()=>{}) }catch(_){} }
+async function mapProbe(force){
+  try{
+    if(!force){
+      if(document.hidden || navigator.onLine===false) return;
+      let last=0; try{ last=+(localStorage.getItem('wl_mp_at')||0) }catch(_){}
+      if(Date.now()-last<8*3600e3) return;
+    }
+    try{ localStorage.setItem('wl_mp_at',String(Date.now())) }catch(_){}
+    const T0=performance.now(), d={}, o=Object.assign({src:'probe', ver:window.__VER||'', app:_inNativeApp()}, _mpConn());
+    const cfp=_mpCF();
+    const s=await _mpGet(TAREKY_STYLE, 20000, 'json');
+    o.style_ms=s.ms; o.style_st=s.st; d.s=_mpRT(TAREKY_STYLE);
+    if(s.err||s.st!==200||!s.body){ o.ok=false; o.err='style '+(s.err||s.st) }
+    else{
+      const st=s.body, src=Object.values(st.sources||{}).find(x=>x&&x.type==='vector')||{};
+      let tpl=(src.tiles&&src.tiles[0])||'';
+      if(!tpl && src.url){
+        const j=await _mpGet(src.url, 20000, 'json'); o.tj_ms=j.ms; d.j=_mpRT(src.url);
+        if(j.err||j.st!==200){ o.ok=false; o.err='tilejson '+(j.err||j.st) } else tpl=(j.body&&j.body.tiles&&j.body.tiles[0])||'';
+      }
+      if(tpl && o.ok!==false){
+        const p=_mpTile(14,34.3684,41.9829), tu=tpl.replace('{z}','14').replace('{x}',p.x).replace('{y}',p.y);
+        const t=await _mpGet(tu, 20000, 'bin'); o.tile_ms=t.ms; o.tile_st=t.st; d.t=_mpRT(tu);
+        if(t.err||t.st!==200){ o.ok=false; o.err='tile '+(t.err||t.st) } else o.tile_kb=Math.round((t.body||0)/102.4)/10;
+      }
+      if(st.glyphs && o.ok!==false){
+        let fs='Noto Sans Regular';
+        try{ const ly=(st.layers||[]).find(l=>l&&l.layout&&Array.isArray(l.layout['text-font'])); if(ly){ let f=ly.layout['text-font']; if(f[0]==='literal') f=f[1]; if(Array.isArray(f)&&f.every(x=>typeof x==='string')) fs=f.join(',') } }catch(_){}
+        const gu=st.glyphs.replace('{fontstack}',fs).replace('{range}','1536-1791');
+        const g=await _mpGet(gu, 20000, 'bin'); o.glyph_ms=g.ms; d.g=_mpRT(gu); d.gkb=Math.round((g.body||0)/1024);
+        if(g.err||g.st!==200){ o.ok=false; o.err='glyph '+(g.err||g.st) }
+      }
+      if(o.ok!==false) o.ok=true;
+    }
+    o.total_ms=Math.round(performance.now()-T0); o.d=d;
+    _mpSend(o, await cfp);
+  }catch(_){}
+}
+/* لما تنفتح خريطة «طريق» فعلاً: شكد أخذ الستايل وشكد لحد ما خلصت (أو فشلت) — مرة كل 10 دقايق بالتلفون */
+function _mpMapLog(o){ try{ let l=0; try{ l=+(localStorage.getItem('wl_mpm_at')||0) }catch(_){} if(Date.now()-l<10*60e3) return; try{ localStorage.setItem('wl_mpm_at',String(Date.now())) }catch(_){} o=Object.assign({src:'map', ver:window.__VER||'', app:_inNativeApp()}, _mpConn(), o); _mpCF().then(cf=>_mpSend(o,cf)) }catch(_){} }
+setTimeout(()=>{ try{ mapProbe() }catch(_){} }, 25000);
 function tiles(){
   /* خريطة OSM — ستايل هادئ يناسب هوية واصل ليمك، بدون API key */
   if(!document.getElementById('wl-tile-css')){
@@ -36417,7 +36477,8 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v879', seen={}, n=0, q=[], t=null;
+  var VER='v880', seen={}, n=0, q=[], t=null;
+  window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36674,7 +36735,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v879', t0=Date.now();
+  var VER='v880', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{

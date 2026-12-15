@@ -763,11 +763,37 @@ async function pwRange(url) {
   return res;
 }
 
+/* v880: قياس الخريطة — نرجّع شركة الإنترنت (ASN) وجزء من الرقم بس (‎/24) حتى نعرف المشكلة بأي شركة نت.
+   إذا الطلب جاي من أمازون (بالمفتاح)، الـ cf هنا مال أمازون، فناخذ رقم الزبون من رؤوسها ونقصّه. */
+function cfNet(req, env) {
+  const cf = req.cf || {};
+  const h = req.headers;
+  let asn = cf.asn || null, org = cf.asOrganization || '', colo = cf.colo || '', ip = h.get('CF-Connecting-IP') || '', via = '';
+  if (env.PROXY_KEY && h.get('x-leemak-proxy') === env.PROXY_KEY) {
+    via = 'cfr';
+    let cip = h.get('x-leemak-client-ip') || '';
+    const va = h.get('CloudFront-Viewer-Address') || '';
+    if (!cip && va) cip = va.slice(0, va.lastIndexOf(':')).replace(/^\[|\]$/g, '');
+    if (!cip) { const xs = (h.get('X-Forwarded-For') || '').split(',').map(x => x.trim()).filter(Boolean);
+      if (xs.length && xs[xs.length - 1] === ip) xs.pop();
+      cip = xs.length ? xs[xs.length - 1] : ''; }
+    ip = cip;
+    const va2 = h.get('CloudFront-Viewer-ASN');
+    asn = va2 && /^\d+$/.test(va2) ? +va2 : null; org = '';
+  }
+  let pfx = '';
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(ip)) pfx = ip.split('.').slice(0, 3).join('.') + '.0';
+  else if (ip.includes(':')) pfx = ip.split(':').slice(0, 3).join(':') + '::';
+  return new Response(JSON.stringify({ asn, org, colo, pfx, via, cc: cf.country || '' }),
+    { headers: { 'content-type': 'application/json', 'cache-control': 'no-store, private' } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     _env = env;
     const url = new URL(req.url);
     if (url.pathname === '/_via') return new Response(JSON.stringify({ k: !!(env.PROXY_KEY && req.headers.get('x-leemak-proxy') === env.PROXY_KEY) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });   /* v606: هل الطلب جاي من باب أمازون بالمفتاح الصحيح (صح/غلط بس) */
+    if (url.pathname === '/_api/cf') return cfNet(req, env);   /* v880: شركة الإنترنت للقياس (بدون حفظ الرقم الكامل) */
     if (url.pathname === '/_api/feed' && req.method === 'GET') return shopsFeed();   /* v531 */
     if (url.pathname === '/_api/menu' && req.method === 'GET') return shopMenu(url);   /* v531 */
     if (url.pathname.startsWith('/_api/pw/') && req.method === 'GET') return pwRange(url);   /* v533 */
