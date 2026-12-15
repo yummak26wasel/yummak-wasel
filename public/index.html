@@ -6251,6 +6251,7 @@ html[data-theme=dark] .cketa.busy em,html[data-theme=dark] .cketa .t small{color
 /* ══════ معالج تسجيل السائق ══════ */
 .dwstart{text-align:center;padding:6px 0 2px}
 /* v857: تسجيل سائق جديد — كل شي (الرقم، كلمة المرور، الاسم، الصورة) داخل خطوات «ابدأ التسجيل»، فنخفي الحقول المكررة وزر «إنشاء الحساب» حتى ما يدوخ */
+#tripSheet.spshop #spChRow{padding:0 14px}   /* v866: سطر رسائل اشتريلي بشاشة التسوّق */
 #auth.drvsu .authcard > .ifld, #auth.drvsu #signupOnly > .fld, #auth.drvsu #authBtn{display:none}
 .dwstart img{width:170px;margin:0 auto 10px;display:block}
 .dwstart b{display:block;font-size:16px;font-weight:900;color:var(--g)}
@@ -13196,7 +13197,7 @@ function listenCustomerOrders(){
   },e=>conn(false));
   db.collection('specialOrders').where('customerUid','==',uid).where('createdAt','>=',sinceMs(DAYS_USER)).orderBy('createdAt','desc').limit(300).onSnapshot(s=>{
     mySpecialOrders=s.docs.map(d=>({id:d.id,...d.data(),isSpecial:true})).sort((a,b)=>b.createdAt-a.createdAt);
-    renderOrders(); try{refreshTrackMap()}catch(e){}
+    renderOrders(); try{refreshTrackMap()}catch(e){} try{ _spChatLive() }catch(e){}
   },e=>console.warn('customer special orders',e.message));
 }
 /* مدى الطلبات المحمّلة — يغطي التقارير بلا ما يثقّل التطبيق */
@@ -13291,7 +13292,7 @@ function listenDriver(){
 
   db.collection('specialOrders').where('driverUid','==',uid).where('createdAt','>=',sinceMs(DAYS_USER)).orderBy('createdAt','desc').limit(300).onSnapshot(s=>{
     mySpecialOrders=s.docs.map(d=>({...d.data(), id:d.id})).sort((a,b)=>b.createdAt-a.createdAt);
-    scheduleDriverRender();
+    scheduleDriverRender(); try{ _spChatLive() }catch(e){}
   },e=>console.warn('mySpecialOrders',e.message));
 }
 function conn(ok){const e=document.getElementById('s_conn'); if(e)e.innerHTML=ok?'<span class="wdot" style="background:#16A34A"></span> متصل':'<span class="wdot" style="background:#DC2626"></span> منقطع';try{slowBar(!ok)}catch(e){}}
@@ -16681,6 +16682,7 @@ function renderPcTrack(box,o){
       ${!gn?_pcStepsHTML(o):''}
       ${(o.driverName&&!gn)?`<div class="trk-drv"><div class="av">${o.driverPhoto?`<img src="${esc(o.driverPhoto)}" alt="" onerror="this.style.display='none'">`:esc(String(o.driverName).charAt(0))}</div>
         <div class="nm"><b>${esc(o.driverName)}</b><span>يوصّل أمانتك</span></div>${(!done&&o.driverPhone)?`<a class="cl" href="tel:${esc(o.driverPhone)}" aria-label="اتصل بالسايق">${PC_I.call}</a>`:''}</div>`:''}
+      ${(o.driverName&&!gn)?chatRowHTML(o,'cust'):''}
       ${_pcRouteHTML(o)}
       ${o.rcvPhone?`<div class="pc-kv"><span>هاتف المستلم</span><b dir="ltr">${esc(o.rcvPhone)}</b></div>`:''}
       ${o.note?`<div class="pc-kv"><span>ملاحظة</span><b>${esc(o.note)}</b></div>`:''}
@@ -16745,6 +16747,7 @@ function _pcTripPaint(card,o){
       ${stop(toPick?'cur':'done','الاستلام — المرسل',o.customer||'المرسل',toPick?(o.pickupAddr||''):'استلمت الأمانة ✓',toPick?acts(o.phone,o.pickupLoc,o.customer||'المرسل'):'')}
       ${stop(toPick?'next':'cur',toPick?'بعدها: المستلم':'التسليم — المستلم',o.rcvName||'المستلم',o.addr||'',toPick?'':acts(o.rcvPhone,o.loc,o.rcvName||'المستلم'))}
     </div>
+    <div id="spChRow">${chatRowHTML(o,'drv')}</div>
     ${o.note?`<div class="tb-note">${esc(o.note)}</div>`:''}
     ${ph.length?`<div class="spds-ph" style="margin:8px 0">${ph.filter(_safeImg).map(u=>`<img src="${esc(u)}" onclick="viewPhoto(this.src)" alt="">`).join('')}</div>`:''}
     ${pcMoneyBox(o)}
@@ -18255,6 +18258,7 @@ function renderSpTrack(box,id){
     <div class="nm"><b>${esc(o.driverName)}</b><span>يتسوّق ويوصّل طلبك</span></div>
     ${(!done&&o.driverPhone)?`<a class="cl" href="tel:${esc(o.driverPhone)}"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.2 3.8h3.1l1.6 4-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 4 1.6v3.1a1.9 1.9 0 0 1-2.1 1.9C10.9 19 5 13.1 4.3 5.9a1.9 1.9 0 0 1 1.9-2.1z"/></svg></a>`:''}
   </div>`:''}
+  ${(o.driverName&&!gn)?chatRowHTML(o,'cust'):''}
   ${_spMapOn(o)?`<button class="trkmap" onclick="openTrackMap('${o.id}',true)"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg> فتح الخريطة بكامل الشاشة</button>`:''}
   <div class="trk-card">
     <div class="sh"><div class="lg">${BASK}</div><b>${esc(o.marketName||'السوق')}</b></div>
@@ -19898,9 +19902,19 @@ function kgCollect(){
 document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='pfPrice'||t.id==='pp')&&pfKg.on) kgPrev() });
 
 /* ═══ v492: اقتراح بديل (الزبون يوافق أو يرفض) + رسائل بين المحل والزبون ═══ */
-function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat); return Array.isArray(c)?c:[] }
+function _chatOf(o){ const c=o&&(o.shop_chat||o.shopChat||o.chat); return Array.isArray(c)?c:[] }
+/* v866 (عبد 15/12): «خلي بطلبات اشتريلي رسائل» — نفس المحادثة بس بين الزبون والسايق (me2: 'cust' / 'drv') */
+function _isSpO(o){ return !!o && (o.isSpecial || o.type==='market_purchase' || o.type==='parcel' || ('itemsText' in o)) }
+/* v866: رسالة جديدة باشتريلي — نحدّث المحادثة المفتوحة، وعند السايق بس سطر الرسائل بشاشة الرحلة (ما نعيد رسم الشاشة كلها) */
+function _spChatLive(){
+  const sh=document.getElementById('chatSheet');
+  if(sh && sh.classList.contains('on')){ const o=(mySpecialOrders||[]).find(x=>String(x.id)===String(sh.dataset.oid)); if(o) chatPaint(o.id, sh.dataset.me) }
+  if(typeof _tpSp!=='undefined' && _tpSp && _tpId){ const ts=document.getElementById('tripSheet'), o=_tpOrder(), b=document.getElementById('spChRow');
+    if(ts && ts.classList.contains('on') && o && b){ const h=chatRowHTML(o,'drv'); if(b.innerHTML!==h) b.innerHTML=h } }
+}
+function _chatFind(oid){ const k=String(oid); return (myOrders||[]).find(x=>String(x.id)===k) || (mySpecialOrders||[]).find(x=>String(x.id)===k) }
 /* 4/12 عبد: «خلي مسموح» بعد ما السايق يقبل — تنقفل بس من يطلع بالطلب */
-function _chatOpen(o){ return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }   /* 9/12 عبد اختار «تعديل بس، بلا رسائل» بعد ما يطلع السايق */
+function _chatOpen(o){ if(_isSpO(o)) return !!o.driverUid && ['assigned','purchased','arrived'].includes(o.status); return !!o && ['pending','accepted','ready','assigned'].includes(o.status) }   /* 9/12 عبد اختار «تعديل بس، بلا رسائل» بعد ما يطلع السايق */
 function _mmss(exp){ const ms=new Date(exp).getTime()-Date.now(); if(!(ms>0)) return 'هسه'; const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') }
 setInterval(()=>{ try{ document.querySelectorAll('[data-exp]').forEach(e=>{ e.textContent=_mmss(e.dataset.exp) }); document.querySelectorAll('[data-expbar]').forEach(e=>{ const ms=new Date(e.dataset.expbar).getTime()-Date.now(); e.style.width=Math.max(0,Math.min(100,ms/3000))+'%' }) }catch(e){} },1000);
 const PROP_DONE={customer_pick:'الزبون اختار بديل بنفسه',ok:'الزبون وافق على البديل',no:'الزبون رفض — انشالت',auto_ok:'ما جاوب — انبدلت حسب اختياره',auto_no:'ما جاوب — انشالت',expired:'الزبون ما جاوب — اتصل بيه',replied:'الزبون رد برسالة',handled:'المحل رتّبها',cancel:''};
@@ -19918,17 +19932,18 @@ function aoChatHTML(o){
   let L=[]; try{ L=_chatThread(o) }catch(e){ L=_chatOf(o) }
   const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   const tm=a=>{ try{ return new Date(a).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } };
-  if(!L.length) return `<div class="aoch aoch-0"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>ماكو رسائل بين الزبون والمحل بهالطلب</div>`;
-  return `<div class="aoch"><div class="aoch-h"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><b>المحادثة بين الزبون والمحل</b><em>${L.length}</em></div>
-    <div class="aoch-l">${L.map(m=>{ const sh=m.f==='shop';
-      return `<div class="aoch-m ${sh?'s':'c'}"><i>${sh?esc(o.shopName||'المحل'):esc(o.customer||'الزبون')}</i>${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${tm(m.at)}</span></div>` }).join('')}</div></div>`;
+  const _sp=_isSpO(o), _who=_sp?'السايق':'المحل';
+  if(!L.length) return `<div class="aoch aoch-0"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>ماكو رسائل بين الزبون و${_who} بهالطلب</div>`;
+  return `<div class="aoch"><div class="aoch-h"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><b>المحادثة بين الزبون و${_who}</b><em>${L.length}</em></div>
+    <div class="aoch-l">${L.map(m=>{ const sh=m.f==='shop'||m.f==='drv';
+      return `<div class="aoch-m ${sh?'s':'c'}"><i>${sh?esc(_sp?(o.driverName||'السايق'):(o.shopName||'المحل')):esc(o.customer||'الزبون')}</i>${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${tm(m.at)}</span></div>` }).join('')}</div></div>`;
 }
 function chatHTML(o,me2){
   const L=_chatThread(o), open=_chatOpen(o); if(!L.length && !open) return '';
   const cut=t=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>46?t.slice(0,46)+'…':t };
   return `<div class="och">
-    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)" onload="const l=this.closest('.och-l');if(l&&l.scrollHeight-l.scrollTop-l.clientHeight<this.offsetHeight+160)l.scrollTop=l.scrollHeight" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'och-ie',textContent:'📷 الصورة ما تحمّلت'}))">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
-    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:`<div class="och-off">${o.status==='delivered'?'الطلب توصّل — الرسائل انقفلت':['ontheway','arrived'].includes(o.status)?'السايق طلع بالطلب — الرسائل انقفلت':'الرسائل انقفلت'}</div>`}</div>`;
+    <div class="och-l">${L.map(m=>`<div class="och-m ${m.f===me2?'me':''}${m.it?' it':''}">${m.it?`<em class="och-it">📦 عن «${esc(cut(m.it))}»</em>`:''}${m.q?`<em class="och-q">↩ «${esc(cut(m.q))}»</em>`:''}${m.img?`<img class="och-img" src="${esc(_chImg(m.img))}" alt="" loading="lazy" onclick="imgView(this.src)" onload="const l=this.closest('.och-l');if(l&&l.scrollHeight-l.scrollTop-l.clientHeight<this.offsetHeight+160)l.scrollTop=l.scrollHeight" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'och-ie',textContent:'📷 الصورة ما تحمّلت'}))">`:''}${m.t?`<p>${esc(m.t)}</p>`:''}<span>${(()=>{ try{ return new Date(m.at).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } })()}</span></div>`).join('')||`<div class="och-e">${me2==='shop'?'اكتب للزبون إذا تحتاج تسأله شي':me2==='drv'?'اكتب للزبون إذا ما لكيت شي أو تريد تسأله':_isSpO(o)?'تريد تضيف شي أو تغيّر؟ اكتب للسايق هنا':'إذا تحتاج تگول للمحل شي اكتبه هنا'}</div>`}</div>
+    ${open?`<div class="och-in"><label class="och-cam" aria-label="دز صورة"><input type="file" accept="image/*" hidden onchange="chatImg('${o.id}','${me2}',this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="och_${esc(String(o.id))}" maxlength="200" placeholder="اكتب رسالة…" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSend('${o.id}','${me2}')}"><button type="button" onpointerdown="event.preventDefault()" onclick="chatSend('${o.id}','${me2}')">إرسال</button></div>`:`<div class="och-off">${o.status==='delivered'?'الطلب توصّل — الرسائل انقفلت':_isSpO(o)?'الرسائل انقفلت':['ontheway','arrived'].includes(o.status)?'السايق طلع بالطلب — الرسائل انقفلت':'الرسائل انقفلت'}</div>`}</div>`;
 }
 /* 9/12 عبد (بغداد ماركت): «يگلي اكتب — عبالك أعمى، ما أشوف اللي كتبته».
    بالأندرويد الكيبورد يطلع فوگ الأوراق اللي تطلع من الأسفل (رسائل، «اكتب للزبون»، ضيف مادة…) ويغطي مربع الكتابة.
@@ -19971,7 +19986,7 @@ function chatRowHTML(o,me2){
   try{ const sh=document.getElementById('chatSheet'); if(sh&&sh.classList.contains('on')&&sh.dataset.oid===String(o.id)) setTimeout(()=>chatPaint(o.id,me2),0) }catch(e){}
   const last=L[L.length-1]; let seen=0; try{ seen=+localStorage.getItem('chs_'+o.id)||0 }catch(e){}
   const unread=!!(last && last.f!==me2 && new Date(last.at).getTime()>seen);
-  return `<button type="button" class="chr${unread?' new':''}" onclick="chatOpen('${o.id}','${me2}')"><i>💬</i><span><b>${me2==='shop'?'رسائل ويا الزبون':'راسل المحل'}${L.length?' ('+L.length+')':''}</b>${last?`<em>${last.f===me2?'إنت: ':''}${esc(last.t||(last.img?'📷 صورة':''))}</em>`:''}</span>${unread?'<u></u>':''}<s>‹</s></button>`;
+  return `<button type="button" class="chr${unread?' new':''}" onclick="chatOpen('${o.id}','${me2}')"><i>💬</i><span><b>${me2==='shop'||me2==='drv'?'رسائل ويا الزبون':_isSpO(o)?'راسل السايق':'راسل المحل'}${L.length?' ('+L.length+')':''}</b>${last?`<em>${last.f===me2?'إنت: ':''}${esc(last.t||(last.img?'📷 صورة':''))}</em>`:''}</span>${unread?'<u></u>':''}<s>‹</s></button>`;
 }
 function chatOpen(oid,me2){
   let el=document.getElementById('chatSheet'); if(!el){ el=document.createElement('div'); el.id='chatSheet'; el.className='wgsh'; el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('on') }); document.body.appendChild(el) }
@@ -19979,10 +19994,10 @@ function chatOpen(oid,me2){
   setTimeout(()=>{ const i=document.getElementById('och_'+oid); if(i) i.focus() },250);
 }
 function chatPaint(oid,me2){
-  const el=document.getElementById('chatSheet'); if(!el) return; const o=(myOrders||[]).find(x=>String(x.id)===String(oid)); if(!o) return;
+  const el=document.getElementById('chatSheet'); if(!el) return; const o=_chatFind(oid); if(!o) return;
   /* 7/12 عبد: «الرسائل مرات اكتب بس متكتب» — كل تحديث للطلب كان يبني المربع من جديد فيسكّر الكيبورد. هسه: المربع يبقى وبس الرسائل تتحدث */
   const i0=document.getElementById('och_'+oid);
-  if(i0 && el.contains(i0) && _chatOpen(o)){
+  if(i0 && el.contains(i0) && _chatOpen(o) && el.dataset.pme===me2){
     const tmp=document.createElement('div'); tmp.innerHTML=chatHTML(o,me2);
     const nl=tmp.querySelector('.och-l'), ol=el.querySelector('.och-l');
     if(nl&&ol&&ol.innerHTML!==nl.innerHTML){ const bot=ol.scrollHeight-ol.scrollTop-ol.clientHeight<60; ol.innerHTML=nl.innerHTML; if(bot) ol.scrollTop=ol.scrollHeight }
@@ -19990,8 +20005,8 @@ function chatPaint(oid,me2){
     try{ localStorage.setItem('chs_'+oid, String(Date.now())) }catch(e){}
     return;
   }
-  const keep=(i0||{}).value||'';
-  el.innerHTML=`<div class="wgcard"><button class="wgx" onclick="document.getElementById('chatSheet').classList.remove('on')" aria-label="سكّر">×</button><h3>💬 ${me2==='shop'?'الزبون':'المحل'}${o.order_no||o.orderNo?' · طلب #'+esc(String(o.order_no||o.orderNo)):''}</h3>${_addCan(o)?(me2==='shop'?`<div class="och-tip">الزبون طلب يضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','shop')">＋ ضيفه للطلب</button> حتى ينحسب بالمبلغ</div>`:`<div class="och-tip">تريد تضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','cust')">＋ ضيفه بنفسك</button> حتى ينحسب بالمبلغ صح</div>`):''}${chatHTML(o,me2)}</div>`;
+  const keep=(i0||{}).value||''; el.dataset.pme=me2;
+  el.innerHTML=`<div class="wgcard"><button class="wgx" onclick="document.getElementById('chatSheet').classList.remove('on')" aria-label="سكّر">×</button><h3>💬 ${me2==='shop'||me2==='drv'?'الزبون':_isSpO(o)?'السايق':'المحل'}${o.order_no||o.orderNo?' · طلب #'+esc(String(o.order_no||o.orderNo)):''}</h3>${_addCan(o)?(me2==='shop'?`<div class="och-tip">الزبون طلب يضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','shop')">＋ ضيفه للطلب</button> حتى ينحسب بالمبلغ</div>`:`<div class="och-tip">تريد تضيف شي؟ <button type="button" onclick="apkOpen('${o.id}','cust')">＋ ضيفه بنفسك</button> حتى ينحسب بالمبلغ صح</div>`):''}${chatHTML(o,me2)}</div>`;
   const inp=document.getElementById('och_'+oid); if(inp&&keep) inp.value=keep;
   const l=el.querySelector('.och-l'); if(l) l.scrollTop=l.scrollHeight;
   try{ localStorage.setItem('chs_'+oid, String(Date.now())) }catch(e){}
@@ -20024,10 +20039,16 @@ async function chatSend(oid,me2,img){
   _chBusy=true; if(inp){ inp.value=''; try{ if(!img) inp.focus() }catch(_){} }
   const body=t||'📷 صورة';
   try{
-    const r=await rpc('order_chat_send',img?{p_order:oid,p_text:t,p_img:img}:{p_order:oid,p_text:t})||{};
-    const L=(me2==='shop'?(myOrders||[]):(myOrders||[])).find(x=>x.id===oid);
-    if(L){ const c=_chatOf(L).slice(); c.push(Object.assign({f:me2,t,at:new Date().toISOString()},img?{img}:{})); L.shop_chat=c }
+    const _sp=_isSpO(_chatFind(oid));
+    const r=await rpc(_sp?'sp_chat_send':'order_chat_send',img?{p_order:oid,p_text:t,p_img:img}:{p_order:oid,p_text:t})||{};
+    const L=_chatFind(oid);
+    if(L){ const c=_chatOf(L).slice(); c.push(Object.assign({f:me2,t,at:new Date().toISOString()},img?{img}:{})); if(_sp) L.chat=c; else L.shop_chat=c }
     const no=r.order_no?(' #'+r.order_no):'';
+    if(_sp){ const d={type:'status', order_id:String(oid)};   /* v866: اشتريلي — الزبون ↔ السايق */
+      try{ if(me2==='drv'){ if(r.customer) pushTo(r.customer,'💬 رسالة من السايق'+no, body, d) } else if(r.driver) pushTo(r.driver,'💬 رسالة من الزبون (اشتريلي)'+no, body, d) }catch(e){}
+      try{ chatPaint(oid,me2) }catch(_){}
+      if(me2==='drv'){ try{ _tripPaint() }catch(_){} try{ renderDriver() }catch(_){} } else { try{ renderTrack() }catch(_){} }
+      return }
     if(me2==='shop'){ if(r.customer) pushTo(r.customer,'💬 رسالة من المحل'+no, body, {type:'status', order_id:String(oid)}) }
     else { const d={type:'status', order_id:String(oid)}, tt=r.replied?('💬 الزبون رد على «'+r.replied+'»'+no):('💬 رسالة من الزبون'+no); try{ if(r.owner) __sendPush({user_id:r.owner},tt,body,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,body,d) }catch(e){} }
     try{ chatPaint(oid,me2) }catch(_){}
@@ -22907,6 +22928,7 @@ function _spTripPaint(card,o){
           <button type="button" class="x2${ms?' on':''}" onclick="spMiss('${o.id}',${k},this).then(()=>setTimeout(_tripPaint,30))">${ms?'↺':'✕'}</button>
         </div>`}).join('')}</div>
       <div class="sps-cu"><div class="av">${cn.charAt(0)}</div><div class="t"><b>${cn}</b><small>${esc(o.addr||'—')}</small></div>${call}</div>
+      <div id="spChRow">${chatRowHTML(o,'drv')}</div>
       <div class="sps-mon">${drvMoneyBox(o)}</div>
       <button class="ub ub-p sps-go" onclick="tripAct('sp_bought')"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> خلصت التسوّق — ابدأ التوصيل</button>`;
     return;
@@ -22924,6 +22946,7 @@ function _spTripPaint(card,o){
       <div class="tb-stop done"><i>${_chk}</i><div class="tb-tx"><small>السوق</small><b>${esc(o.marketName||'السوق')}</b><span>اشتريت الأغراض ✓</span></div></div>
       <div class="tb-stop cur"><i></i><div class="tb-tx"><small>الزبون</small><b>${cn}</b><span>${esc(o.addr||'—')}</span></div>${tbActs(o.phone,o.loc)}</div>
     </div>
+    <div id="spChRow">${chatRowHTML(o,'drv')}</div>
     ${drvMoneyBox(o)}
     ${btn}`;
 }
@@ -27061,6 +27084,7 @@ function aoSpOpen(id){
       ${Number(o.serviceFee||0)?`<div><span>رسوم الخدمة</span><b>${n(o.serviceFee)}</b></div>`:''}
       <div class="tt"><span>الزبون يدفع للسائق</span><b>${bill?n(bill+fees)+' د.ع':n(fees)+' د.ع + حساب السوق'}</b></div>
     </div>
+    ${(o.driverUid||_chatOf(o).length)?aoChatHTML(o):''}
     ${o.purchasedAt?`<div class="aonote">اشترى الأغراض: ${tm(o.purchasedAt)}${o.deliveredAt?' · وصل: '+tm(o.deliveredAt):''}</div>`:''}
     ${['pending','ready','assigned','purchased','arrived'].includes(st)?`<div class="aocan"><b>إلغاء الطلب</b>
       <div class="aochips">${['ما لگى الأغراض','الزبون ما يرد','الزبون طلب الإلغاء','طلب مكرر','ماكو سائق'].map(r=>`<button type="button" onclick="document.getElementById('aoWhy').value='${r}'">${r}</button>`).join('')}</div>
@@ -36069,7 +36093,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v865', seen={}, n=0, q=[], t=null;
+  var VER='v866', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36326,7 +36350,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v865', t0=Date.now();
+  var VER='v866', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
