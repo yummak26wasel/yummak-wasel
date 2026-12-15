@@ -17556,12 +17556,9 @@ async function submitOrder(){
     __revBusy=false;
     return toast('المحل سكّر —'+nextOpenTxt(shNow));
   }
-  if(!me.addr||!me.addr.trim()){
-    const v=await askText('اكتب عنوانك حتى يوصلك الطلب:','مثال: قرب سوق الخضرة');
-    if(!v||!v.trim()){ __revBusy=false; return toast('لازم عنوان حتى نوصّلك') }
-    me.addr=v.trim();
-    try{ await db.collection('users').doc(uid).update({addr:me.addr}) }
-    catch(e){ __revBusy=false; return toast('ما انحفظ العنوان:'+e.message) }
+  if(!me.addr||!me.addr.trim()){   /* v876: عبد — «مالها داعي»: ما نسأله يكتب عنوان، الدبوس يكفي */
+    me.addr=ADDR_PIN;
+    try{ db.collection('users').doc(uid).update({addr:me.addr}).catch(()=>{}) }catch(e){}
   }
   if(btn){ btn.disabled=true; btn.innerHTML='… جاري الإرسال' }
   const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
@@ -23753,6 +23750,7 @@ function updateZone(){
    نطلّع شاشتنا إحنا (بشكل التطبيق) تشرح ليش. إذا گال «أحدده بإيدي» ما نسأله الجهاز أبداً بهذي الجلسة.
    تطبيق الأندرويد مالتنا يسأل بنافذة أندرويد نفسها — ما نطلّع شي ═══ */
 let __geoSoftNo=0;
+const ADDR_PIN='حسب الدبوس على الخريطة';   /* v876 */
 async function geoSoftAsk(){
   try{
     if(window.ReactNativeWebView || /; wv\)/.test(navigator.userAgent||'')) return true;
@@ -23851,15 +23849,13 @@ async function confirmMap(){
       closeMap();
       try{ renderCheckout() }catch(e){}
       renderAccount(); renderHomeLoc(); renderCart();
-      if((_lg||_op) && _farMove) setTimeout(async()=>{   /* v448: مكان جديد — يكتب عنوانه حتى السائق يلگاه */
-        const v=await askText('اكتب عنوان المكان الجديد — حتى السائق يلگاه','مثال: بيت أبو علي — قرب جامع الحي');
-        if(v && v.trim()){ me.addr=v.trim().slice(0,200);
-          try{ await db.collection('users').doc(uid).update({addr:me.addr}); try{ bootSave() }catch(_){} }catch(e){}
-          try{ renderCheckout() }catch(e){} try{ renderAccount(); renderHomeLoc() }catch(e){} }
-        if(_op) _goOn(); else toast('تمام ✓ — هسه اضغط «إرسال الطلب»');
-      },350);
-      else if(_op) _goOn();   /* v641: يكمل الطلب لحاله */
-      else toast(_farMove?'انثبّت موقعك — تأكد إن العنوان المكتوب يناسب المكان الجديد':'انثبّت موقعك —'+loc.zone);   /* v445 */
+      /* v876: عبد — مربع «أدخل عنوانك» «شكله مو خوش ومالها داعي»: ما نسأله. إذا نقل الدبوس لمكان ثاني،
+         العنوان المكتوب القديم ما يبقى (حتى ما يضيّع السائق) — يصير «حسب الدبوس على الخريطة» */
+      if(_farMove){ me.addr=ADDR_PIN;
+        try{ db.collection('users').doc(uid).update({addr:me.addr}).catch(()=>{}); try{ bootSave() }catch(_){} }catch(e){}
+        try{ renderCheckout() }catch(e){} try{ renderAccount(); renderHomeLoc() }catch(e){} }
+      if(_op) _goOn();   /* v641: يكمل الطلب لحاله */
+      else toast('انثبّت موقعك ✓');   /* v445 */
       // نحاول نحفظه بالحساب، وإذا فشل الطلب يبقى يشتغل
       try{ await db.collection('users').doc(uid).update({loc}); try{ bootSave() }catch(_){} }
       catch(e){ console.warn('loc save',e.message); toast('الموقع انثبّت لهذا الطلب، بس ما انحفظ بحسابك — تأكد من النت') }   /* v445: قبل بصمت */
@@ -36377,7 +36373,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v875', seen={}, n=0, q=[], t=null;
+  var VER='v876', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36634,7 +36630,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v875', t0=Date.now();
+  var VER='v876', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
