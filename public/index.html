@@ -24990,8 +24990,8 @@ async function okPay(id){
 /* ══════════ التسديدات المعلّقة — لوحة الأدمن ══════════ */
 let allSetls=[];
 async function loadAllSetls(){
-  try{ allSetls = await sbGet('settlements?select=*&status=eq.pending&order=claimed_at.asc') || [] }
-  catch(e){ allSetls=[] }
+  /* v865: التسديد بين السائق والمحل، والمحل هو اللي يأكده — ما يطلع بلوحة المؤسس (طلب عبد) */
+  allSetls=[];
   renderPendingSetls();
 }
 function renderPendingSetls(){
@@ -36069,7 +36069,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v864', seen={}, n=0, q=[], t=null;
+  var VER='v865', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36326,7 +36326,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v864', t0=Date.now();
+  var VER='v865', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
