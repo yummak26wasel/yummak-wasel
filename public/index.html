@@ -11593,7 +11593,7 @@ function npNo(){
 
 async function enablePush(){
   const ok=await initPush(false);
-  toast(ok?'انفعّلت الإشعارات — راح توصلك الطلبات':'ما انفعّلت — فعّل الإذن من إعدادات المتصفح');
+  toast(ok?'انفعّلت الإشعارات — راح توصلك الطلبات':'ما انفعّلت — اسمح لواصل ليمك بالإشعارات من إعدادات التلفون');
   refreshPushUI();
 }
 function refreshPushUI(){
@@ -11670,7 +11670,7 @@ function pushBanHTML(){
   if(st==='denied') return `<div class="pban red">${pbIc('denied')}<div class="pb-t"><b>الإشعارات مقفولة</b><span>ما يوصلك شي إذا التطبيق مسدود. شغّلها هيچ:</span></div>${pushFixPath()}</div>`;
   if(st==='unsupported'){
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
-    return `<div class="pban gray">${pbIc('unsupported')}<div class="pb-t"><b>جهازك ما يستقبل الإشعارات من هنا</b><span>${ios?'افتح التطبيق من أيقونته بالشاشة الرئيسية (زر المشاركة ← «إضافة إلى الشاشة الرئيسية»)، أو نزّل تطبيق واصل ليمك من المتجر.':'افتح التطبيق من متصفح Chrome، أو نزّل تطبيق واصل ليمك من المتجر.'}</span></div></div>`;
+    return `<div class="pban gray">${pbIc('unsupported')}<div class="pb-t"><b>جهازك ما يستقبل الإشعارات من هنا</b><span>${ios?'افتح التطبيق من أيقونته بالشاشة الرئيسية (زر المشاركة ← «إضافة إلى الشاشة الرئيسية»)، أو نزّل تطبيق واصل ليمك من المتجر.':'نزّل تطبيق واصل ليمك من المتجر حتى توصلك الإشعارات.'}</span></div></div>`;
   }
   return '';
 }
@@ -12119,7 +12119,7 @@ function addrAskUseGPS(){
   if(bt) bt.querySelector('.tx b').textContent='… جاري تحديد موقعك';
   navigator.geolocation.getCurrentPosition(
     ()=>{ if(i) i.value='موقعي الحالي'; if(bt) bt.querySelector('.tx b').textContent='استخدام موقعي الحالي'; if(i) i.focus(); },
-    ()=>{ if(bt) bt.querySelector('.tx b').textContent='تعذّر تحديد الموقع'; toast('لازم تفعّل صلاحية الموقع بالمتصفح'); },
+    ()=>{ if(bt) bt.querySelector('.tx b').textContent='تعذّر تحديد الموقع'; toast('شغّل الموقع (GPS) واسمح لواصل ليمك يستعمله، أو اكتب عنوانك بإيدك'); },   /* v873: عبد — لا نذكر «المتصفح» أبداً */
     {timeout:8000}
   );
 }
@@ -13760,7 +13760,7 @@ function stopAlarm(){clearInterval(alarmTimer); window.__storeRinging=0;
   document.getElementById('dAlert').classList.remove('on')}
 function testAlarm(){beep();if(navigator.vibrate)navigator.vibrate([300,120,300]);toast('إذا ما سمعت، ارفع صوت الهاتف')}
 function askPerm(drv){
-  if(!('Notification' in window))return toast('المتصفح ما يدعم الإشعارات');
+  if(!('Notification' in window))return toast('جهازك ما يدعم الإشعارات');
   Notification.requestPermission().then(p=>{
     document.getElementById(drv?'dPermTxt':'permTxt').innerHTML=p==='granted'?'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg> مفعّلة':'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> مرفوضة';
     if(p==='granted')toast('انفعّلت الإشعارات')});
@@ -23734,7 +23734,7 @@ function gpsLocate(){
     pMap.setView([la,ln],18); updateZone();
     toast(!inZone(la,ln)?'موقعك خارج مناطق التوصيل':acc>60?'هذا موقعك التقريبي — حرّك الدبوس لين يصير فوق بيتك بالضبط':'هذا موقعك الحالي');
   };
-  const bad=e=>toast(e&&e.code===1?'ارفض الإذن — فعّل الموقع من إعدادات المتصفح'
+  const bad=e=>toast(e&&e.code===1?'الموقع مقفول — اسمح لواصل ليمك يستعمل الموقع من إعدادات التلفون، أو حرّك الخريطة بإيدك'
              :'ما گدرنا نلگي موقعك — حرّك الخريطة بإيدك لين يصير الدبوس فوق بيتك');
   navigator.geolocation.getCurrentPosition(ok,
     e=>{ if(e && e.code===1) return bad(e);
@@ -36286,7 +36286,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v872', seen={}, n=0, q=[], t=null;
+  var VER='v873', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36543,7 +36543,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v872', t0=Date.now();
+  var VER='v873', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
