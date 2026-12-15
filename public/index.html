@@ -14588,7 +14588,7 @@ function _srOff(s){
   const b=shopBestOffer(s), pct=Number(s.discount||s.discountPercent||0)||b.pct;
   if(pct) return 'خصم '+pct+'%';
   if(b.fix) return 'خصم '+Number(b.fix).toLocaleString('en-US');
-  if(s.free_dlv) return 'توصيل مجاني';   /* v859: بلا شريط على الصورة — يكفي سطر المعلومات */
+  if(s.free_dlv && !xRouteShop(s.id)) return 'توصيل مجاني';   /* v859: بلا شريط على الصورة — يكفي سطر المعلومات · v869: لزبون راوة لا */
   if(s.freeDelivery||s.free_delivery||b.free) return 'توصيل مجاني';
   return '';
 }
@@ -36180,7 +36180,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v868', seen={}, n=0, q=[], t=null;
+  var VER='v869', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36437,7 +36437,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v868', t0=Date.now();
+  var VER='v869', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
