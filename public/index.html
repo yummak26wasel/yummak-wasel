@@ -520,6 +520,23 @@ html[data-theme=dark] .szinfo2 .szvar{color:#B9B3C9}
 .ret-h{font-size:11.5px;color:#8B84A0;margin-top:5px}
 .ret-why{display:flex;gap:8px;flex-wrap:wrap}.ret-why button{border:1.5px solid #E6DEF7;background:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-weight:800;color:#4A11A6}.ret-why button.on{background:#4A11A6;color:#fff;border-color:#4A11A6}
 .ret-b textarea{margin-top:10px}
+.st2-sum{background:linear-gradient(135deg,#3B0F8C,#6D28D9);color:#fff;border-radius:18px;padding:14px 16px;margin:0 2px 12px;text-align:center}
+.st2-sum.ok{background:linear-gradient(135deg,#0E7A53,#16A34A)}
+.st2-sum small{display:block;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.8)}
+.st2-sum b{display:block;font-size:30px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums}
+.st2-sum b i{font-style:normal;font-size:15px;font-weight:800;opacity:.85}
+.st2-sum span{display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
+.st2-h{font-size:12.5px;font-weight:900;color:#6E6783;margin:0 6px 4px}
+.st2-l{overflow:auto}
+.st2-r{display:flex;align-items:center;gap:10px;padding:11px 6px;border-top:1px solid #F0EDF6}
+.st2-r:first-child{border-top:0}
+.st2-r>i{flex:none;width:28px;height:28px;border-radius:50%;background:#FFF1E6;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;color:#D9480F}
+.st2-r>i:empty:after{content:"";width:8px;height:8px;border-radius:50%;background:#F7931E}
+.st2-r .t{flex:1;min-width:0}.st2-r .t b{display:block;font-size:14px;font-weight:800;color:#1B1533}.st2-r .t span{font-size:12px;font-weight:700;color:#8B84A0}
+.st2-r em{font-style:normal;font-size:15px;font-weight:900;color:#D9480F;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st2-r.pay>i{background:#E8F7EE;color:#0E7A53}.st2-r.pay em{color:#0E7A53}.st2-r.pay .t b{color:#0E7A53}
+.st2-r.ret>i{background:#FFF7ED;color:#B45309}.st2-r.ret em{color:#B45309}
+html[data-theme=dark] .st2-r .t b{color:#ece8f7}html[data-theme=dark] .st2-r{border-color:#2b2447}
 .stm-t tr.ret{background:#FFF7ED}.stm-x{border:0;background:#FDECEC;color:#B42318;border-radius:8px;padding:2px 8px;font:inherit;font-size:11px;font-weight:800;margin-inline-start:6px}
 .stm-bt{display:block;width:100%;margin-top:10px;border:1.5px solid #E6DEF7;background:#fff;color:#4A11A6;border-radius:14px;padding:11px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 #stmSheet{position:fixed;inset:0;z-index:9999;background:rgba(20,13,36,.45);display:none;align-items:flex-end;justify-content:center}
@@ -24345,17 +24362,26 @@ async function openStmt(kind, id, name){
   const rng=(a,b)=>{ if(!b||a===b) return dt(a); const x=String(a).slice(0,7)===String(b).slice(0,7); return x?(Number(String(a).slice(8,10))+' لـ '+dt(b)):(dt(a)+' لـ '+dt(b)) };
   const N=n=>Math.round(Number(n||0)).toLocaleString('en-US');
   const lbl=kind==='shop'?'عمولة':'رسوم';
-  const body=rows.map(r=>{
-    const b=Number(r.bal||0), bal = b===0?'<b class="z">0 ✓ انصفر</b>':(b<0?`<b class="g">إله ${N(-b)}</b>`:`<b>${N(b)}</b>`);
-    if(r.t==='ret') return `<tr class="ret"><td>${dt(r.d1)}</td><td>إرجاع · طلب #${r.no}${(tCan('money')&&r.rid)?` <button class="stm-x" onclick="retCancel('${r.rid}','${kind}','${id}','${esc(String(name||'').replace(/'/g,''))}')">إلغاء</button>`:''}</td><td class="c">− ${N(r.amt)}</td><td></td><td>${bal}</td></tr>`;
-    return r.t==='pay'
-      ? `<tr class="pay"><td>${dt(r.d1)}</td><td>تسديد${r.no!=null?' · وصل '+r.no:''}</td><td></td><td class="c">${N(r.amt)}</td><td>${bal}</td></tr>`
-      : `<tr><td>${rng(r.d1,r.d2)}</td><td>${lbl} اليوم · ${r.n} ${Number(r.n)===1?'طلب':'طلبات'}${Number(r.nr)>0?' (منها '+r.nr+' مرفوض)':''}</td><td class="d">${N(r.amt)}</td><td></td><td>${bal}</td></tr>`;
-  }).join('');
+  /* v878: عبد — «ممفهوم جدول»: بدل جدول المحاسبة (عليه/دفع/الرصيد): رقم واحد كبير فوك (شكد باقي)،
+     وتحته سطور بسيطة — كل يوم شكد عمولته، وكل تسديد بلون أخضر. الرصيد اليومي ما ينعرض حتى ما يخربط */
+  const self=(kind==='shop'&&me&&me.shopId===id)||(kind==='driver'&&id===uid);
+  const W={on:self?'عليك':'عليه', to:self?'إلك':'إله', paid:self?'سدّدت':'سدّد'};
   const last=rows.length?Number(rows[rows.length-1].bal||0):0;
+  const days=rows.filter(r=>r.t!=='pay'&&r.t!=='ret');
+  const from=days.length?dt(days[0].d1):'', to=days.length?dt(days[days.length-1].d2||days[days.length-1].d1):'';
+  const nOrd=days.reduce((a,r)=>a+Number(r.n||0),0);
+  const item=r=>{
+    if(r.t==='pay') return `<div class="st2-r pay"><i aria-hidden="true">✓</i><div class="t"><b>${W.paid}</b><span>${dt(r.d1)}${r.no!=null?' · وصل '+r.no:''}</span></div><em>− ${N(r.amt)}</em></div>`;
+    if(r.t==='ret') return `<div class="st2-r ret"><i aria-hidden="true">↩</i><div class="t"><b>إرجاع طلب #${r.no}</b><span>${dt(r.d1)}${(tCan('money')&&r.rid)?` <button class="stm-x" onclick="retCancel('${r.rid}','${kind}','${id}','${esc(String(name||'').replace(/'/g,''))}')">إلغاء</button>`:''}</span></div><em>− ${N(r.amt)}</em></div>`;
+    return `<div class="st2-r"><i aria-hidden="true"></i><div class="t"><b>${rng(r.d1,r.d2)}</b><span>${r.n} ${Number(r.n)===1?'طلب':'طلبات'}${Number(r.nr)>0?' (منها '+r.nr+' مرفوض)':''}</span></div><em>${N(r.amt)}</em></div>`;
+  };
   sh.querySelector('.stm-p').innerHTML=`<div class="stm-h"><b>كشف الحساب${name?' — '+esc(name):''}</b><button onclick="document.getElementById('stmSheet').classList.remove('on')" aria-label="سكّر">×</button></div>
-    ${rows.length?`<div class="stm-w"><table class="stm-t"><thead><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th></tr></thead><tbody>${body}</tbody></table></div>
-    <div class="stm-f">${last>0?'الباقي عليه: <b>'+N(last)+' د.ع</b>':(last<0?'إله عندنا: <b>'+N(-last)+' د.ع</b>':'الحساب <b>صفر ✓</b>')}</div>`:'<div class="stm-e">ماكو حركات لحد هسه</div>'}`;
+    ${rows.length?`<div class="st2-sum${last<=0?' ok':''}">
+        <small>${last>0?'الباقي '+W.on:(last<0?W.to+' عندنا':'الحساب')}</small>
+        <b>${last===0?'صفر ✓':N(Math.abs(last))+' <i>د.ع</i>'}</b>
+        <span>${lbl} التطبيق على ${nOrd} طلب${from?' · من '+from+(to&&to!==from?' لـ '+to:''):''}</span></div>
+      <div class="st2-h">شلون انحسب</div>
+      <div class="stm-w st2-l">${rows.map(item).join('')}</div>`:'<div class="stm-e">ماكو حركات لحد هسه</div>'}`;
   const w=sh.querySelector('.stm-w'); if(w) w.scrollTop=w.scrollHeight;
 }
 async function retCancel(rid,kind,id,name){
@@ -36389,7 +36415,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v877', seen={}, n=0, q=[], t=null;
+  var VER='v878', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36646,7 +36672,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v877', t0=Date.now();
+  var VER='v878', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
