@@ -5531,9 +5531,9 @@ html[data-theme=dark] .cketa.busy em,html[data-theme=dark] .cketa .t small{color
 .setl-h .si{width:40px;height:40px;border-radius:50%;background:var(--o);color:#fff;flex:none;
   display:flex;align-items:center;justify-content:center}
 .setl-h .si .wic{width:19px;height:19px}
-.setl-h .st{flex:1}
+.setl-h .st{flex:1;min-width:0;display:block;white-space:normal;padding:0;border-radius:0;line-height:1.45}
 .setl-h .st b{display:block;font-size:14px;font-weight:900;color:#1B1533}
-.setl-h .st span{font-size:11px;color:#9C7B5A;font-weight:700}
+.setl-h .st span{display:block;font-size:11px;color:#9C7B5A;font-weight:700}
 .setl-h .sn{background:var(--o);color:#fff;border-radius:50%;width:27px;height:27px;flex:none;
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
 .setl-i{background:#fff;border-radius:16px;padding:13px;margin-bottom:9px}
@@ -36056,7 +36056,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v862', seen={}, n=0, q=[], t=null;
+  var VER='v863', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36313,7 +36313,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v862', t0=Date.now();
+  var VER='v863', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
