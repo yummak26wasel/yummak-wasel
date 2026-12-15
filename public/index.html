@@ -6234,6 +6234,8 @@ html[data-theme=dark] .cketa.busy em,html[data-theme=dark] .cketa .t small{color
 }
 /* ══════ معالج تسجيل السائق ══════ */
 .dwstart{text-align:center;padding:6px 0 2px}
+/* v857: تسجيل سائق جديد — كل شي (الرقم، كلمة المرور، الاسم، الصورة) داخل خطوات «ابدأ التسجيل»، فنخفي الحقول المكررة وزر «إنشاء الحساب» حتى ما يدوخ */
+#auth.drvsu .authcard > .ifld, #auth.drvsu #signupOnly > .fld, #auth.drvsu #authBtn{display:none}
 .dwstart img{width:170px;margin:0 auto 10px;display:block}
 .dwstart b{display:block;font-size:16px;font-weight:900;color:var(--g)}
 .dwstart span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:3px}
@@ -11982,6 +11984,7 @@ function setMode(m,el){
     ?'عندك حساب؟ <b>سجّل دخول</b> ›'
     :'ما عندك حساب؟ <b>سجّل الآن</b> ›';   /* v345: المربع كله ينضغط */
   hideErr(); try{ termsSync() }catch(e){}
+  try{ _authDrvSu() }catch(e){}
 }
 /* تذكرني — يخلي الحساب مفتوح حتى لو سكّر التطبيق */
 async function setRemember(){
@@ -12126,7 +12129,18 @@ function setRole(r,el){
   document.getElementById('fStore').style.display=r==='store'?'block':'none';
   document.getElementById('fDriver').style.display=r==='driver'?'block':'none';
   hideErr(); try{ termsSync() }catch(e){}
+  _authDrvSu();
   try{ suSave() }catch(e){}
+}
+/* v857: سائق جديد — بس مربع «ابدأ التسجيل» يبين (الصورة والبيانات كلها جوّا الخطوات) */
+function _authDrvSu(){ try{ const a=document.getElementById('auth'); if(a) a.classList.toggle('drvsu', mode==='signup' && role==='driver') }catch(e){} }
+/* v857: إذا ضغط «إنشاء الحساب» وهو سائق — نفتحله الخطوات وننقل الرقم والاسم وكلمة المرور اللي كتبها */
+async function _drvToWiz(){
+  const ph=(document.getElementById('aPhone').value||'').trim(), pw=document.getElementById('aPass').value||'', nm=((document.getElementById('aName')||{}).value||'').trim();
+  await dwOpen();
+  if(!dwData.up){ if(ph && !dwData.phone) dwData.phone=ph; if(pw && !dwData.pass) dwData.pass=pw }
+  if(nm && !dwData.name) dwData.name=nm;
+  dwPaint(); dwSave();
 }
 function showErr(t){const e=document.getElementById('authErr');e.textContent=(typeof __friendly==='function'?__friendly(t):t);e.classList.add('on')}
 function hideErr(){document.getElementById('authErr').classList.remove('on')}
@@ -12395,6 +12409,8 @@ async function __preSignupCheck(core,pass){
 }
 async function doAuth(){
   hideErr();
+  /* v857: سائق جديد ضغط «إنشاء الحساب» برّا الخطوات — قبل يطلعله «لازم ترفع صورتك» وما اكو مكان للصورة */
+  if(mode==='signup' && role==='driver' && !window.__drvExtra && !(typeof _dwOpen==='function' && _dwOpen())) return _drvToWiz();
   const core=phoneCore(document.getElementById('aPhone').value);
   const phone=PH(core);
   const pass=document.getElementById('aPass').value.trim();
@@ -36008,7 +36024,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v856', seen={}, n=0, q=[], t=null;
+  var VER='v857', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36265,7 +36281,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v856', t0=Date.now();
+  var VER='v857', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
