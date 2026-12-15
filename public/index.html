@@ -2891,9 +2891,9 @@ h3.ttl{font-size:16px;margin:2px 0 14px}
 .fdl2-rd{position:relative;height:16px;margin:34px 4px 3px 22px;border-radius:99px;background:#1B0A45;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
 .fdl2-rd::before{content:'';position:absolute;inset-inline:10px;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.32) 0 9px,transparent 9px 18px)}
 .fdl2-tr{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p);border-radius:99px;background:linear-gradient(270deg,#FFC56B,#F97402);
-  box-shadow:0 0 16px rgba(249,116,2,.7);transition:width .9s cubic-bezier(.22,1,.36,1)}
+  box-shadow:0 0 16px rgba(249,116,2,.7);transition:width .9s cubic-bezier(.22,1,.36,1) var(--dl,0ms)}
 .fdl2-bk{position:absolute;bottom:3px;width:64px;height:auto;inset-inline-start:clamp(-8px,calc(var(--p) - 46px),calc(100% - 78px));
-  filter:drop-shadow(0 6px 5px rgba(0,0,0,.4));transition:inset-inline-start .9s cubic-bezier(.22,1,.36,1);pointer-events:none}
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.4));transition:inset-inline-start .9s cubic-bezier(.22,1,.36,1) var(--dl,0ms);pointer-events:none}
 .fdl2-fin{position:absolute;inset-inline-end:-22px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;display:grid;place-items:center;
   background:#fff;color:#5B21B6;box-shadow:0 0 0 4px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.3)}
 .fdl2-fin svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2901,7 +2901,7 @@ h3.ttl{font-size:16px;margin:2px 0 14px}
 .fdl2.ok .fdl2-tr{background:linear-gradient(270deg,#7CF0B5,#12B76A);box-shadow:0 0 16px rgba(18,183,106,.7)}
 .fdl2.ok .fdl2-fin{background:#12B76A;color:#fff}
 .fdl2.ok .fdl2-fin svg{stroke-width:3}
-.fdl2.pop::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(110%);animation:fdlShine 1.2s .5s ease-out 1 forwards}
+.fdl2.pop::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(110%);animation:fdlShine 1.2s calc(.5s + var(--dl,0ms)) ease-out 1 forwards}
 @keyframes fdlShine{to{transform:translateX(-110%)}}
 .fdl2.inb{margin:4px 0 12px}
 @media (prefers-reduced-motion:reduce){.fdl2-tr,.fdl2-bk{transition:none}.fdl2.pop::after{animation:none;display:none}}
@@ -15865,9 +15865,13 @@ function fdlBarHTML(sh,sub,inb){
   const mn=Number(sh&&sh.free_dlv&&sh.free_dlv_min||0); if(!mn) return '';
   sub=Number(sub||0); const ok=sub>=mn, pct=Math.max(4,Math.min(100,Math.round(sub/mn*100))), F=v=>Number(v).toLocaleString('en-US');
   if(ok&&inb) return '';   /* بالسلة: سطر «مجاني» و«وفّرت» يكفون */
-  const k=(sh.id||'')+(inb?'c':'s'), from=_fdlLast[k]!=null?_fdlLast[k]:pct, pop=ok&&from<100;
-  _fdlLast[k]=pct; setTimeout(_fdlAnim,30);
-  return `<div class="fdl2${ok?' ok':''}${inb?' inb':''}${pop?' pop':''}" style="--p:${from}%" data-to="${pct}">
+  /* الشريط ينرسم من جديد كذا مرة بعد كل إضافة — نكمّل الحركة من مكانها (تأخير سالب) بدل ما تقفز */
+  const k=(sh.id||'')+(inb?'c':'s'), now=Date.now(); let L=_fdlLast[k];
+  if(!L) L=_fdlLast[k]={v:pct,prev:pct,at:0};
+  else if(L.v!==pct){ L.prev=L.v; L.v=pct; L.at=now }
+  const el=now-L.at, anim=el<900&&L.prev!==pct, from=anim?L.prev:pct, dl=anim?-el:0, pop=ok&&anim&&L.prev<100;
+  if(anim) setTimeout(_fdlAnim,0);
+  return `<div class="fdl2${ok?' ok':''}${inb?' inb':''}${pop?' pop':''}" style="--p:${from}%;--dl:${dl}ms"${anim?` data-to="${pct}"`:''}>
     <div class="fdl2-t">${ok?'<b>وصلت!</b> التوصيل صار مجاني على طلبك':`ضيف <b>${F(mn-sub)} د.ع</b> ويصير التوصيل مجاني`}</div>
     <div class="fdl2-rd" role="progressbar" aria-valuemin="0" aria-valuemax="${mn}" aria-valuenow="${Math.min(sub,mn)}" aria-label="التوصيل المجاني">
       <i class="fdl2-tr"></i>
@@ -15875,7 +15879,9 @@ function fdlBarHTML(sh,sub,inb){
       <span class="fdl2-fin" aria-hidden="true">${ok?'<svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"/></svg>'}</span>
     </div></div>`;
 }
-function _fdlAnim(){ document.querySelectorAll('.fdl2[data-to]').forEach(el=>{ requestAnimationFrame(()=>{ el.style.setProperty('--p', el.dataset.to+'%'); el.removeAttribute('data-to') }) }) }
+/* v861: عبد — «السهم يتحرك بشكل مخزي»: الشريط ينرسم أكثر من مرة بنفس اللحظة، والنداء الثاني جان يكتب «undefined%»
+   فالسايق يرجع للبداية والخط يختفي. هسه ناخذ القيمة ونشيلها بنفس اللحظة، وما نكتب إلا رقم صحيح */
+function _fdlAnim(){ document.querySelectorAll('.fdl2[data-to]').forEach(el=>{ const v=Number(el.dataset.to); el.removeAttribute('data-to'); if(!isFinite(v)) return; requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.setProperty('--p', v+'%'))) }) }
 function freeDlvTxt(sh){ const m=Number(sh&&sh.free_dlv_min||0); return m>0?'مجاني فوق '+m.toLocaleString('en-US'):'توصيل مجاني' }
 function dlvShopOf(o){ return Number(o&&(o.dlv_shop||o.dlvShop)||0) }
 function billCalc(sub){
@@ -36046,7 +36052,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v860', seen={}, n=0, q=[], t=null;
+  var VER='v861', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36303,7 +36309,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v860', t0=Date.now();
+  var VER='v861', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
