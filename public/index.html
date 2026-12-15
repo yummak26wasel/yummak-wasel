@@ -17304,12 +17304,17 @@ async function farPinGuard(btn){
     const u=_fpUsual(), dU=u?_dist(pin,u.loc):null;
     if(u && dU<=FP_FAR) return true;                         /* نفس عنوانه المعتاد */
     let c=null, old=null;
-    if(navigator.geolocation){
+    /* v872: عبد — «شوف خربطة»: ما نطلّع نافذة إذن الموقع مال المتصفح وسط الطلب.
+       نستعمل الـGPS بس إذا الإذن معطى من قبل (أو تطبيق الأندرويد)، وإلا آخر موقع انقرا من الخريطة خلال 10 دقايق */
+    let canGps=!!window.ReactNativeWebView;
+    if(!canGps){ try{ if(navigator.permissions&&navigator.permissions.query){ const st=await navigator.permissions.query({name:'geolocation'}); canGps=st.state==='granted' } }catch(e){} }
+    if(canGps && navigator.geolocation){
       if(btn){ old=btn.innerHTML; btn.disabled=true; btn.textContent='… نتأكد من موقعك' }
       try{ c=await _lgPos() }catch(e){ c=null }
       if(btn&&old!=null){ btn.disabled=false; btn.innerHTML=old }
-      if(c && c.acc>500) c=null;                               /* الـGPS مو دقيق — ما نعتمده */
     }
+    if(!c){ const g=window.__gpsFix; if(g&&g.lat&&Date.now()-Number(g.t||0)<10*60*1000) c={lat:g.lat,lng:g.lng,acc:Number(g.acc||100)} }
+    if(c && c.acc>500) c=null;                                 /* الـGPS مو دقيق — ما نعتمده */
     const dG=c?_dist(pin,c):null;
     if(c && dG<=Math.max(FP_FAR,c.acc)) return true;         /* هو هسه بنفس المكان */
     if(!u && !c) return true;                                /* ماكو شي نقارن بيه */
@@ -36281,7 +36286,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v871', seen={}, n=0, q=[], t=null;
+  var VER='v872', seen={}, n=0, q=[], t=null;
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
   function push(msg, stack, src){
@@ -36538,7 +36543,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v871', t0=Date.now();
+  var VER='v872', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
