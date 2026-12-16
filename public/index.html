@@ -10352,7 +10352,21 @@ let _cpCat=null, _cpLinks=[], _cpTab=1, _cpSel=[], _cpQ1='', _cpQ2='', _cpParent
 function _cpProducts(){ return (myShopDoc&&Array.isArray(myShopDoc.products))?myShopDoc.products:[] }
 function _cpPid(p){ return String(p&&p.id!=null?p.id:'') }
 
+/* v886 (عبد 16/12 «التصنيفات هم نفس حاله — ادخل وارجع ترجعني للبداية وهاي مملة»):
+   من تفتح تصنيف من القائمة نحفظ وين جنت، ومن ترجع نرجعك لنفس التصنيف (ويلمع لحظة) */
+let _catRet=null;
+function _catBack(){
+  const r=_catRet; _catRet=null; if(!r) return; let tries=0;
+  const sel=r.cid==='__top__'?'#q_cats .cat-row.auto':(r.cid===NOCAT_ID?'#q_cats .cat-row.nocat':'#q_cats .cat-row[data-cid="'+(window.CSS&&CSS.escape?CSS.escape(String(r.cid)):String(r.cid))+'"]');
+  const go=()=>{ const el=document.querySelector(sel);
+    if(el){ el.scrollIntoView({block:'center'}); el.classList.add('cp-hl'); setTimeout(()=>el.classList.remove('cp-hl'),1600); return }
+    if(++tries<12) return setTimeout(go,120);
+    try{ const sa=document.getElementById('sApp'); if(sa) sa.scrollTop=r.y||0; window.scrollTo(0,r.wy||0) }catch(e){} };
+  setTimeout(go,30);
+}
 async function catProdsOpen(catId){
+  try{ const cl=document.getElementById('q_cats'), sa=document.getElementById('sApp');
+    if(cl && cl.classList.contains('on')) _catRet={cid:catId, y:(sa&&sa.scrollTop)||0, wy:window.scrollY||0} }catch(e){}
   _cpCat = (catId===TOP_CAT_ID) ? _topCat() : (catId===NOCAT_ID ? {id:NOCAT_ID, name:'بلا تصنيف', virtual:true} : (myCats.find(x=>x.id===catId) || null));
   if(!_cpCat) return toast('ماكو تصنيف');
   _cpParent = (_cpCat.parent_id && myCats.find(x=>x.id===_cpCat.parent_id)) || null;   /* v390 */
@@ -10377,7 +10391,8 @@ function catProdsClose(){
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
   const pg=document.getElementById('q_cats');
   if(pg) pg.classList.add('on');
-  loadShopCats();
+  const _lp=loadShopCats(); _catBack();   /* v886: نرجع لنفس التصنيف (يدوّر عليه لحد ما تنرسم القائمة) */
+  try{ if(_lp&&_lp.then) _lp.then(()=>{}).catch(()=>{}) }catch(e){}
 }
 
 function cpTab(n){ _cpTab=n; _cpSel=[]; catProdsRender() }
@@ -36058,7 +36073,7 @@ html[data-theme=dark] #stMenu .smgh b{background:#2a2246;color:#cfc2ff}
 #prodPanel.pfm-ed .pfm-x svg{width:17px;height:17px}
 html[data-theme=dark] #prodPanel.pfm-ed{background:#1f1a30}
 html[data-theme=dark] #prodPanel.pfm-ed .pfm-x{background:rgba(255,255,255,.08);color:#ECE8F7}
-.smr.smr-hl,.cp-r2.cp-hl{animation:smrHl 1.6s ease-out}
+.smr.smr-hl,.cp-r2.cp-hl,.cat-row.cp-hl{animation:smrHl 1.6s ease-out}
 @keyframes smrHl{0%,35%{background:#EFE7FF;box-shadow:0 0 0 2px #B9A2F5 inset}100%{background:inherit;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){#prodPanel.pfm-ed{animation:none}.smr.smr-hl{animation:none}}
 .pfm-jump{flex:none;border:1px solid #E4DCFB;background:#F4F0FF;color:#4b2fa8;border-radius:999px;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -36564,7 +36579,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v885', seen={}, n=0, q=[], t=null;
+  var VER='v886', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36822,7 +36837,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v885', t0=Date.now();
+  var VER='v886', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
