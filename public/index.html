@@ -10536,7 +10536,7 @@ function cpPaintList(){
         const pc=_pcat(p), sub=(!vir && pc && pc!==own && _catHasName(pc)) ? pc : '';
         /* v391: تعديل · متوفر/نفذ.  v579: «إزالة» صارت «نقل» — تختار وين تروح (أو «بلا تصنيف») */
         return `
-        <div class="cp-row cp-r2${on?'':' out'}">
+        <div class="cp-row cp-r2${on?'':' out'}" data-pid="${esc(String(_cpPid(p)))}">
           ${p.img?`<button type="button" class="cp-th cp-thb" data-src="${esc(p.img)}" data-nm="${esc(p.name||'')}" onclick="imgView(this.dataset.src,this.dataset.nm)" aria-label="كبّر الصورة">${_cpThumb(p)}</button>`:`<div class="cp-th">${_cpThumb(p)}</div>`}
           <div class="cp-nm" onclick="prodFormOpen(${q})" style="cursor:pointer"><b>${esc(p.name||'')}${on?'':` <em class="cp-out">${OUT}</em>`}</b><span>${pPriceLbl(p)}</span>${sub?`<i class="cp-in">${esc(sub)}</i>`:''}</div>
           ${_cpVarStrip(p)}
@@ -10813,10 +10813,21 @@ function prodFormOpen(pid){
   pfWas=(p&&p.was)?String(p.was):''; wasPaint();   /* v384 */
   setTimeout(_npApply,0);
 
+  /* v885 (عبد 16/12 «من اضيف واطلع يرجعني للبداية — مفروض يبقيني بمكاني»): نحفظ وين جان قبل ما نفتح الفورم */
+  try{ const cp=document.getElementById('q_catprods'); if(cp&&cp.classList.contains('on')) _pfRet={pid:_pfId, y:window.scrollY||0} }catch(e){}
   document.querySelectorAll('#sApp .page').forEach(x=>x.classList.remove('on'));
   const pg=document.getElementById('q_prodform');
   if(pg) pg.classList.add('on');
   window.scrollTo(0,0);
+}
+let _pfRet=null;
+function _pfBack(){   /* نرجعه لنفس المنتج (ونلمّعه لحظة)، أو لنفس المكان إذا جان منتج جديد */
+  const r=_pfRet; _pfRet=null; if(!r) return; let tries=0;
+  const go=()=>{ let el=null; try{ if(r.pid!=null) el=document.querySelector('#q_catprods .cp-r2[data-pid="'+CSS.escape(String(r.pid))+'"]') }catch(e){}
+    if(el){ el.scrollIntoView({block:'center'}); el.classList.add('cp-hl'); setTimeout(()=>el.classList.remove('cp-hl'),1600); return }
+    if(r.pid!=null && ++tries<6) return setTimeout(go,120);
+    window.scrollTo(0, r.y||0) };
+  setTimeout(go,40);
 }
 
 function prodFormPaintImg(){
@@ -10846,6 +10857,7 @@ function prodFormClose(){
   const pg=document.getElementById('q_catprods');
   if(pg) pg.classList.add('on');
   catProdsRender();
+  _pfBack();   /* v885 */
 }
 
 async function prodFormSave(){
@@ -36046,7 +36058,7 @@ html[data-theme=dark] #stMenu .smgh b{background:#2a2246;color:#cfc2ff}
 #prodPanel.pfm-ed .pfm-x svg{width:17px;height:17px}
 html[data-theme=dark] #prodPanel.pfm-ed{background:#1f1a30}
 html[data-theme=dark] #prodPanel.pfm-ed .pfm-x{background:rgba(255,255,255,.08);color:#ECE8F7}
-.smr.smr-hl{animation:smrHl 1.6s ease-out}
+.smr.smr-hl,.cp-r2.cp-hl{animation:smrHl 1.6s ease-out}
 @keyframes smrHl{0%,35%{background:#EFE7FF;box-shadow:0 0 0 2px #B9A2F5 inset}100%{background:inherit;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){#prodPanel.pfm-ed{animation:none}.smr.smr-hl{animation:none}}
 .pfm-jump{flex:none;border:1px solid #E4DCFB;background:#F4F0FF;color:#4b2fa8;border-radius:999px;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -36552,7 +36564,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v884', seen={}, n=0, q=[], t=null;
+  var VER='v885', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36810,7 +36822,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v884', t0=Date.now();
+  var VER='v885', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
