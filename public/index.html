@@ -16579,7 +16579,14 @@ function backToShops(){
 }
 
 /* ═══════ الطلب الخاص من السوق ═══════ */
+/* v889 (عبد 16/12 «جاهز لاطلاق لي اهل راوة؟»): اشتريلي ووصّل أمانة يحتاجن سواق من نفس المدينة — وراوة بعد ماكو.
+   نسكّرهن بأي مدينة غير عانة لحد ما settings.xcity[المدينة].sp = true. السيرفر هم يمنع (sp_city_chk) */
+function spCityOk(){ try{ if(me&&me.role&&me.role!=='customer') return true; const c=custCity(); if(c==='anah') return true;
+  const x=SET&&SET.xcity&&SET.xcity[c]; return !!(x&&x.sp===true) }catch(e){ return true } }
+function spCityGate(){ if(spCityOk()) return true; const n=xCityName(custCity());
+  toast('«اشتريلي» و«وصّل أمانة» قريباً ب'+n+' — هسه تگدر تطلب من مطاعم ومحلات عانة 🛵'); return false }
 async function openSpecialOrder(){
+  if(!spCityGate()) return;
   if(!(await ordGate())) return;
   if(!requireLoc()) return;
   document.querySelectorAll('#cApp .page').forEach(x=>x.classList.remove('on'));
@@ -16659,6 +16666,7 @@ function _pcPayTxt(o){ return o.payer==='receiver'?'المستلم':'المرس�
 
 /* ── اختيار: اشتريلي لو وصّل أمانة (الزر البرتقالي بالشريط الجوه) ── */
 function spChooser(){
+  if(!spCityGate()) return;   /* v889 */
   /* v759: مربعين چبار ملونين بدل السطرين (عبد 6/12) */
   const sh=_lmSheet('spChSh');
   sh.innerHTML=`<div class="spds-in pc-ch"><div class="spds-grab"></div><h3>شنو تحتاج اليوم؟</h3><p>السايق يتكفّل — إنت بس اختار</p>
@@ -16671,6 +16679,7 @@ function spChooser(){
 /* ── طلب الأمانة (الزبون) ── */
 let _pc=null;
 async function openParcel(){
+  if(!spCityGate()) return;   /* v889 */
   if(!(await ordGate())) return;
   if(!requireLoc()) return;
   const ml=(me&&me.loc&&me.loc.lat&&!_locDef(me.loc))?{lat:+me.loc.lat,lng:+me.loc.lng,zone:me.loc.zone}:null;
@@ -36626,7 +36635,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v888', seen={}, n=0, q=[], t=null;
+  var VER='v889', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36884,7 +36893,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v888', t0=Date.now();
+  var VER='v889', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
