@@ -21047,16 +21047,21 @@ function szAddRow(){
 function szDelRow(i){ szRows.splice(i,1); _szOpen=-1; szPaint() }
 function szCollect(){
   const out=[], seen={};
+  /* v884 (عبد 16/12 «اضيف نوع داخل كولا زيرو ماكو مكاعد يتضاف»): الرسائل صارت تگول وين المشكلة بالضبط،
+     ونوع واحد جديد ما يختفي بصمت — نگله يضيف الثاني (الأول هو المنتج نفسه) */
+  let _i=0;
   for(const z of szRows){
-    const n=String(z.n||'').trim().slice(0,30), pr=parseInt(z.p)||0, dd=String(z.d||'').trim().slice(0,14);
+    const n=String(z.n||'').trim().slice(0,30), pr=parseInt(z.p)||0, dd=String(z.d||'').trim().slice(0,14); _i++;
     if(!n && !pr) continue;
-    if(!n) return {err:'اكتب اسم كل خيار'};
+    if(!n){ _szOpen=_i-1; try{ szPaint() }catch(e){} return {err:_i===1?'اكتب اسم الخيار الأول — هو المنتج نفسه (مثلاً «زيرو»)':'الخيار رقم '+_i+' بلا اسم — اكتبله اسم أو احذفه'} }
     if(pr<=0) return {err:'اكتب سعر الخيار «'+n+'»'};
     if(seen[n]) return {err:'الخيار «'+n+'» مكرر'};
     seen[n]=1; const o={n,p:pr}; if(dd) o.d=dd; if(z.img) o.img=String(z.img); if(z.out===true) o.out=true; out.push(o);
   }
   /* حجم واحد بس = ماكو اختيار؛ ناخذ سعره كسعر المنتج بدون ما نزعج صاحب المحل */
-  if(out.length===1){ if(out[0].out) return {err:'خيار واحد بس — إذا خلص طفّي المنتج كله من زر «متوفر»'}; return {sizes:[], p:out[0].p} }
+  if(out.length===1){ if(out[0].out) return {err:'خيار واحد بس — إذا خلص طفّي المنتج كله من زر «متوفر»'};
+    if(!window._szOrig) return {err:'ضيف خيارين على الأقل (مثلاً «زيرو» و«عادي») — خيار واحد ما يصير اختيار'};
+    return {sizes:[], p:out[0].p} }
   if(out.length && out.every(o=>o.out)) return {err:'كل الخيارات «خلص» — خلّي واحد متوفر، أو طفّي المنتج كله'};
   return {sizes:out, p:out.length?out[0].p:0};
 }
@@ -21418,7 +21423,7 @@ function cancelEditProduct(){
   pn.value='';pp.value='';pd.value='';
   const pcEl2=document.getElementById('pc'); if(pcEl2)pcEl2.value='';
   optRows=[]; renderOpts();
-  szRows=[]; szLabel=''; szPaint();
+  szRows=[]; szLabel=''; window._szOrig=''; szPaint();
   pfLead=0; leadPaint();
   pfKg={on:false,w:''}; kgPaint();   /* v381 */
   pfWas=''; wasPaint();   /* v384 */
@@ -36547,7 +36552,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v883', seen={}, n=0, q=[], t=null;
+  var VER='v884', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36805,7 +36810,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v883', t0=Date.now();
+  var VER='v884', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
