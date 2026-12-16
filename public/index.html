@@ -26659,13 +26659,75 @@ function finShowRec(x){
   window._finCur=x;
   sh.innerHTML=`<div class="spds-in fin-rs"><div class="spds-grab"></div>${finRecHTML(x)}
     <div class="fin-ra"><button class="ub ub-p" onclick="finPrint([window._finCur],'وصل '+window._finCur.no)"><svg class="wic bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg> PDF أو طباعة</button><button class="wa" onclick="finWa(window._finCur)">واتساب</button></div>
+    ${window.ReactNativeWebView?'<button class="fin-img" onclick="finImgOpen(window._finCur)">ما تنفتح الطباعة؟ افتح <b>صورة الوصل</b> تنزّلها أو تطبعها ‹</button>':''}
     <button class="rs-later" onclick="document.getElementById('finSheet').classList.remove('on')">سكّر</button></div>`;
   requestAnimationFrame(()=>sh.classList.add('on'));
 }
-function finWa(x){
-  const t=`واصل ليمَك — وصل رقم ${x.no}\n${x.title} — ${x.sub}\n${x.dir==='out'?'المستلم':'الدافع'}: ${x.who}\nالمبلغ: ${_n(x.amt)} د.ع\nالتاريخ: ${x.at.toLocaleDateString('ar-IQ')}\nالحالة: ${x.ok?'مسدّد ومؤكَّد ✓':(x.rej?'مرفوض ✗'+(x.raw&&x.raw.reject_reason?' — '+x.raw.reject_reason:''):'بانتظار التأكيد')}`;
+/* v881 (عبد 16/12: «ليش من ادزه واتساب تطلع كتابة مو وصل» + «ماكدر اطبع»):
+   نرسم الوصل نفسه صورة (SVG foreignObject ← canvas) بخط Cairo والشعار.
+   - بالمتصفح اللي يدعم المشاركة: تنرسل الصورة نفسها (واتساب، تلگرام…)
+   - بتطبيق الأندرويد (WebView ما يشارك ملفات): نرفع الصورة ونرسل رابطها بالواتساب، ونگدر نفتحها برّا التطبيق (تنزيل/طباعة) */
+let _rcpFontCss=null;
+function _blobToDataUrl(b){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b) }) }
+async function _rcpFonts(){
+  if(_rcpFontCss!=null) return _rcpFontCss;
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),6000);
+  try{
+    const css=await (await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap',{signal:ac.signal})).text();
+    const urls=[...new Set((css.match(/url\((https:[^)]+)\)/g)||[]).map(u=>u.slice(4,-1)))];
+    const map={}; await Promise.all(urls.map(async u=>{ map[u]=await _blobToDataUrl(await (await fetch(u,{signal:ac.signal})).blob()) }));
+    _rcpFontCss=css.replace(/url\((https:[^)]+)\)/g,(m,u)=>map[u]?'url('+map[u]+')':m);
+  }catch(e){ _rcpFontCss='' }
+  clearTimeout(tm); return _rcpFontCss;
+}
+async function _rcpJpeg(html){
+  const W=520, PAD=20, BG='#fff', ST=`width:${W}px;padding:${PAD}px;box-sizing:content-box;background:${BG};direction:rtl;text-align:right;font-family:Cairo,Tahoma,sans-serif;color:#1f1640`;
+  const fonts=await _rcpFonts();
+  let css=''; for(const ss of document.styleSheets){ let rules; try{ rules=ss.cssRules }catch(e){ continue }
+    for(const r of rules){ const t=r.cssText||''; if(/\.rcp|\.seal|\.ptab/.test(t) && !/^@media print/.test(t)) css+=t+'\n' } }
+  const host=document.createElement('div'); host.setAttribute('style','position:fixed;left:-10000px;top:0;'+ST); host.innerHTML=html; document.body.appendChild(host);
+  try{
+    for(const im of [...host.querySelectorAll('img')]){ try{ im.setAttribute('src', await _blobToDataUrl(await (await fetch(im.src)).blob())) }catch(e){ im.remove() } }
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+    const H=Math.ceil(host.getBoundingClientRect().height)+24, TW=W+PAD*2;
+    const x=document.createElement('div'); x.setAttribute('xmlns','http://www.w3.org/1999/xhtml'); x.setAttribute('style',ST);
+    x.innerHTML='<style>'+fonts+'\n'+css+'</style>'+host.innerHTML;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${H}"><foreignObject x="0" y="0" width="${TW}" height="${H}">${new XMLSerializer().serializeToString(x)}</foreignObject></svg>`;
+    const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode();
+    const S=2, cv=document.createElement('canvas'); cv.width=TW*S; cv.height=H*S;
+    const g=cv.getContext('2d'); g.fillStyle=BG; g.fillRect(0,0,cv.width,cv.height); g.scale(S,S); g.drawImage(img,0,0);
+    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('ما گدرت أسوي صورة الوصل')),'image/jpeg',0.92));
+  } finally { host.remove() }
+}
+async function _rcpUrl(x){   /* نرفع صورة الوصل مرة وحدة ونحفظ رابطها */
+  if(x._img) return x._img;
+  const b=await _rcpJpeg(finRecHTML(x)); x._img=await _upBlob(b,'rcpt'); return x._img;
+}
+async function finImgOpen(x){
+  if(!x) return; toast('جاري تجهيز صورة الوصل…');
+  try{ const u=await _rcpUrl(x);
+    try{ if(window.ReactNativeWebView){ window.ReactNativeWebView.postMessage(JSON.stringify({type:'openExternal',payload:{url:u}})); return } }catch(e){}
+    window.open(u,'_blank');
+  }catch(e){ __silent(e,'rcpImgOpen'); toast('ما گدرت أسوي صورة الوصل — جرّب مرة ثانية') }
+}
+async function finWa(x){
+  if(!x) return;
+  const st=x.ok?'مسدّد ومؤكَّد ✓':(x.rej?'مرفوض ✗':'بانتظار التأكيد');
   const ph=String(x.phone||'').replace(/\D/g,'').replace(/^0/,'964');
-  window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(t),'_blank');
+  const wa=t=>window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(t),'_blank');
+  const head=`واصل ليمَك — وصل رقم ${x.no}\n${x.dir==='out'?'المستلم':'الدافع'}: ${x.who}\nالمبلغ: ${_n(x.amt)} د.ع · ${st}`;
+  toast('جاري تجهيز صورة الوصل…');
+  let blob=null; try{ blob=await _rcpJpeg(finRecHTML(x)) }catch(e){ __silent(e,'rcpImg') }
+  if(blob){
+    /* 1) المتصفح يگدر يشارك الصورة نفسها */
+    try{ const f=new File([blob],'وصل-'+String(x.no).replace(/[^\w\u0600-\u06FF-]/g,'')+'.jpg',{type:'image/jpeg'});
+      if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:head}); return } }
+    catch(e){ if(e && e.name==='AbortError') return }
+    /* 2) تطبيق الأندرويد: نرفعها ونرسل رابط الصورة */
+    try{ if(!x._img) x._img=await _upBlob(blob,'rcpt'); return wa(head+'\n\n🧾 صورة الوصل:\n'+x._img) }catch(e){ __silent(e,'rcpUp') }
+  }
+  /* 3) إذا ما صارت الصورة: النص مثل قبل */
+  wa(`${head}\n${x.title} — ${x.sub}\nالتاريخ: ${x.at.toLocaleDateString('ar-IQ')}`);
 }
 /* v370: تطبيق المتجر (WebView) ما يدعم window.print — إذا التطبيق يعرف يطبع (LEEMAK_NATIVE_PRINT)
    ندزله الوصل كصفحة HTML كاملة ويطبعها هو (expo-print). وإذا ما يعرف، نكول للمستخدم يفتحها من Chrome */
@@ -35452,7 +35514,8 @@ html[data-theme=dark] .ah-kp div{border-color:#2e2845}
 .rcp .ptab small{color:#77708C;font-weight:600}
 .fin-paper{border:1px solid #E3E0EC;border-radius:6px;overflow:hidden;margin-bottom:12px;box-shadow:0 12px 30px -18px rgba(34,17,63,.4)}
 .fin-rs .rcp{border:1px solid #EEEAF3;border-radius:6px}
-.fin-ra{display:flex;gap:8px;margin-top:12px}.fin-ra button{flex:1;border:0;border-radius:13px;padding:12px 0;font:inherit;font-weight:800;font-size:13.5px;background:#5B2BC9;color:#fff}.fin-ra .wa{background:#1FAF55}
+.fin-ra{display:flex;gap:8px;margin-top:12px}
+.fin-img{display:block;width:100%;margin:10px 0 0;border:1px dashed #D9CFF5;background:#FAF8FF;color:#5B2BC9;border-radius:13px;padding:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.fin-img b{font-weight:900}.fin-ra button{flex:1;border:0;border-radius:13px;padding:12px 0;font:inherit;font-weight:800;font-size:13.5px;background:#5B2BC9;color:#fff}.fin-ra .wa{background:#1FAF55}
 .ah-pend{display:block;width:100%;margin:12px 0 0;border:1px solid #F5D08A;background:#FFF7E6;color:#7A4A00;border-radius:14px;padding:11px;font:inherit;font-weight:800;font-size:13px}
 #printArea{display:none}
 @media print{
@@ -36477,7 +36540,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v880', seen={}, n=0, q=[], t=null;
+  var VER='v881', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36735,7 +36798,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v880', t0=Date.now();
+  var VER='v881', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
