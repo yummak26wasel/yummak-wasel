@@ -29301,32 +29301,55 @@ function openAdminShop(id){
       <div><b>${esc(p.name||'منتج')}</b>${p.desc?`<span>${esc(String(p.desc).slice(0,80))}</span>`:''}${_xn(p)?`<i class="as-xn">${_xn(p)}</i>`:''}${p.avail===false?'<em>غير متوفر</em>':''}</div>
       <strong>${price(p)} <small>د.ع</small></strong><span class="as-go">‹</span></div>`).join('')).join('')
     :'<div class="as-empty">ماكو ولا منتج — صاحب المحل بعده ما ضاف المنيو</div>';
-  el.innerHTML=`<div class="asbox">
-    <div class="as-top">${(sh.cover_url||sh.img)?`<img class="as-cv" src="${esc(sh.cover_url||sh.img)}" alt="">`:''}<button type="button" class="as-x" onclick="document.getElementById('asSheet').classList.remove('on')" aria-label="سد">✕</button></div>
-    <div class="as-h">${_av(sh.img,sh.name)}<div><b>${esc(sh.name||'محل')}</b><span><i class="as-sec" style="font-style:normal">${esc((SEC_LBL&&SEC_LBL[shopSec(sh)])||'')}</i> · <em class="pill ${st[1]}">${st[0]}</em></span></div></div>
+  /* v891: عبد 16/12 «شكلها ابد مو احترافي» — نفس ستايل بطاقات الانضمام: بانر + شعار + أرقام + مجموعات إعدادات بمفاتيح */
+  const I2=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_AS2_IC[k]||_JRD_IC[k]||''}</svg>`;
+  const stc=sh.approved?(shopSoon(sh)?'soon':(op?'on':'off')):'no';
+  const hrs=H.open?f12(H.open)+' – '+f12(H.close)+(H.open2?' و '+f12(H.open2)+' – '+f12(H.close2):''):'ما محدد';
+  const na=ps.filter(p=>p.avail===false).length, rN=(Number(sh.rCnt)>0)?(Number(sh.rSum)/Number(sh.rCnt)).toFixed(1):'';
+  const cty=((CITIES[shopCity(sh)]||{}).n)||'';
+  const row=(ic,lbl,val,act,bid)=>`<div class="as2-r"><span class="as2-ri">${I2(ic)}</span><div class="as2-rt"><span>${lbl}</span><b${bid?` id="${bid}"`:''}>${val}</b></div>${act||''}</div>`;
+  const sw=(k,on,lbl,sub,ic)=>`<div class="as2-r sw"><span class="as2-ri">${I2(ic)}</span><div class="as2-rt"><b>${lbl}</b><span>${sub}</span></div><button type="button" role="switch" aria-checked="${on?'true':'false'}" aria-label="${lbl}" class="as2-sw${on?' on':''}" onclick="asSw(this,'${sh.id}','${k}')"><i></i></button></div>`;
+  el.innerHTML=`<div class="asbox as2">
+    <div class="as2-bn">${sh.cover_url?`<img src="${esc(sh.cover_url)}" alt="">`:''}<em class="as2-st ${stc}">${st[0]}</em><button type="button" class="as-x" onclick="document.getElementById('asSheet').classList.remove('on')" aria-label="سد">✕</button></div>
+    <div class="as2-id">${_av(sh.img,sh.name)}<div class="t"><b>${esc(sh.name||'محل')}</b><span><i class="as-sec">${esc((SEC_LBL&&SEC_LBL[shopSec(sh)])||'')}</i>${cty?' · '+esc(cty):''}</span></div></div>
+    ${sh.phone?`<div class="as2-qa"><a href="tel:${esc(sh.phone)}">${I2('tel')}اتصال</a><a class="wa" href="https://wa.me/${dvbWa(sh.phone)}" target="_blank" rel="noopener">${I2('wa')}واتساب</a></div>`:''}
     ${sh.rejected_at?`<div class="as-warn">سبب الرفض: ${esc(sh.reject_reason||'—')}</div>`:''}
-    <div class="as-grid">
-      <div><span>صاحب المحل</span><b>${esc(own.name||'—')}</b></div>
-      <div><span>الهاتف</span><b dir="ltr">${sh.phone?`<a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a>`:'—'}</b></div>
-      <div><span>الدوام</span><b>${H.open?f12(H.open)+' – '+f12(H.close)+(H.open2?' و '+f12(H.open2)+' – '+f12(H.close2):''):'—'}</b></div>
-      <div><span>التقييم</span><b>${rate}</b></div>
-      <div><span>الطلبات</span><b>${ords.length} · انسلّم ${done}</b></div>
-      <div><span>المنتجات</span><b>${ps.length}${ps.filter(p=>p.avail===false).length?' · '+ps.filter(p=>p.avail===false).length+' غير متوفر':''}</b></div>
-      <div class="w"><span>الموظفين</span><b id="asStaff">…</b></div>
-      <div class="w"><span>شعار المحل <small>(يطلع بالرئيسية وبكارت المحل)</small></span><div class="as-logo"><span class="as-lgi" id="asLogo">${sh.img?`<img src="${esc(sImg(sh.img))}" alt="">`:'—'}</span><label class="as-lgb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg> غيّر الشعار<input type="file" accept="image/*" hidden onchange="admShopLogo('${sh.id}',this)"></label></div></div>
-      <div class="w"><span>الموقع</span><b>${hasLoc?'محدد ✓':'ما محدد'} <button type="button" class="as-lk" onclick="document.getElementById('asSheet').classList.remove('on');amFixShopLoc('${sh.id}')">📍 ${hasLoc?'صحّح':'حدد'} الموقع</button></b></div>
-      ${sh.addr?`<div class="w"><span>العنوان</span><b>${esc(sh.addr)}</b></div>`:''}
-      <div class="w"><span>القسم بالرئيسية (وين يطلع للزبون)</span>${secPickHTML(sh)}</div>
-      <div class="w"><span>المدينة <small>(يطلع لزبائنها بس، ويوصّل داخلها)</small></span>${cityPickHTML('shop',sh.id,sh.city)}</div>
-      <div class="w"><span>إضافة المواد الجديدة</span><div class="secpk"><button type="button" class="${sh.prod_review?'':'on'}" onclick="setProdReview('${sh.id}',false,this)">المحل يضيف مباشرة</button><button type="button" class="${sh.prod_review?'on':''}" onclick="setProdReview('${sh.id}',true,this)">بموافقتي</button></div></div>
-      <div class="w"><span>طلب يوصل أول ما يفتح <small>(الزبون يطلب والمحل مغلق)</small></span><div class="secpk"><button type="button" class="${sh.accepts_closed?'':'on'}" onclick="setShopSched('${sh.id}','closed',false,this)">مطفي</button><button type="button" class="${sh.accepts_closed?'on':''}" onclick="setShopSched('${sh.id}','closed',true,this)">شغّال</button></div></div>
-      <div class="w"><span>حجز بموعد <small>(الزبون يختار اليوم والساعة)</small></span><div class="secpk"><button type="button" class="${sh.accepts_sched?'':'on'}" onclick="setShopSched('${sh.id}','time',false,this)">مطفي</button><button type="button" class="${sh.accepts_sched?'on':''}" onclick="setShopSched('${sh.id}','time',true,this)">شغّال</button></div></div>
-
-      <div class="w"><span>أيام بدون عمولة <small>(كل طلبات المحل بذيج الأيام)</small></span><div id="asFree">${freeDaysHTML(sh)}</div></div>
-      <div class="w"><span>الوصف تحت اسم المحل</span><div class="as-tl"><input id="asTl" type="text" maxlength="40" value="${esc(sh.tagline||'')}" placeholder="مثال: طرشي · مخللات" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();saveShopTagline('${sh.id}')}"><button type="button" class="as-lk" onclick="saveShopTagline('${sh.id}')">حفظ</button></div><small>يطلع للزبون تحت اسم المحل. إذا تخليه فارغ، يطلع من أقسام المنتجات.</small></div>
+    <div class="as2-num">
+      <div><b>${ords.length}</b><span>طلب</span></div>
+      <div><b>${done}</b><span>انسلّم</span></div>
+      <div><b>${ps.length}</b><span>${na?na+' غير متوفر':'منتج'}</span></div>
+      <div><b>${rN?rN+'<i>★</i>':'—'}</b><span>${rN?sh.rCnt+' تقييم':'ماكو تقييم'}</span></div>
     </div>
+
+    <div class="as2-g"><h4>معلومات المحل</h4>
+      ${row('user','صاحب المحل',esc(own.name||'—'))}
+      ${row('tel','الهاتف',sh.phone?`<a dir="ltr" href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a>`:'—')}
+      ${row('hrs','الدوام',hrs)}
+      ${row('team','الموظفين','…','','asStaff')}
+      ${row('loc','الموقع',hasLoc?'<span class="ok">محدد ✓</span>':'<span class="no">ما محدد</span>',`<button type="button" class="as2-b" onclick="document.getElementById('asSheet').classList.remove('on');amFixShopLoc('${sh.id}')">${hasLoc?'صحّح':'حدد'}</button>`)}
+      ${sh.addr?row('pin2','العنوان',esc(sh.addr)):''}
+      <div class="as2-r sw"><span class="as-lgi as2-lg" id="asLogo">${sh.img?`<img src="${esc(sImg(sh.img))}" alt="">`:I2('img')}</span><div class="as2-rt"><b>شعار المحل</b><span>يطلع بالرئيسية وبكارت المحل</span></div><label class="as2-b as-lgb">غيّر<input type="file" accept="image/*" hidden onchange="admShopLogo('${sh.id}',this)"></label></div>
+    </div>
+
+    <div class="as2-g"><h4>وين يطلع للزبون</h4>
+      <div class="as2-f"><div class="as2-fh"><span class="as2-ri">${I2('grid')}</span><b>القسم بالرئيسية</b></div>${secPickHTML(sh)}</div>
+      <div class="as2-f"><div class="as2-fh"><span class="as2-ri">${I2('city')}</span><b>المدينة</b><small>وين المحل موجود</small></div>${cityPickHTML('shop',sh.id,sh.city)}</div>
+      <div class="as2-f"><div class="as2-fh"><span class="as2-ri">${I2('text')}</span><b>الوصف تحت اسم المحل</b></div><div class="as-tl"><input id="asTl" type="text" maxlength="40" value="${esc(sh.tagline||'')}" placeholder="مثال: طرشي · مخللات" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();saveShopTagline('${sh.id}')}"><button type="button" class="as-lk" onclick="saveShopTagline('${sh.id}')">حفظ</button></div><small>إذا تخليه فارغ، يطلع من أقسام المنتجات.</small></div>
+    </div>
+
+    <div class="as2-g"><h4>الطلبات</h4>
+      ${sw('closed',!!sh.accepts_closed,'طلب يوصل أول ما يفتح','الزبون يگدر يطلب والمحل مغلق','moon')}
+      ${sw('time',!!sh.accepts_sched,'حجز بموعد','الزبون يختار اليوم والساعة','cal')}
+      ${sw('review',!!sh.prod_review,'المواد الجديدة تحتاج موافقتي','إذا مطفي، المحل يضيف مباشرة','check')}
+    </div>
+
+    <div class="as2-g"><h4>العمولة</h4>
+      <div class="as2-f"><div class="as2-fh"><span class="as2-ri">${I2('gift')}</span><b>أيام بدون عمولة</b><small>كل طلبات المحل بذيج الأيام</small></div>
+      <div id="asFree">${freeDaysHTML(sh)}</div></div>
+    </div>
+
     <div class="as-mh">المنيو <i>${ps.length}</i></div>
-    <div class="as-menu">${menu}</div>
+    <div class="as-menu">${ps.length?menu:`<div class="as2-empty">${I2('menu')}<b>ماكو ولا منتج</b><span>صاحب المحل بعده ما ضاف المنيو</span></div>`}</div>
   </div>`;
   el.classList.add('on');
   /* v539: عدد موظفين المحل — يجي من shop_staff_list (نفس اللي تستخدمه لوحة المتجر) */
@@ -29335,6 +29358,29 @@ function openAdminShop(id){
     try{ const rows=await rpc('shop_staff_list',{p_shop:sh.id})||[]; const a=rows.filter(r=>r.is_active).length, off=rows.length-a;
       t=rows.length?(a+' موظف'+(off?' · '+off+' موقوف':'')):'ماكو موظفين' }catch(e){}
     const b=document.getElementById('asStaff'); if(b && el.dataset.sid===sh.id) b.textContent=t })();
+}
+
+/* v891: أيقونات ورقة المحل + المفاتيح (نفس setShopSched / setProdReview؛ إذا فشل يرجع المفتاح لحالته) */
+const _AS2_IC={
+  tel:'<path d="M5 4h3.5l1.5 4-2 1.4a11 11 0 0 0 6.6 6.6L16 14l4 1.5V19a1.6 1.6 0 0 1-1.7 1.6A15.6 15.6 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/>',
+  wa:'<path d="M4 20.5 5.4 16.5a8.2 8.2 0 1 1 3.1 3.1z"/><path d="M9.2 9.3c.5 2.4 2.9 4.9 5.4 5.5l1.1-1.3 1.9.8"/>',
+  user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
+  team:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6M17 14.6c1.9.6 3.1 2.1 3.5 4.4"/>',
+  pin2:'<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  check:'<path d="M12 3.5 14.2 5l2.6-.2.8 2.5 2.1 1.6-.9 2.5.9 2.5-2.1 1.6-.8 2.5-2.6-.2L12 20.5 9.8 19l-2.6.2-.8-2.5-2.1-1.6.9-2.5-.9-2.5 2.1-1.6.8-2.5 2.6.2z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+  city:'<path d="M3.5 20h17"/><path d="M5.5 20V9.5l5-3V20"/><path d="M10.5 20V4.5h8V20"/><path d="M13.5 8h2M13.5 11.5h2M13.5 15h2"/>',
+  text:'<path d="M5 6.5h14M5 11h14M5 15.5h9"/>',
+  gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17v3.5h-17zM12 9v11"/><path d="M12 9c-1.6-3.6-5.6-3.6-5-1 .4 1.3 3 1 5 1zM12 9c1.6-3.6 5.6-3.6 5-1-.4 1.3-3 1-5 1z"/>'};
+async function asSw(btn,id,k){
+  const sh=(allShops||[]).find(x=>x.id===id); if(!sh||btn.disabled) return;
+  const key=k==='review'?'prod_review':k==='closed'?'accepts_closed':'accepts_sched', on=!sh[key];
+  const set=v=>{ btn.classList.toggle('on',v); btn.setAttribute('aria-checked',v?'true':'false') };
+  btn.disabled=true; set(on);
+  try{ if(k==='review') await setProdReview(id,on,null); else await setShopSched(id,k,on,null) }catch(e){}
+  set(!!sh[key]); btn.disabled=false;
 }
 
 /* v528: تفاصيل منتج كاملة للإدارة — الصورة، الوصف، الأحجام وأسعارها، الإضافات */
@@ -29368,7 +29414,7 @@ function asProd(shopId, pid){
 function freeDaysHTML(sh){
   const L=_fdList(sh), d=x=>new Date(String(x).slice(0,10)+'T00:00:00').toLocaleDateString('ar-IQ',{day:'numeric',month:'long'});
   const today=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
-  return `${L.length?L.map(x=>`<div class="fd-r"><div><b>${String(x.from)===String(x.to)?d(x.from):d(x.from)+' – '+d(x.to)}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</div><button type="button" onclick="freeDayDel('${sh.id}','${String(x.from).slice(0,10)}','${String(x.to).slice(0,10)}')">شيل</button></div>`).join(''):'<div class="fd-e">ماكو</div>'}
+  return `${L.length?L.map(x=>`<div class="fd-r"><div><b>${String(x.from)===String(x.to)?d(x.from):d(x.from)+' – '+d(x.to)}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</div><button type="button" onclick="freeDayDel('${sh.id}','${String(x.from).slice(0,10)}','${String(x.to).slice(0,10)}')">شيل</button></div>`).join(''):'<div class="fd-e">ماكو أيام بدون عمولة</div>'}
     <div class="fd-add"><label>من<input type="date" id="fdFrom" value="${today}"></label><label>إلى<input type="date" id="fdTo" value="${today}"></label>
       <input type="text" id="fdNote" maxlength="60" placeholder="السبب (اختياري) — مثلاً: عرض المطعم">
       <button type="button" onclick="freeDayAdd('${sh.id}')">أضف</button></div>`;
@@ -36327,6 +36373,113 @@ html[data-theme=dark] #aoSheet .aoitems{background:#2b2447}html[data-theme=dark]
 #asSheet .as-tl input{flex:1;min-width:0;border:1.5px solid #E3DCF3;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:#fff;color:#140d24}
 #asSheet .as-tl input:focus{outline:none;border-color:var(--g)}
 #asSheet .as-tl .as-lk{margin:0;padding:6px 14px;font-size:13px}
+/* v891: ورقة المحل للإدارة — ستايل بطاقات الانضمام */
+#asSheet .as2{background:#F6F4FA}
+#asSheet .as2-bn{position:relative;height:112px;background:radial-gradient(120% 140% at 100% 0%,#8C5CF0 0%,#5B2BC9 45%,#3A1394 100%);border-radius:24px 24px 0 0;overflow:hidden}
+#asSheet .as2-bn::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 18% 125%,rgba(255,255,255,.17) 0 46px,transparent 47px),radial-gradient(circle at 40% -35%,rgba(255,255,255,.11) 0 60px,transparent 61px);pointer-events:none}
+#asSheet .as2-bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+#asSheet .as2-bn .as-x{z-index:2;top:12px;left:12px;background:rgba(255,255,255,.2);color:#fff;box-shadow:none;backdrop-filter:blur(6px)}
+#asSheet .as2-st{position:absolute;z-index:2;top:14px;right:14px;font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:5px 12px;background:#fff;display:inline-flex;align-items:center;gap:6px}
+#asSheet .as2-st::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+#asSheet .as2-st.on{color:#0E7A43}#asSheet .as2-st.off{color:#6B6480}#asSheet .as2-st.soon{color:#B45309}#asSheet .as2-st.no{color:#C21B1E}
+#asSheet .as2-id{display:flex;align-items:flex-start;gap:14px;padding:0 18px;margin-top:-38px;position:relative;z-index:1}
+#asSheet .as2-id .pav{width:78px;height:78px;border-radius:24px;border:4px solid #F6F4FA;font-size:30px;background:linear-gradient(135deg,#7A4BE6,#4B12A8);color:#fff;box-shadow:0 12px 24px -14px rgba(40,10,100,.7)}
+#asSheet .as2-id img.pav{background:#fff}
+#asSheet .as2-id .t{flex:1;min-width:0;padding-top:44px}
+#asSheet .as2-id .t b{display:block;font-size:20px;font-weight:900;color:#140d24;line-height:1.3}
+#asSheet .as2-id .t span{display:block;font-size:13px;color:#6B6480;font-weight:700;margin-top:1px}
+#asSheet .as2-id .as-sec{font-style:normal}
+#asSheet .as2-qa{display:flex;gap:8px;padding:14px 18px 0}
+#asSheet .as2-qa a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:14px;background:#fff;border:1px solid #E9E4F3;color:#5B21B6;font-size:14px;font-weight:800;text-decoration:none}
+#asSheet .as2-qa a.wa{color:#0E7A43}
+#asSheet .as2-qa svg{width:18px;height:18px}
+#asSheet .as2 .as-warn{margin:12px 18px 0}
+#asSheet .as2-num{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 18px 0;background:#fff;border:1px solid #E9E4F3;border-radius:18px;padding:12px 4px}
+#asSheet .as2-num>div{text-align:center;min-width:0;position:relative}
+#asSheet .as2-num>div+div::before{content:'';position:absolute;right:0;top:6px;bottom:6px;width:1px;background:#EEEAF5}
+#asSheet .as2-num b{display:block;font-size:20px;font-weight:900;color:#140d24;line-height:1.3}
+#asSheet .as2-num b i{font-style:normal;color:#F2A20C;font-size:15px;margin-inline-start:2px}
+#asSheet .as2-num span{display:block;font-size:11.5px;color:#8a849c;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#asSheet .as2-g{margin:14px 18px 0;background:#fff;border:1px solid #E9E4F3;border-radius:18px;padding:4px 14px}
+#asSheet .as2-g h4{margin:10px 0 2px;font-size:13px;font-weight:900;color:#5B21B6}
+#asSheet .as2-g h4 small{font-size:11.5px;color:#9a93ad;font-weight:700;margin-inline-start:6px}
+#asSheet .as2-r{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F1EEF6;min-height:30px}
+#asSheet .as2-g>.as2-r:last-child,#asSheet .as2-g>.as2-f:last-child{border-bottom:0}
+#asSheet .as2-ri{width:36px;height:36px;border-radius:11px;background:#F3EEFD;color:#5B21B6;display:grid;place-items:center;flex:none}
+#asSheet .as2-ri svg{width:19px;height:19px}
+#asSheet .as2-rt{flex:1;min-width:0}
+#asSheet .as2-rt>span{display:block;font-size:11.5px;color:#8a849c;font-weight:700}
+#asSheet .as2-rt b{display:block;font-size:14.5px;color:#140d24;font-weight:800;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+#asSheet .as2-rt b a{color:#5B21B6;text-decoration:none;unicode-bidi:isolate}
+#asSheet .as2-rt b .ok,#asSheet .as2-rt b .no{font-size:14px;font-weight:800;background:none;padding:0}#asSheet .as2-rt b .ok{color:#0E7A43}#asSheet .as2-rt b .no{color:#C2410C}
+#asSheet .as2-r.sw .as2-rt b{font-size:14px}
+#asSheet .as2-r.sw .as2-rt>span{font-size:12px;margin-top:2px;font-weight:600}
+#asSheet .as2-b{flex:none;border:1px solid #DCD0F5;background:#F7F3FF;color:#5B21B6;border-radius:11px;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#asSheet .as2-lg{width:36px;height:36px;border-radius:11px;border:1px solid #EEE9F7;background:#F3EEFD;color:#5B21B6}
+#asSheet .as2-lg svg{width:19px;height:19px}
+#asSheet .as2-sw{flex:none;width:50px;height:30px;border-radius:99px;border:0;background:#E2DDEB;position:relative;padding:0;cursor:pointer;transition:background .2s}
+#asSheet .as2-sw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,4,50,.25);transition:transform .2s}
+#asSheet .as2-sw.on{background:#5B2BC9}
+#asSheet .as2-sw.on i{transform:translateX(-20px)}
+#asSheet .as2-sw:disabled{opacity:.6}
+#asSheet .as2-f{padding:11px 0;border-bottom:1px solid #F1EEF6}
+#asSheet .as2-f>span{display:block;font-size:12.5px;color:#4a4360;font-weight:800}
+#asSheet .as2-f>span small{color:#9a93ad;font-weight:700;font-size:11.5px}
+#asSheet .as2-f>small{display:block;font-size:11.5px;color:#9a93ad;font-weight:600;margin-top:6px}
+#asSheet .as2 .secpk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#asSheet .as2 .secpk>i{display:none}
+#asSheet .as2 .secpk button{font-size:12.5px;padding:8px 2px;border-radius:11px;border:1px solid #E7E2F1;background:#FAF8FD;color:#5E5674}
+#asSheet .as2 .secpk button.on{background:#5B2BC9;border-color:#5B2BC9;color:#fff;box-shadow:0 6px 12px -8px rgba(91,43,201,.8)}
+#asSheet .as2 .secpk.citypk{grid-template-columns:repeat(3,1fr);gap:0;background:#F1EEF7;border-radius:12px;padding:3px}
+#asSheet .as2 .secpk.citypk button{border:0;background:transparent;border-radius:10px;padding:8px 2px;font-size:13px}
+#asSheet .as2 .secpk.citypk button.on{background:#fff;color:#5B21B6;box-shadow:0 2px 6px rgba(40,10,100,.12)}
+#asSheet .as2 .as-tl input{border-radius:12px;padding:9px 12px;font-size:15px;background:#FAF8FD}
+#asSheet .as2 .as-tl .as-lk{border-radius:12px;background:#5B2BC9;border-color:#5B2BC9;color:#fff;padding:6px 16px}
+#asSheet .as2 #asFree{padding:4px 0 12px}
+#asSheet .as2 .fd-e{font-size:12.5px;color:#9a93ad;margin:4px 0 8px}
+#asSheet .as2 .fd-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+#asSheet .as2 .fd-add label{font-size:11.5px;gap:4px}
+#asSheet .as2 .fd-add input{border-radius:12px;padding:9px 10px;font-size:14px;background:#FAF8FD;border-color:#E7E2F1;min-width:0;width:100%;box-sizing:border-box}
+#asSheet .as2 .fd-add input[type=text],#asSheet .as2 .fd-add button{grid-column:1/-1}
+#asSheet .as2 .fd-add button{border-radius:12px;padding:11px;font-size:14px}
+#asSheet .as2 .as-mh{padding:20px 18px 6px;font-size:16px;font-weight:900}
+#asSheet .as2 .as-menu{margin:0 18px;background:#fff;border:1px solid #E9E4F3;border-radius:18px;padding:0 14px}
+#asSheet .as2 .as-menu:has(.as2-empty){background:transparent;border:0;padding:0}
+#asSheet .as2-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 12px;border:1.5px dashed #DCD3EC;border-radius:18px;color:#8a849c;text-align:center}
+#asSheet .as2-empty svg{width:30px;height:30px;color:#B9AEDA;margin-bottom:4px}
+#asSheet .as2-empty b{font-size:14.5px;color:#4a4360;font-weight:900}
+#asSheet .as2-empty span{font-size:12.5px;font-weight:700}
+html[data-theme=dark] #asSheet .as2{background:#17131f}
+html[data-theme=dark] #asSheet .as2-qa a,html[data-theme=dark] #asSheet .as2-num,html[data-theme=dark] #asSheet .as2-g,html[data-theme=dark] #asSheet .as2 .as-menu{background:#221c31;border-color:#30284a}
+html[data-theme=dark] #asSheet .as2-id .t b,html[data-theme=dark] #asSheet .as2-num b,html[data-theme=dark] #asSheet .as2-rt b,html[data-theme=dark] #asSheet .as2-empty b{color:#F1EDF9}
+html[data-theme=dark] #asSheet .as2-id .pav{border-color:#17131f}
+html[data-theme=dark] #asSheet .as2-r,html[data-theme=dark] #asSheet .as2-f{border-color:#2d2643}
+/* v891 ب: «حاول ترتبها كلش» — كل سطر بسطر واحد (العنوان يمين، القيمة يسار) + أيقونات بنفسجية مليانة */
+#asSheet .as2-ri{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8C5CF0,#5B2BC9);color:#fff;box-shadow:0 6px 12px -8px rgba(91,43,201,.9)}
+#asSheet .as2-ri svg{width:18px;height:18px}
+#asSheet .as2-r{padding:10px 0;gap:11px}
+#asSheet .as2-r:not(.sw) .as2-rt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#asSheet .as2-r:not(.sw) .as2-rt>span{font-size:13.5px;color:#4a4360;font-weight:800;flex:none}
+#asSheet .as2-r:not(.sw) .as2-rt>b{margin:0;text-align:left;font-size:14px;min-width:0;white-space:nowrap}
+#asSheet .as2-r:not(.sw) .as2-rt>b a{direction:ltr;display:inline-block}
+#asSheet .as2-r.sw .as2-rt>b{font-size:13.5px;font-weight:800}
+#asSheet .as2-r.sw .as2-rt>span{font-size:11.5px;color:#9a93ad}
+#asSheet .as2-b{padding:6px 13px;font-size:12.5px;border-radius:10px}
+#asSheet .as2-lg{width:34px;height:34px;border-radius:10px}
+#asSheet .as2-lg:not(:has(img)){background:linear-gradient(135deg,#8C5CF0,#5B2BC9);color:#fff;border:0;box-shadow:0 6px 12px -8px rgba(91,43,201,.9)}
+#asSheet .as2-g{padding:2px 14px 4px}
+#asSheet .as2-g h4{margin:12px 0 0;font-size:12.5px;color:#8a849c;font-weight:900;letter-spacing:0}
+#asSheet .as2-f{padding:10px 0 12px}
+#asSheet .as2-fh{display:flex;align-items:center;gap:11px}
+#asSheet .as2-fh b{font-size:13.5px;color:#140d24;font-weight:800}
+#asSheet .as2-fh small{margin-inline-start:auto;font-size:11.5px;color:#9a93ad;font-weight:700}
+#asSheet .as2-f .secpk,#asSheet .as2-f .as-tl,#asSheet .as2-f>small,#asSheet .as2-f #asFree{margin-top:10px}
+#asSheet .as2 #asFree{padding:0}
+#asSheet .as2 .fd-e{display:flex;align-items:center;justify-content:center;background:#FAF8FD;border:1px dashed #E1D9EF;border-radius:12px;padding:9px;margin:0 0 8px;font-size:12.5px;color:#8a849c}
+#asSheet .as2 .fd-r{border-radius:12px;padding:9px 12px}
+html[data-theme=dark] #asSheet .as2-fh b{color:#F1EDF9}
+
+
 #asSheet .as-grid small{display:block;font-size:11px;color:#8a849c;margin-top:5px;line-height:1.5}
 html[data-theme=dark] #asSheet .as-tl input{background:#1f1a30;color:#eee;border-color:#3a3350}
 #asSheet .as-mh{padding:6px 16px 4px;font-size:15px;font-weight:800;color:#140d24}
@@ -36707,7 +36860,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v890', seen={}, n=0, q=[], t=null;
+  var VER='v891', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36965,7 +37118,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v890', t0=Date.now();
+  var VER='v891', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
