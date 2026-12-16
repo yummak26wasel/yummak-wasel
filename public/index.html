@@ -19917,7 +19917,9 @@ function renderOrdDet(){
     : o.status==='accepted'
     ? `<button class="odt-btn go" onclick="odtSet('ready')"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> جاهز — نادِ مندوب</button>`
     : '';
-  const actsSp=['accepted','ready','assigned'].includes(o.status)?`<button type="button" class="odt-selfp" onclick="orderSelfPickup('${o.id}','shop')">🛍️ الزبون إجا واستلمه بنفسه</button>`:'';
+  /* v888 (عبد 16/12 «لاتخلي يمهم زر بس يمنا بالادارة»): «الزبون استلمه بنفسه» انشال من المحل — بس بلوحة المؤسس.
+     السبب: كاشير بغداد ماركت ضغطه بالغلط على طلب #410 والسايق ماخذه (السيرفر هم صار للإدارة بس) */
+  const actsSp='';
 
   box.innerHTML = `
     <button class="odt-back" onclick="backOrdList()"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -36624,7 +36626,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v887', seen={}, n=0, q=[], t=null;
+  var VER='v888', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36882,7 +36884,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v887', t0=Date.now();
+  var VER='v888', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
