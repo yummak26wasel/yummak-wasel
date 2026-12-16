@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>/* v882: رابط الوصل القصير leemak.app/r/<اسم> — المتصفح يوصل هنا (صفحة التطبيق) فنوديه لصورة الوصل نفسها. معاينة الواتساب تجي من worker/app.js */
+(function(){var m=location.pathname.match(/^\/r\/(\d{10,16}_[a-z0-9]{4,10})\/?$/);if(m){location.replace("https://obvxqyfmcmldruauhsgw.supabase.co/storage/v1/object/public/images/rcpt/"+m[1]+".jpg");document.write("<style>html{display:none}</style>")}})()</script>
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="https://obvxqyfmcmldruauhsgw.supabase.co/storage/v1/object/public/images/app-icon-maskable-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
@@ -26699,6 +26701,8 @@ async function _rcpJpeg(html){
     return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('ما گدرت أسوي صورة الوصل')),'image/jpeg',0.92));
   } finally { host.remove() }
 }
+/* v882: بدل رابط Supabase الطويل ← leemak.app/r/<اسم> (الواتساب يطلّع معاينة بصورة الوصل) */
+function _rcpShort(u,no){ const m=String(u||'').match(/\/rcpt\/(\d{10,16}_[a-z0-9]{4,10})\.jpg$/); return m?('https://leemak.app/r/'+m[1]+(no?'?n='+encodeURIComponent(String(no).slice(0,20)):'')):u }
 async function _rcpUrl(x){   /* نرفع صورة الوصل مرة وحدة ونحفظ رابطها */
   if(x._img) return x._img;
   const b=await _rcpJpeg(finRecHTML(x)); x._img=await _upBlob(b,'rcpt'); return x._img;
@@ -26724,7 +26728,7 @@ async function finWa(x){
       if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:head}); return } }
     catch(e){ if(e && e.name==='AbortError') return }
     /* 2) تطبيق الأندرويد: نرفعها ونرسل رابط الصورة */
-    try{ if(!x._img) x._img=await _upBlob(blob,'rcpt'); return wa(head+'\n\n🧾 صورة الوصل:\n'+x._img) }catch(e){ __silent(e,'rcpUp') }
+    try{ if(!x._img) x._img=await _upBlob(blob,'rcpt'); return wa(`🧾 وصل واصل ليمَك رقم ${x.no}\nالمبلغ: ${_n(x.amt)} د.ع · ${st}\n${_rcpShort(x._img,x.no)}`) }catch(e){ __silent(e,'rcpUp') }
   }
   /* 3) إذا ما صارت الصورة: النص مثل قبل */
   wa(`${head}\n${x.title} — ${x.sub}\nالتاريخ: ${x.at.toLocaleDateString('ar-IQ')}`);
@@ -36540,7 +36544,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v881', seen={}, n=0, q=[], t=null;
+  var VER='v882', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36798,7 +36802,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v881', t0=Date.now();
+  var VER='v882', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{

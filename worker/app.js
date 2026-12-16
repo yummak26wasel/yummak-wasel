@@ -788,6 +788,27 @@ function cfNet(req, env) {
     { headers: { 'content-type': 'application/json', 'cache-control': 'no-store, private' } });
 }
 
+
+/* v882 (عبد 16/12): رابط الوصل القصير leemak.app/r/<اسم>
+   الواتساب (وأي برنامج يطلّع معاينة) يوصل هنا ← صفحة صغيرة بـ og:image = صورة الوصل، فتطلع المعاينة بالمحادثة.
+   المتصفح لما يفتح الرابط يوصل لصفحة التطبيق (single-page-application) — وهناك سكربت أول الصفحة يوديه للصورة. */
+function rcptPage(url) {
+  const id = url.pathname.slice(3).replace(/\/$/, '');
+  if (!/^\d{10,16}_[a-z0-9]{4,10}$/.test(id)) return new Response('Not found', { status: 404 });
+  const img = SB_URL + '/storage/v1/object/public/images/rcpt/' + id + '.jpg';
+  const no = String(url.searchParams.get('n') || '').replace(/[^0-9A-Za-z\u0660-\u0669-]/g, '').slice(0, 20);
+  const t = 'وصل واصل ليمَك' + (no ? ' رقم ' + no : '');
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>' + t + '</title><meta name="robots" content="noindex">'
+    + '<meta property="og:type" content="website"><meta property="og:site_name" content="واصل ليمَك">'
+    + '<meta property="og:title" content="' + t + '"><meta property="og:description" content="اضغط تشوف الوصل">'
+    + '<meta property="og:image" content="' + img + '"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image">'
+    + '<meta http-equiv="refresh" content="0;url=' + img + '">'
+    + '<style>body{margin:0;background:#F4F2F9;text-align:center}img{max-width:100%;height:auto}</style></head>'
+    + '<body><a href="' + img + '"><img src="' + img + '" alt="' + t + '"></a></body></html>';
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex' } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     _env = env;
@@ -805,6 +826,7 @@ export default {
     /* v586: الملفات الموجودة (صور /m/ وملفات الفرق /u/) Cloudflare يخدمها قبل ما يوصل هنا. اللي يوصل هنا = ملف ناقص.
        قبل: env.ASSETS يرجّع صفحة التطبيق كاملة (2.5MB) بدل الصورة الناقصة — بالنت الضعيف هذا ياكل الخط دقايق */
     if (url.pathname.startsWith('/m/') || url.pathname.startsWith('/u/')) return new Response('', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (url.pathname.startsWith('/r/') && (req.method === 'GET' || req.method === 'HEAD')) return rcptPage(url);   /* v882: رابط الوصل القصير (معاينة الواتساب) */
     if (url.pathname === '/_bg') return bgRemove(req, env, url);
     if (url.pathname === '/_nudge') return nudge(req, env);
     if (url.pathname.startsWith('/_train/')) return train(req, env, url.pathname.slice(7));   /* v454: تدريب السواق */
