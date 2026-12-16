@@ -27057,11 +27057,22 @@ let joinFil='';   /* v366: طلبات الانضمام قسمين — السوا
 /* v500: بطاقة طلب المحل تبين شنو ناقص — الموقع، الدوام، الصورة، المنيو */
 function _jcInfo(sh){ const P=Array.isArray(sh.products)?sh.products:[]; const h=sh.hours||{};
   return {loc:!!(sh.loc&&sh.loc.lat), hrs:!!(h.open&&h.close), img:!!sh.img, n:P.filter(p=>p&&p.avail!==false).length} }
+/* v890 (عبد 16/12 «شكلهن بسيط ومو احترافي»): نفس البطاقة بس مرتبة — لوحة «جاهزية المحل» بشريط و4 خانات بأيقونات بدل الحبوب الحمر */
+const _JRD_IC={
+  loc:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  menu:'<path d="M5 4h14v16H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+  hrs:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  img:'<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3.5 3.5 2.5-2.5L19 17"/>'};
 function jcChk(sh){ const I=_jcInfo(sh);
-  const c=(ok,t)=>`<span class="${ok?'y':'n'}">${ok?'✓':'✗'} ${t}</span>`;
-  const miss=[!I.loc&&'الموقع',!I.n&&'المنيو',!I.hrs&&'الدوام',!I.img&&'الصورة'].filter(Boolean);
-  return `<div class="jck">${c(I.loc,'الموقع')}${c(I.n>0,I.n?'المنيو ('+I.n+')':'المنيو')}${c(I.hrs,'الدوام')}${c(I.img,'الصورة')}</div>`+
-    (miss.length?`<div class="jck-n">${!I.loc?'⚠️ ما حدد موقعه — السايق ما يعرف وين يروح. ':''}ناقص: ${miss.join('، ')} — يكمّلها هو من حسابه.</div>`:'') }
+  const it=[['loc','الموقع',I.loc],['menu',I.n?'المنيو '+I.n:'المنيو',I.n>0],['hrs','الدوام',I.hrs],['img','الصورة',I.img]];
+  const done=it.filter(x=>x[2]).length, lv=done===4?'g':done>=2?'m':'b';
+  const sum=done===4?'كامل — جاهز للموافقة':'ناقصه '+(4-done)+(4-done===1?' شي':' أشياء')+' — يكمّلها من حسابه';
+  return `<div class="jr2 ${lv}">
+    <div class="jr2-top"><div class="jr2-ring" style="--p:${done*25}"><b>${done}<small>/4</small></b></div>
+      <div class="jr2-t"><b>جاهزية المحل</b><span>${sum}</span></div></div>
+    <div class="jr2-g">${it.map(x=>`<div class="${x[2]?'y':'n'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${_JRD_IC[x[0]]}</svg><b>${x[1]}</b><i>${x[2]?'✓':'!'}</i></div>`).join('')}</div>
+    ${!I.loc?'<div class="jr2-w">ما حدد موقعه — السايق ما يعرف وين يروح</div>':''}
+  </div>` }
 function renderJoin2(){
   const box=document.getElementById('aPending'); if(!box) return;
   /* v352: المرفوضين ما يبينون بطلبات الانضمام — ينحطّون بقائمة «المرفوضين» تحت */
@@ -27073,12 +27084,11 @@ function renderJoin2(){
   /* v842: عبد — «مفروض تصير موافقتي قبل الحذف» ← طلبات حذف: محل حذف حسابه بآخر 7 أيام — يتصل بيه ويرجّعه بضغطة */
   const dr=(allShops||[]).filter(x=>x.self_del_at && x.deleted_at && Date.now()-_anyTs(x.self_del_at)<7*864e5).sort((a,b)=>_anyTs(b.self_del_at)-_anyTs(a.self_del_at));
   const jb=document.getElementById('joinCnt'); if(jb){ const n=ps.length+pd.length+_nb+dr.length; jb.style.display=n?'flex':'none'; jb.textContent=n }
-  const card=(o)=>`<div class="jc">
-      <div class="jc-h">${_av(o.img,o.name)}<div class="t"><b>${esc(o.name||'—')}</b><span>${o.sub}</span></div><em class="pill ${o.tag[1]}">${o.tag[0]}</em></div>
-      ${o.jd?`<div class="jd">🗓️ ${o.jd}</div>`:''}
-      ${o.big?`<img class="jc-img" src="${o.big}" alt=""${o.view?` onclick="${o.view}" style="cursor:pointer"`:''}>`:''}
+  const card=(o)=>`<div class="jc jc2">
+      <div class="jc2-bn"><em class="jc2-tag ${o.tag[1]}">${o.tag[0]}</em>${o.jdS?`<span class="jc2-d">${o.jdS}</span>`:''}</div>
+      <div class="jc2-h"${o.view?` onclick="${o.view}" style="cursor:pointer"`:''}>${_av(o.img||o.big,o.name)}<div class="t"><b>${esc(o.name||'—')}</b><span>${o.sub}</span>${o.jd?`<small>${o.jd}</small>`:''}</div></div>
       ${o.chk||''}
-      ${o.view?`<button type="button" class="jc-view" onclick="${o.view}">📋 شوف المحل والمنيو — وغيّر قسمه ›</button>`:''}
+      ${o.view?`<button type="button" class="jc-view jcv2" onclick="${o.view}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5v10h16v-10"/><path d="M3 9.5c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></svg><span>شوف المحل والمنيو<em>وغيّر قسمه</em></span><i>‹</i></button>`:''}
       ${o.note?`<div class="jc-n">${o.note}</div>`:''}
       <div class="jc-a">
         <button class="ok" onclick="${o.ok}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> موافقة</button>
@@ -27092,9 +27102,10 @@ function renderJoin2(){
   if(pd.length) depLoad();   /* v324: حالة التأمينات */
   if(!joinFil || (joinFil==='driver'&&!pd.length&&ps.length) || (joinFil==='shop'&&!ps.length&&pd.length)) joinFil = pd.length||!ps.length ? 'driver' : 'shop';
   const seg=`<div class="seg jseg">${[['driver','السواق',pd.length],['shop','المطاعم والمحلات',ps.length]].concat((_nb||joinFil==='banner')?[['banner','البنرات',_nb]]:[]).map(([v,l,n])=>`<button type="button" class="${joinFil===v?'on':''}" onclick="joinFil='${v}';renderJoin2()">${l}<i>${n}</i></button>`).join('')}</div>`;
-  const htmlS = ps.map(sh=>card({jd:_jdTxt(sh,'قدّم'),name:sh.name,img:null,big:sh.img,phone:sh.phone,sub:(SEC_ONE[shopSec(sh)]||tp(sh.type))+' · <span dir="ltr">'+esc(sh.phone||'')+'</span>',tag:['محل جديد','wait'],chk:jcChk(sh),
+  const _jdS=x=>{ const t=_jd(x); if(!t) return ''; const d=Math.floor((Date.now()-t)/86400000); return d<=0?'اليوم':d===1?'أمس':'قبل '+d+' يوم' };
+  const htmlS = ps.map(sh=>card({jd:_jdTxt(sh,'قدّم'),jdS:_jdS(sh),name:sh.name,img:null,big:sh.img,phone:sh.phone,sub:(SEC_ONE[shopSec(sh)]||tp(sh.type))+' · <span dir="ltr">'+esc(sh.phone||'')+'</span>',tag:['محل جديد','wait'],chk:jcChk(sh),
       ok:`okShop('${sh.id}',true)`,no:`openReject('shop','${sh.id}')`,del:`delShop('${sh.id}')`,view:`openAdminShop('${sh.id}')`})).join('');
-  const htmlD = pd.map(u=>card({jd:_jdTxt(u,'قدّم'),name:u.name,img:u.photo,phone:u.phone,sub:esc(u.vehicle||'سائق')+' · <span dir="ltr">'+esc(u.phone||'')+'</span>',tag:['سائق جديد','part'],
+  const htmlD = pd.map(u=>card({jd:_jdTxt(u,'قدّم'),jdS:_jdS(u),name:u.name,img:u.photo,phone:u.phone,sub:esc(u.vehicle||'سائق')+' · <span dir="ltr">'+esc(u.phone||'')+'</span>',tag:['سائق جديد','part'],
       note:drvAgeHtml(u)+trNote(u.uid||u.id)+depNote(u.uid||u.id)+'<br>تأكّد من الصورة والمستمسكات قبل الموافقة'+drvDocsRow(u),ok:`okDrvJoin('${u.uid||u.id}')`,no:`openReject('driver','${u.uid||u.id}')`,del:`delUser('${u.uid||u.id}')`})).join('');
   const html = joinFil==='banner' ? bnPendHTML() : (joinFil==='shop' ? htmlS : htmlD);
   const rjAll=rjS.map(x=>({k:'shop',id:x.id,n:x.name,r:x.reject_reason,f:x.reject_final,t:x.rejected_at})).concat(rjD.map(u=>({k:'driver',id:u.uid||u.id,n:u.name,r:u.reject_reason,f:u.reject_final,t:u.rejected_at})))
@@ -35813,6 +35824,67 @@ html[data-theme=dark] .seg{background:#2a2440}html[data-theme=dark] .seg button.
 .pr2 .t span span,.jc-h span span{display:inline;margin:0}
 #a_people #pFilter .osrch{margin-bottom:12px}
 .jc .jd{margin-top:10px;font-size:12px;font-weight:800;color:#5B21B6;background:#F4F0FD;border-radius:10px;padding:6px 10px;display:inline-block}
+/* v890: بطاقة طلب الانضمام مرتبة */
+.jc{border:1px solid #ECE7F7;border-radius:22px;padding:16px;box-shadow:0 10px 26px -18px rgba(60,20,140,.35)}
+.jc .pav{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#7A4BE6,#4B12A8);color:#fff;font-size:20px;box-shadow:0 6px 14px -8px rgba(75,18,168,.6)}
+.jc img.pav{background:#F1ECFB}
+.jc-h b{font-size:16px}
+.jc .pill.wait{background:#FFF3E0;color:#B45309;border:1px solid #FDE3BF;font-size:12px;font-weight:900;padding:5px 11px;border-radius:99px}
+.jc .jd{display:flex;align-items:center;gap:6px;background:none;padding:0;margin-top:10px;color:#8A82A0;font-weight:700;font-size:12px}
+.jc .jd svg{width:15px;height:15px;color:#9C88D8;flex:none}
+.jrd{margin-top:12px;background:#FAF8FE;border:1px solid #EEE8FA;border-radius:16px;padding:12px}
+.jrd-h{display:flex;align-items:baseline;justify-content:space-between}
+.jrd-h b{font-size:13px;font-weight:900;color:#2A1B55}.jrd-h span{font-size:12px;font-weight:900;color:#5B2BC9}
+.jrd-bar{display:flex;gap:4px;margin:8px 0 10px}.jrd-bar i{flex:1;height:5px;border-radius:99px;background:#E7E1F5}.jrd-bar i.on{background:linear-gradient(90deg,#7A4BE6,#5B2BC9)}
+.jrd.all .jrd-bar i.on{background:#16A34A}
+.jrd-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jrd-g>div{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #EEE9F8;border-radius:13px;padding:8px 9px;min-width:0}
+.jrd-g svg{width:20px;height:20px;flex:none;color:#5B2BC9}
+.jrd-g span{flex:1;min-width:0}.jrd-g span b{display:block;font-size:12.5px;font-weight:900;color:#1B1533}.jrd-g span em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#8A82A0}
+.jrd-g i{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:900;background:#E8F7EE;color:#15803D}
+.jrd-g>div.n svg{color:#B8AFCB}.jrd-g>div.n span em{color:#C2410C}.jrd-g>div.n i{background:#FFF1E6;color:#C2410C}
+.jrd-w{margin-top:9px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#B45309}
+.jrd-w::before{content:'';width:7px;height:7px;border-radius:50%;background:#F59E0B;flex:none}
+.jrd-f{margin-top:5px;font-size:11.5px;font-weight:700;color:#A49CB6}
+/* v890-ب: «أريد أحسن» — شريط ملوّن فوگ + الصورة فوگه + حلقة الجاهزية */
+.jc.jc2{padding:0;overflow:hidden}
+.jc2>*:not(.jc2-bn):not(.jc2-h){margin-inline:16px;width:auto}
+.jc2>.jc-view.jcv2{width:calc(100% - 32px)}
+.jc2>.jc-a{margin-bottom:16px}
+.jc2-bn{position:relative;height:74px;background:radial-gradient(120% 140% at 100% 0%,#8C5CF0 0%,#5B2BC9 45%,#3A1394 100%);display:flex;align-items:flex-start;justify-content:space-between;padding:12px 14px}
+.jc2-bn::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 18% 120%,rgba(255,255,255,.18) 0 34px,transparent 35px),radial-gradient(circle at 34% -30%,rgba(255,255,255,.12) 0 46px,transparent 47px);pointer-events:none}
+.jc2-tag{position:relative;z-index:1;font-style:normal;font-size:11.5px;font-weight:900;border-radius:99px;padding:4px 10px;background:rgba(255,255,255,.95);color:#5B2BC9}
+.jc2-tag.wait{color:#B45309}
+.jc2-d{position:relative;z-index:1;font-size:11.5px;font-weight:800;color:#EDE4FF;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px}
+.jc2-h{display:flex;align-items:flex-start;gap:12px;padding:0 16px;margin-top:-30px;position:relative;z-index:1}
+.jc2-h .pav{width:64px;height:64px;border-radius:20px;border:3px solid #fff;font-size:24px;box-shadow:0 10px 22px -12px rgba(40,10,100,.6)}
+.jc2-h .t{flex:1;min-width:0;padding-top:36px}
+.jc2-h .t b{display:block;font-size:17px;font-weight:900;color:#140d24;line-height:1.35}
+.jc2-h .t>span{display:block;font-size:12.5px;color:#6B6480;font-weight:700}
+.jc2-h .t small{display:block;font-size:11px;color:#A49CB6;font-weight:700;margin-top:1px}
+.jr2{margin-top:14px;border-radius:18px;padding:12px;background:#FAF8FE;border:1px solid #EEE8FA}
+.jr2-top{display:flex;align-items:center;gap:12px}
+.jr2-ring{--c:#DC5A1E;flex:none;width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ECE6F8 0);display:flex;align-items:center;justify-content:center;position:relative}
+.jr2-ring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:#FAF8FE}
+.jr2-ring b{position:relative;font-size:16px;font-weight:900;color:#1B1533}.jr2-ring small{font-size:10px;color:#8A82A0;font-weight:800}
+.jr2.m .jr2-ring{--c:#7A4BE6}.jr2.g .jr2-ring{--c:#16A34A}
+.jr2-t b{display:block;font-size:14px;font-weight:900;color:#1B1533}.jr2-t span{display:block;font-size:12px;font-weight:800;color:#C2410C;margin-top:1px}
+.jr2.m .jr2-t span{color:#5B2BC9}.jr2.g .jr2-t span{color:#15803D}
+.jr2-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px}
+.jr2-g>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid #EEE9F8;border-radius:13px;padding:9px 4px 7px}
+.jr2-g svg{width:21px;height:21px;color:#5B2BC9}
+.jr2-g b{font-size:11.5px;font-weight:900;color:#1B1533;white-space:nowrap}
+.jr2-g i{position:absolute;top:-5px;inset-inline-end:-4px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:900;background:#16A34A;color:#fff;border:2px solid #fff}
+.jr2-g>div.n{background:#FFFBF7;border-color:#F8E3D2}.jr2-g>div.n svg{color:#D9A27F}.jr2-g>div.n b{color:#9A5B33}.jr2-g>div.n i{background:#F97316}
+.jr2-w{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#B45309;background:#FFF6EA;border-radius:11px;padding:7px 10px}
+.jr2-w::before{content:'';width:7px;height:7px;border-radius:50%;background:#F59E0B;flex:none}
+.jc-view.jcv2{display:flex;align-items:center;gap:10px;text-align:right;margin:10px 0 2px;padding:10px 12px;border:1px solid #E6DEF7;background:#fff;border-radius:14px;color:#2A1B55}
+.jc-view.jcv2 svg{width:20px;height:20px;color:#5B2BC9;flex:none}
+.jc-view.jcv2 span{flex:1;font-size:13.5px;font-weight:900}.jc-view.jcv2 span em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#8A82A0}
+.jc-view.jcv2>i{font-style:normal;color:#9C88D8;font-size:18px;font-weight:900}
+.jc .jc-a .ok{background:linear-gradient(135deg,#6A3BE0,#4B12A8);box-shadow:0 8px 16px -10px rgba(75,18,168,.7)}
+.jc .jc-a .no{background:#F4F1FA;color:#2A1B55}
+.jc .jc-a .ic{width:44px;flex:none;background:#F4F1FA;color:#5B2BC9}.jc .jc-a .ic.wa{background:#EAF7EF;color:#15803D}.jc .jc-a .ic.del{background:#FEF2F2;color:#DC2626}
 .pr2 .t span.jd{color:#5B21B6;font-weight:700}
 .ah-money{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;background:#fff;border:1px solid #ECEAF2;border-radius:20px;padding:12px;margin-top:-30px;position:relative;z-index:2;font:inherit;text-align:right;box-shadow:0 10px 24px -14px rgba(20,10,40,.25)}
 .ah-money>div{border-radius:14px;padding:10px 12px}.ah-money span{display:block;font-size:12px;font-weight:800}.ah-money b{font-size:21px;font-weight:900}
@@ -36635,7 +36707,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v889', seen={}, n=0, q=[], t=null;
+  var VER='v890', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -36893,7 +36965,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v889', t0=Date.now();
+  var VER='v890', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
