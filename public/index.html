@@ -12505,6 +12505,10 @@ function showSoon(){
 /* v345: قبل ما نصرف رمز واتساب بالتسجيل — إذا الرقم مسجّل وكلمة المرور صحيحة:
    نفس النوع ← ندخّله مباشرة · نوع ثاني ← نگله يبدّل التبويب. غير هيج (رقم جديد أو كلمة مرور غلط) ← الرمز مثل قبل.
    ما نگول «الرقم مسجّل» لأي واحد — بس للي يعرف كلمة المرور (حتى الغرباء ما يعرفون منو مسجّل). */
+/* v899: عبد 17/12 «خلي هذا الرقم يسجل كزبون هم … 2 عادي كزبون وكسائق»: السائق إذا دخل من تبويب «عميل»
+   يدخل بنفس حسابه ويفتحله وضع الطلب (مثل الزبون). يبقى هيج كل ما يفتح التطبيق، لحد ما يرجع للوحة السائق أو يدخل من «سائق» */
+function _drvCustSet(R,want){ try{ if(R==='driver') localStorage.setItem('wl_drv_cust', want==='customer'?'1':'0') }catch(e){} }
+function _drvCustOn(){ try{ return localStorage.getItem('wl_drv_cust')==='1' }catch(e){ return false } }
 /* v445: رسالة أوضح لمن رقمه مسجّل بنوع ثاني */
 function _roleMsg(R,want){
   const r={store:'متجر',driver:'سائق',customer:'عميل'}[R]||'دور ثاني';
@@ -12567,11 +12571,12 @@ async function __preSignupCheck(core,pass){
     const d=await db.collection('users').doc(cred.user.uid).get();
     if(_bareProf(d)){ await auth.signOut(); signingUp=false; return 'new' }   /* حساب ما اكتمل — يكمّل بالطريق العادي */
     const R=d.data().role||'';
-    if(R!=='admin' && R!=='staff' && R!==role){
+    if(R!=='admin' && R!=='staff' && R!==role && !(R==='driver' && role==='customer')){   /* v899: السائق يدخل من «عميل» هم */
       await auth.signOut(); signingUp=false; busy(false);
       showErr(_roleMsg(R,role));
       return 'done';
     }
+    _drvCustSet(R,role);
     uid=cred.user.uid; me={uid,...d.data()};
     try{ const c=await db.collection('settings').doc('app').get();
       if(c.exists){ SET={...SET,...c.data()}; window.__setLoaded=1 } }catch(e){}
@@ -12756,10 +12761,11 @@ async function doAuth(){
       return showErr('حسابك ما اكتمل — كمّل معلوماتك هنا واضغط تسجيل (نفس الرقم وكلمة المرور)');
     }
     const R=d.data().role||'';
-    if(R!=='admin' && R!=='staff' && R!==role){
+    if(R!=='admin' && R!=='staff' && R!==role && !(R==='driver' && role==='customer')){   /* v899: السائق يدخل من «عميل» هم */
       signingUp=false; busy(false); await auth.signOut();
       return showErr(_roleMsg(R,role));
     }
+    _drvCustSet(R,role);
     uid=cred.user.uid; me={uid,...d.data()};
     try{ const c=await db.collection('settings').doc('app').get();
       if(c.exists){ SET={...SET,...c.data()}; window.__setLoaded=1 } }catch(e){}
@@ -12850,6 +12856,7 @@ function enter(){
     listenMyUser();
     askPermSilent(true); renderDriverAccount(); listenDriver(); listenMyTicket(); setTimeout(pushBoot,3000);
     try{ startDriverTracking() }catch(e){}
+    if(_drvCustOn()) setTimeout(()=>{ try{ openShopping() }catch(e){ __silent(e,'drvCust') } },0);   /* v899 */
   }
 }
 function logout(){ openLogout() }
@@ -23457,6 +23464,7 @@ function openShopping(){
 }
 function closeShopping(){
   shopMode=false;
+  try{ if(me && me.role==='driver') localStorage.setItem('wl_drv_cust','0') }catch(e){}   /* v899: رجع للوحة السائق */
   document.getElementById('cApp').classList.remove('on');
   document.getElementById('backPanel').style.display='none';
   if(me.role==='store'){ document.getElementById('sApp').classList.add('on'); renderStore() }
@@ -36958,7 +36966,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v898', seen={}, n=0, q=[], t=null;
+  var VER='v899', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37216,7 +37224,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v898', t0=Date.now();
+  var VER='v899', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
