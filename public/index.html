@@ -14027,6 +14027,9 @@ function renderCats(){
   /* v894: عبد 17/12 «اريد شي مرتب نازك عالمي» — ضوء لافندر ناعم ينزلق ورا القسم المختار (من قسم لقسم)،
      بدل الإطار الغامق وعلامة ✕ على الزاوية. نفس المكان، بس أنعم */
   catHlMove(el);
+  /* v900: عبد 17/12 (فيديو) — تختار قسم والمحلات تبقى بعيدة جوّا «وجبات اليوم» (وجبات مطاعم حتى لو اخترت متاجر).
+     هسه: من تختار قسم تختفي «شاهدتها مؤخراً»، و«وجبات اليوم» تبقى بس للمطاعم — فمحلات القسم تطلع مباشرة تحت الأقسام */
+  { const hp=document.getElementById('p_home'); if(hp){ hp.classList.toggle('cat-f',cat!=='all'); hp.classList.toggle('cat-nodm',cat!=='all'&&cat!=='restaurant') } }
   const t=document.getElementById('listTtl');
   if(t) t.textContent={all:'كل المحلات',restaurant:'المطاعم',cafe:'الكافيهات',store:'المتاجر',
                        sweet:'الحلويات',cosmetics:'كوزمتك',veg:'المخضر',gifts:'هدايا',market:'سوبر ماركت',pharmacy:'الصيدليات',
@@ -14377,8 +14380,10 @@ function catHlMove(box){
   try{
     let hl=document.createElement('i'); hl.className='cat-hl'; hl.setAttribute('aria-hidden','true'); box.prepend(hl);
     const on=box.querySelector('.catc.on');
-    const R=on?(()=>{ const im=on.querySelector('img'), sp=on.querySelector('span'); const t=im.offsetTop-9, b=sp.offsetTop+sp.offsetHeight+7;
-      return {x:on.offsetLeft+5, y:t, w:on.offsetWidth-10, h:b-t} })():null;
+    /* v900: القياس من مكان العنصر على الشاشة — قبل offsetTop جان يقيس من داخل المربع نفسه، فأقسام الصف الثاني
+       (مخضر، صيدلية، متاجر، كوزمتك) الضوء يطلع على اللي فوگها بالصف الأول (فيديو عبد 17/12) */
+    const R=on?(()=>{ const bb=box.getBoundingClientRect(), cr=on.getBoundingClientRect(), ir=on.querySelector('img').getBoundingClientRect(), sr=on.querySelector('span').getBoundingClientRect();
+      const t=ir.top-bb.top-9, b=sr.bottom-bb.top+7; return {x:cr.left-bb.left+5, y:t, w:cr.width-10, h:b-t} })():null;
     const put=(r,o)=>{ hl.style.width=r.w+'px'; hl.style.height=r.h+'px'; hl.style.transform='translate('+r.x+'px,'+r.y+'px)'; hl.style.opacity=o };
     if(R && _catHl){ hl.style.transition='none'; put(_catHl,1); hl.getBoundingClientRect(); hl.style.transition=''; requestAnimationFrame(()=>put(R,1)) }
     else if(R){ hl.style.transition='none'; put(R,0); hl.classList.add('in'); hl.getBoundingClientRect(); hl.style.transition=''; requestAnimationFrame(()=>{ hl.classList.remove('in'); put(R,1) }) }
@@ -36424,6 +36429,8 @@ html[data-theme=dark] #aoSheet .aoitems{background:#2b2447}html[data-theme=dark]
 #cApp #p_home .secats .catallbtn:active,#cApp #p_home .secats .secmap:active{transform:scale(.95)}
 @keyframes cabIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#cApp #p_home #catCards .cat-hl{transition:none}}
+/* v900: قسم مختار ← محلاته مباشرة تحت الأقسام */
+#cApp #p_home.cat-f #recSec,#cApp #p_home.cat-f #recWrap,#cApp #p_home.cat-nodm .dm-sec,#cApp #p_home.cat-nodm #dmWrap,#cApp #p_home.cat-nodm #dmDots{display:none!important}
 html[data-theme=dark] #cApp #p_home #catCards .cat-hl{background:linear-gradient(180deg,#2b2447,#241d3b);border-color:#3a3160}
 html[data-theme=dark] #cApp #p_home .secats .catallbtn,html[data-theme=dark] #cApp #p_home .secats .secmap{background:#1f1a30;color:#ece8f7;border-color:#30284a}
 /* v348: خريطة السواق */
@@ -36966,7 +36973,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v899', seen={}, n=0, q=[], t=null;
+  var VER='v900', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37224,7 +37231,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v899', t0=Date.now();
+  var VER='v900', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
