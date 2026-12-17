@@ -16994,7 +16994,7 @@ function pcAcxCard(o){
 async function pcGot(id){
   if(!me||me.role!=='driver') return false;
   try{
-    await db.collection('specialOrders').doc(id).update({status:'purchased',purchasedAt:Date.now()});
+    await spUpdDrv(id,{status:'purchased',purchasedAt:Date.now()});
     const o=(mySpecialOrders||[]).find(x=>x.id===id); if(o){ o.status='purchased'; o.purchasedAt=Date.now() }
     try{ if(o&&o.customerUid) pushTo(o.customerUid,'السايق استلم الأمانة',((me&&me.name)||'السايق')+' استلم الأمانة وبالطريق للمستلم',{type:'special',id}) }catch(e){}
     toast('سجّلنا إنك استلمت الأمانة');
@@ -17276,7 +17276,7 @@ async function spBillEdit(){ const o=_tpOrder(); if(!o) return; if(await spBillS
 async function specialPurchased(id){
   if(!me||me.role!=='driver')return;
   try{
-    await db.collection('specialOrders').doc(id).update({status:'purchased',purchasedAt:Date.now()});
+    await spUpdDrv(id,{status:'purchased',purchasedAt:Date.now()});
     /* v324: بعد الشراء تنفتح شاشة الرحلة والخريطة مباشرة */
     try{ const _o=(mySpecialOrders||[]).find(x=>x.id===id); if(_o){ _o.status='purchased'; _o.purchasedAt=Date.now() } setTimeout(()=>{ try{ const _ts=document.getElementById('tripSheet'); if(!(_ts&&_ts.classList.contains('on'))) openSpTrip(id) }catch(e){} },150) }catch(e){}
     try{ const o=(mySpecialOrders||[]).find(x=>x.id===id); if(o&&o.customerUid) pushTo(o.customerUid,'السائق بالطريق إليك',((me&&me.name)||'السائق')+' اشترى أغراضك وطالع لعندك',{type:'ontheway'}) }catch(e){}
@@ -17287,7 +17287,7 @@ async function specialPurchased(id){
 async function specialArrived(id){
   if(!me||me.role!=='driver')return;
   try{
-    await db.collection('specialOrders').doc(id).update({status:'arrived',arrivedAt:Date.now()});
+    await spUpdDrv(id,{status:'arrived',arrivedAt:Date.now()});
     const o=(mySpecialOrders||[]).find(x=>x.id===id);
     if(o&&o.customerUid) pushTo(o.customerUid,'السائق وصل',isPc(o)?(((me&&me.name)||'السائق')+' وصل للمستلم ويسلّمه الأمانة'):(((me&&me.name)||'السائق')+' عند بابك'),{type:'arrived'});
     toast('سجّلنا وصولك — سلّم الطلب واستلم المبلغ');
@@ -17297,7 +17297,7 @@ async function specialArrived(id){
 async function specialDelivered(id){
   if(!me||me.role!=='driver')return;
   try{
-    await db.collection('specialOrders').doc(id).update({status:'delivered',deliveredAt:Date.now()});
+    await spUpdDrv(id,{status:'delivered',deliveredAt:Date.now()});
     toast('تم تسليم الطلب');
     return true;
   }catch(e){toast('ما گدرنا نحدّث الحالة — تأكد من النت وجرّب مرة ثانية'); return false}
@@ -22606,7 +22606,7 @@ async function _fx(url, opt, o){
   }
   throw last;
 }
-async function rpc(fn, args, _retried){
+async function rpc(fn, args, _retried, _opt){
   const _tk=(window.__waselToken&&window.__waselToken())||null;
   const r = await _fx(SB_URL+'/rest/v1/rpc/'+fn, {
     method:'POST',
@@ -22616,13 +22616,13 @@ async function rpc(fn, args, _retried){
       'Content-Type':'application/json'
     },
     body: JSON.stringify(args||{})
-  }, {timeout:45000});
+  }, {timeout:(_opt&&_opt.timeout)||45000});
   const t = await r.text();
   if(!r.ok){
     if(!_retried && /JWT expired|PGRST301/.test(t) &&
        typeof window.__waselRefresh==='function'){
       const fresh = await window.__waselRefresh(_tk);
-      if(fresh===true) return rpc(fn, args, true);
+      if(fresh===true) return rpc(fn, args, true, _opt);
       if(fresh==='net') throw new Error('الاتصال ضعيف — انتهت المهلة');
     }
     let m=t;
@@ -22632,6 +22632,25 @@ async function rpc(fn, args, _retried){
   _rpcKick(fn);
   return t?JSON.parse(t):null;
 }
+/* v902: عبد 17/12 «السواق يشكون: يدوس زر ويبقى يدوّر» — السيرفر يرد بأقل من ثانية حتى بالذروة، فالتعليگ بطريق النت.
+   قبل: أزرار السايق (استلمت · وصلت · سلّمت) تنتظر لحد 45 ثانية. هسه: 12 ثانية، وإذا ما رد نعيدها مرة وحدة من الطريق
+   الثاني (الجسر — sb-layer يقلب الطريق لوحده). آمن: advance_order و complete_order يقبلون التكرار بالسيرفر.
+   وكل ضغطة تطوّل (6 ثواني فوگ) تنكتب DRVSLOW حتى نشوف وين المشكلة بالضبط */
+async function rpcDrv(fn,args){
+  const t0=Date.now(), NET=/الاتصال ضعيف|ماكو اتصال|انتهت المهلة|Failed to fetch|NetworkError|Load failed|network|bridge|slow|abort/i;
+  const log=(n,ok)=>{ const ms=Date.now()-t0; if(ms<6000&&!n) return;
+    try{ rpc('log_client_error',{p_msg:'DRVSLOW '+fn+' '+ms+'ms try='+n+(ok?' ok':' fail')+' road='+((window.__sbRoad&&window.__sbRoad())||'?'),p_stack:null,p_where:'drv',p_role:'driver',p_screen:'trip',p_ver:(typeof VER!=='undefined'?VER:null),p_ua:navigator.userAgent}).catch(()=>{}) }catch(e){} };
+  const run=typeof fn==='function'?fn:(tmo=>rpc(fn,args,false,{timeout:tmo})); fn=typeof fn==='function'?(args||'sp'):fn;
+  try{ const r=await run(12000); log(0,1); return r }
+  catch(e){
+    if(!NET.test(String((e&&e.message)||e))) throw e;
+    try{ window.__sbFlip&&window.__sbFlip() }catch(_){}
+    try{ const r=await run(20000); log(1,1); return r }
+    catch(e2){ log(1,0); throw e2 }
+  }
+}
+/* طلبات «اشتريلي»/الأمانات: نفس الشي — تغيير الحالة يتكرر بأمان (نفس القيمة) */
+function spUpdDrv(id,data){ return rpcDrv(tmo=>db.collection('specialOrders').doc(id).update(data,{tmo}),'sp_'+(data&&data.status||'upd')) }
 /* v351: بعد أوامر الإدارة (إيقاف/تفعيل/موافقة…) الشاشة تتحدث فوراً.
    قبل: الكتابة المباشرة تحدّث فوراً، بس أوامر rpc كانت تنتظر الاستطلاع الجاي (20 ثانية للمستخدمين والمحلات) */
 const RPC_KICK={
@@ -22782,7 +22801,7 @@ function bidWait(id,end,_2nd){
 
 async function goOnTheWay(id){
   try{
-    await rpc('advance_order',{p_order:id, p_to:'ontheway'});
+    await rpcDrv('advance_order',{p_order:id, p_to:'ontheway'});
     const o=myOrders.find(x=>x.id===id);
     if(o) pushTo(o.customerUid,'طلبك بالطريق',((me&&me.name)||'السائق')+' استلم طلبك وطالع لعندك',{type:'ontheway'});
     toast('استلمت الطلب — بالطريق للزبون');
@@ -22794,7 +22813,7 @@ async function goOnTheWay(id){
 
 async function arrived(id){
   try{
-    await rpc('advance_order',{p_order:id, p_to:'arrived'});
+    await rpcDrv('advance_order',{p_order:id, p_to:'arrived'});
     const o=myOrders.find(x=>x.id===id);
     let _pz=false; try{ _pz=await podOn() }catch(_){}
     if(o) pushTo(o.customerUid,'السائق وصل',((me&&me.name)||'السائق')+' عند بابك'+((_pz&&POD_MODE!=='photo')?' — جهّز رمز الاستلام':''),{type:'arrived'});
@@ -22809,7 +22828,7 @@ async function deliver(id,noAsk){
   const yes=noAsk?true:await askConfirm('تأكيد إنك سلّمت الطلب واستلمت المبلغ؟', {title:'تأكيد التسليم', ok:'إي، سلّمت',
     icon:'<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M9.4 12.6l1.9 1.9 3.6-3.9"/></svg>'});
   if(!yes)return false;
-  try{ await rpc('complete_order',{p_order:id}) }
+  try{ await rpcDrv('complete_order',{p_order:id}) }
   catch(e){ if(!POD_OFF && /رمز الزبون/.test(String((e&&e.message)||''))){ _podOn=true; return deliver(id,true) } toast(e.message); return false }
   }else{
     const r=await podAsk(id);
@@ -30789,7 +30808,7 @@ function _podBusy(on){ if(_pdx) _pdx.busy=!!on; ['podGoBt','podAltBt'].forEach(k
 async function _podSend(args){
   if(!_pdx) return;
   try{
-    const r=await rpc('complete_order',Object.assign({p_order:String(_pdx.id)},args));
+    const r=await rpcDrv('complete_order',Object.assign({p_order:String(_pdx.id)},args));
     if(r && r.ok===false){
       if(r.err==='locked'){ _pdx.locked=true; return podPaint('خلصت المحاولات — صوّر الطلب') }
       const left=Number(r.left||0);
@@ -36973,7 +36992,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v901', seen={}, n=0, q=[], t=null;
+  var VER='v902', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37231,7 +37250,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v901', t0=Date.now();
+  var VER='v902', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{

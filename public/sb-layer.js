@@ -27,6 +27,8 @@ const SB_BRIDGE = (typeof location !== 'undefined' && location.protocol === 'htt
      يرد بدون إذن CORS، فالمتصفح يرفضه لوحده ويصير فشل */
   const bad = (w, r) => w === 'B' && (r.status === 502 || r.status === 503 || r.status === 504 || (r.status >= 520 && r.status <= 530));
   window.__sbRoad = () => cur();
+  /* v902: أزرار السايق — إذا الكتابة علگت، نقلب الطريق يدوياً قبل ما نعيدها */
+  window.__sbFlip = () => flip(cur() === 'D' ? 'B' : 'D');
   window.fetch = function(input, init){
     const url = typeof input === 'string' ? input : (input instanceof URL ? input.href : null);
     if(!url || url.indexOf(D + '/') !== 0) return _f(input, init);
@@ -309,9 +311,10 @@ function _in(coll, row){
 async function _req(path, opt = {}, _retried){
   const o = { ...opt };
   const extra = o.headers; delete o.headers;
+  const _tmoX = o.tmo; delete o.tmo;   /* v902: مهلة خاصة (أزرار السايق) */
   /* مهلة + إعادة محاولة للقراءة فقط (الإنترنت الضعيف). الكتابة: مهلة أطول بدون إعادة تلقائية */
   const _isGet = !o.method || String(o.method).toUpperCase()==='GET';
-  const _tries = _isGet ? 2 : 1, _tmo = _isGet ? 20000 : 45000;
+  const _tries = _isGet ? 2 : 1, _tmo = _tmoX || (_isGet ? 20000 : 45000);
   let r, _lastErr;
   const _usedTok = _token();
   for(let _i=0; _i<_tries; _i++){
@@ -384,11 +387,12 @@ let _doc = function(coll, id){
       });
     },
 
-    async update(data){
+    async update(data, opt){
       if(_empty(id)) throw new Error('معرّف ناقص');
       await _req(`${tbl}?${key}=eq.${encodeURIComponent(id)}`, {
         method: 'PATCH',
-        body: JSON.stringify(_out(coll, data))
+        body: JSON.stringify(_out(coll, data)),
+        tmo: opt && opt.tmo
       });
     },
 
