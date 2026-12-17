@@ -8,3 +8,9 @@
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
+
+# 17/12: صور المنتجات (/m/) — قبل كانت تنبعث «max-age=0» فلا CloudFront يحفظها (كل صورة تروح لـ Cloudflare وترجع)
+#  ولا التلفون اللي بدون service worker (آيفون/متصفح) — كل فتحة محل = سؤال جديد لكل صورة. بالنت الضعيف (مطر 17/12)
+#  صور بغداد ماركت (أكثر محل صور وزباين) علكت عند 5 زباين. هسه تنحفظ أسبوع. الصورة الجديدة تاخذ اسم جديد (-v2) فما يأثر
+/m/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
