@@ -9675,12 +9675,33 @@ function _stfHoursWrap(st){
   const d=Object.getOwnPropertyDescriptor(st,'can_orders'); if(d && d.get) return st;
   const raw=st.can_orders===true;
   Object.defineProperty(st,'_ordRaw',{value:raw,writable:true,enumerable:false,configurable:true});
-  Object.defineProperty(st,'can_orders',{get(){ return this._ordRaw===true && _stfInHours(this) },set(v){ this._ordRaw=(v===true) },enumerable:true,configurable:true});
+  Object.defineProperty(st,'can_orders',{get(){ return this._ordRaw===true && (_stfInHours(this) || _stfGrace(this)) },set(v){ this._ordRaw=(v===true) },enumerable:true,configurable:true});
   return st;
 }
-let _stfHrsLast=null;
-setInterval(()=>{ try{ const st=me&&me.staff; if(!st||!st.ord_from) return; const on=st.can_orders===true; if(_stfHrsLast===null){ _stfHrsLast=on; return } if(on===_stfHrsLast) return; _stfHrsLast=on;
-  applyStaffUI(); if(on) toast('بدأ وقت استلام الطلبات ✓'); else toast('خلص وقت استلام الطلبات — تبدي '+_stfHrsTxt(st).split(' لـ ')[0]) }catch(e){} },60000);
+/* v892: عبد 17/12 — وسام قبل طلب 11:27 ووكته يخلص 11:30، فاختفت الطلبات بنص الشغل وما كدر يكمّل («ماعنده صلاحية»).
+   هسه: بعد ما يخلص الوكت، إذا بالمحل طلب مقبول أو جاهز (بعده ما طلع) تبقى الطلبات عنده يكمّلها — لحد ساعتين.
+   بس ما يرن عليه طلب جديد (السيرفر هم ما يدزله إشعار برّا وكته) */
+function _stfGrace(st){
+  try{
+    const t=_stfT(st&&st.ord_to); if(t==null) return false;
+    const d=new Date(Date.now()+3*3600e3), n=d.getUTCHours()*60+d.getUTCMinutes();
+    if((n-t+1440)%1440>120) return false;
+    const arr=_stfShopOrders||(_inStaffPanel()?myOrders:null)||[];
+    return arr.some(o=>o && (!o.shopId||o.shopId===st.shop_id) && (o.status==='accepted'||o.status==='ready'));
+  }catch(e){ return false }
+}
+/* يرن عليه طلب جديد؟ — بوكته بس (مو بوكت التكميل) */
+function _stfRingOk(){ const st=me&&me.staff; if(!st) return true; return st.can_orders===true && (!st.ord_from || _stfInHours(st)) }
+let _stfHrsLast=null, _stfInLast=null;
+function _stfHrsCheck(){ try{ const st=me&&me.staff; if(!st||!st.ord_from) return; const on=st.can_orders===true, inH=_stfInHours(st);
+  if(_stfHrsLast===null){ _stfHrsLast=on; _stfInLast=inH; return }
+  const chOn=on!==_stfHrsLast, chIn=inH!==_stfInLast; _stfHrsLast=on; _stfInLast=inH;
+  if(!chOn && !chIn) return;
+  if(chOn) applyStaffUI();
+  if(inH && chIn) toast('بدأ وقت استلام الطلبات ✓');
+  else if(on && !inH && chIn) toast('خلص وقت استلام الطلبات — كمّل الطلبات اللي قبلتها، والطلبات الجديدة ما توصلك');
+  else if(!on) toast('خلص وقت استلام الطلبات — تبدي '+_stfHrsTxt(st).split(' لـ ')[0]) }catch(e){} }
+setInterval(_stfHrsCheck,60000);
 async function loadStaff(){
   if(!me) return;
   if(me.role!=='customer'){ me.staff=null; me.staffAll=[]; return }
@@ -13357,11 +13378,11 @@ function listenStoreOrders(){
   base.where('createdAt','>=',sinceMs(DAYS_SHOP))
       .orderBy('createdAt','desc').limit(500).onSnapshot(s=>{
     const _arr=s.docs.map(d=>({...d.data(), id:d.id})).sort((a,b)=>b.createdAt-a.createdAt);
-    if(me && me.staff){ _stfShopOrders=_arr; if(!_inStaffPanel()) return }   /* v445: الموظف بحساب الزبون — ما نخربط طلباته */
+    if(me && me.staff){ _stfShopOrders=_arr; setTimeout(_stfHrsCheck,0); if(!_inStaffPanel()) return }   /* v445: الموظف بحساب الزبون — ما نخربط طلباته · v892: وكت التكميل */
     myOrders=_arr;
     try{ _custChatWatch(_arr) }catch(e){}
     const pend=myOrders.filter(o=>o.status==='pending');
-    if(!firstLoad){ pend.forEach(o=>{ if(!seenPending.has(o.id)){seenPending.add(o.id);alarm('store',o)} }) }
+    if(!firstLoad){ pend.forEach(o=>{ if(!seenPending.has(o.id)){seenPending.add(o.id); if(_stfRingOk()) alarm('store',o)} }) }
     else{ pend.forEach(o=>seenPending.add(o.id)); firstLoad=false; nofOpenPending() }
     try{ if(nofQ.length){ const n0=nofQ.length; nofQ=nofQ.filter(q=>pend.some(p=>p.id===q.id)); if(nofQ.length!==n0) nofRender() } }catch(e){}
     _stOrdOk=true; try{ conn(true) }catch(e){}
@@ -13713,6 +13734,7 @@ setInterval(storePendingNag,15000);
 function nofOpenPending(){
   try{
     if(!me||(me.role!=='store'&&!me.staff)) return;
+    if(me.staff && !_stfRingOk()) return;   /* v892: برّا وكته (أو بوكت التكميل) ما تطلعله الطلبات الجديدة */
     const lim=Date.now()-45*60000;
     (myOrders||[]).filter(o=>o.status==='pending' && !nofSkip.has(o.id) && (_anyTs(o.createdAt)||_anyTs(o.created_at)||0)>lim)
       .sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(o=>nofShow(o));
@@ -13785,12 +13807,12 @@ function staffWatch(){
           _stfFirst=false;
           /* طلبات معلّقة من قبل ما يفتح — نطلّعها هم (إذا عمرها أقل من ساعة) */
           /* v445: داخل لوحة المحل ما نأشّر الطلب «انشاف» — قبل: هالمراقب يسبق مراقب اللوحة فالموظف ما يطلعله «طلب جديد» ولا يرن */
-          if(me && me.staff && me.staff.can_orders!==true) return;
+          if(me && me.staff && !_stfRingOk()) return;   /* v892: بوكت التكميل ما يرن */
           pend.forEach(o=>{ if(!inStore && !seenPending.has(o.id)){ seenPending.add(o.id);
             if(Date.now()-Number(o.createdAt||0) < 3600000) alarm('store',o) } });
           return;
         }
-        if(me && me.staff && me.staff.can_orders!==true) return;   /* v445: موظف بدون صلاحية الطلبات ما يرن عليه */
+        if(me && me.staff && !_stfRingOk()) return;   /* v445: موظف بدون صلاحية الطلبات ما يرن عليه · v892: ولا بوكت التكميل */
         pend.forEach(o=>{ if(!inStore && !seenPending.has(o.id)){ seenPending.add(o.id); alarm('store',o) } });
         try{ if(!inStore && nofQ.length){ const n0=nofQ.length; nofQ=nofQ.filter(q=>pend.some(p=>p.id===q.id)); if(nofQ.length!==n0) nofRender() } }catch(e){}
       },()=>{});
@@ -36860,7 +36882,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v891', seen={}, n=0, q=[], t=null;
+  var VER='v892', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37118,7 +37140,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v891', t0=Date.now();
+  var VER='v892', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
