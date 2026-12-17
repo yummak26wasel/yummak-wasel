@@ -20039,7 +20039,7 @@ function renderOrdDet(){
   try{ if(document.getElementById('odtRet')) retLoad(o) }catch(e){}
 }
 
-/* v897: عبد 17/12 — «هوسة… ميعرف شكد ينطيهم وشكد ياخذ» → صندوق بنفسجي واحد: «تستلم من السايق» بالچبير،
+/* v898: عبد 17/12 — «هوسة… ميعرف شكد ينطيهم وشكد ياخذ» → صندوق بنفسجي واحد: «تستلم من السايق» بالچبير،
    وإذا التوصيل على المحل يطلع تحته «مجموع الفلوس مع التوصيل» (عبد: «اريد اهنا يطلع مجموع فلوس مع توصيل»).
    خصم التطبيق: سطر الطرح + «التطبيق يرجعلكم». قبل: «الزبون يدفع» بالچبير + سطور + ملاحظة — المحل يدوخ */
 function odtMoneyHTML(o,sub){
@@ -32543,7 +32543,7 @@ html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-
 .odt-st .v{font-family:'Cairo',sans-serif;font-size:20px;font-weight:800;color:var(--o);
   white-space:nowrap}
 .odt-dash{height:0;border-top:1.5px dashed var(--bd);margin:9px 0 2px}
-/* v897: صندوق فلوس المحل */
+/* v898: صندوق فلوس المحل */
 .odt-sum.om{padding:0 0 4px;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,#7A4BE6 0%,#5B2BC9 50%,#3E1A9E 100%);color:#fff}
 .om .om-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px 12px}
 .om .om-hero span{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800}
@@ -36958,7 +36958,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v897', seen={}, n=0, q=[], t=null;
+  var VER='v898', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37216,7 +37216,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v897', t0=Date.now();
+  var VER='v898', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
