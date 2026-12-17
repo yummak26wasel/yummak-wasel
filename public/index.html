@@ -20028,17 +20028,7 @@ function renderOrdDet(){
     }).join('')}
     ${addShopHTML(o)}
     ${o.source!=='external'?chatRowHTML(o,'shop'):''}
-    <div class="odt-sum">
-      <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg><span>مجموع الأصناف</span><b>${sub.toLocaleString()} د.ع</b></div>
-      <div class="odt-sr"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.6 7h11v9.5h-11z"/><path d="M13.6 10.5h4l2.8 3v3h-6.8z"/><circle cx="6.6" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg><span>رسوم خدمة التوصيل</span><b>${dlv.toLocaleString()} د.ع</b></div>
-      ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString();
-        return `<div class="odt-sr"><span>${dlvShopOf(o)&&!o.offer_title?'🛵 توصيل مجاني (عليكم)':'🎁 '+esc(o.offer_title||'خصم')}</span><b style="color:#16A34A">− ${N(dw.d)} د.ع</b></div>` })()}
-      <div class="odt-dash"></div>
-      <div class="odt-st"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5A2 2 0 0 1 5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 11.5H21v4h-4.5a2 2 0 0 1 0-4z"/></svg><span class="k">الزبون يدفع</span><span class="v">${Number(o.total||0).toLocaleString()} د.ع</span></div>
-      ${(()=>{ const dw=discWho(o); if(!dw) return ''; const N=x=>Number(x||0).toLocaleString(), cash=cashToShop(o);
-        return dw.app ? moneySplitHTML(o,'shop')
-          : `<div class="odt-dsc">${dlvShopOf(o)&&!o.offer_title?`🛵 <b>التوصيل المجاني ${N(dlvShopOf(o))} عليكم</b>`:`🏷️ <b>الخصم ${N(dw.shop||dw.d)} عليكم</b> (عرض المحل)`}. السائق ينطيكم ${N(cash)}.</div>` })()}
-    </div>
+    ${odtMoneyHTML(o,sub)}
 
     ${o.note?`<div class="odt-note">
       <div class="h"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 15.5a2 2 0 0 1-2 2H8l-4 3.5v-15a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg> ملاحظات الزبون</div>
@@ -20047,6 +20037,22 @@ function renderOrdDet(){
     ${acts}${actsSp}
     ${(o.status==='delivered' && ((myShopDoc&&myShopDoc.type)||'')!=='restaurant')?'<div id="odtRet" class="odt-ret"></div>':''}`;
   try{ if(document.getElementById('odtRet')) retLoad(o) }catch(e){}
+}
+
+/* v897: عبد 17/12 — «هوسة… ميعرف شكد ينطيهم وشكد ياخذ» → صندوق بنفسجي واحد: «تستلم من السايق» بالچبير،
+   وإذا التوصيل على المحل يطلع تحته «مجموع الفلوس مع التوصيل» (عبد: «اريد اهنا يطلع مجموع فلوس مع توصيل»).
+   خصم التطبيق: سطر الطرح + «التطبيق يرجعلكم». قبل: «الزبون يدفع» بالچبير + سطور + ملاحظة — المحل يدوخ */
+function odtMoneyHTML(o,sub){
+  const N=x=>Number(x||0).toLocaleString(), dw=discWho(o)||{d:0,app:0,shop:0};
+  const dShop=dlvShopOf(o)&&!o.offer_title?dlvShopOf(o):0, appD=Number(dw.app||0), shopD=Math.max(0,Number(dw.shop||0)-dShop)+(dw.d&&!dw.app&&!dw.shop&&!dShop?Number(dw.d):0);
+  const get=cashToShop(o), fee=Number(o.deliveryFee!=null?o.deliveryFee:0);
+  const ic={cash:'<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/>',back:'<path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/>'};
+  const I=k=>`<i class="om-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></i>`;
+  const tot=dShop?`<div class="om-tot"><span>مجموع الفلوس مع التوصيل<small>الأغراض ${N(sub)} + التوصيل ${N(fee||dShop)}</small></span><b>${N(sub+(fee||dShop))} <small>د.ع</small></b></div>`:'';
+  const cut=[]; if(shopD) cut.push(N(shopD)+' خصم المحل'); if(appD) cut.push(N(appD)+' خصم التطبيق');
+  const eq=cut.length?`<div class="om-eq">${N(sub)} الأغراض${cut.map(x=>` <i>−</i> ${x}`).join('')}</div>`:'';
+  const back=appD?`<div class="om-bk">${I('back')}<span>التطبيق يرجعلكم <b>${N(appD)}</b> نهاية الشهر</span></div>`:'';
+  return `<div class="odt-sum om${tot?' om-t1':''}">${tot}<div class="om-hero"><span>${I('cash')}تستلم من السايق</span><b>${N(get)} <small>د.ع</small></b></div>${eq}${back}</div>`;   /* «تستلم بعدها مجموع فلوس»: المجموع أول، وبعده تستلم */
 }
 
 /* ═══ v419: الإرجاع — سوبر ماركت / كوزمتك / صيدلية، خلال يومين من التوصيل ═══
@@ -32537,6 +32543,24 @@ html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-
 .odt-st .v{font-family:'Cairo',sans-serif;font-size:20px;font-weight:800;color:var(--o);
   white-space:nowrap}
 .odt-dash{height:0;border-top:1.5px dashed var(--bd);margin:9px 0 2px}
+/* v897: صندوق فلوس المحل */
+.odt-sum.om{padding:0 0 4px;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,#7A4BE6 0%,#5B2BC9 50%,#3E1A9E 100%);color:#fff}
+.om .om-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px 12px}
+.om .om-hero span{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800}
+.om .om-hero b{font-size:26px;font-weight:900;letter-spacing:-.3px}.om .om-hero b small{font-size:13px;font-weight:800;opacity:.85}
+.om .om-i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.18);color:#fff}
+.om .om-i svg{width:17px;height:17px}
+.om .om-tot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 10px;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.14)}
+.om .om-tot span{font-size:13.5px;font-weight:800;color:#fff;display:flex;flex-direction:column}
+.om .om-tot span small{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.75);margin-top:1px}
+.om .om-tot b{font-size:18px;font-weight:900;color:#FFD0A8;white-space:nowrap}.om .om-tot b small{font-size:11.5px}
+.om .om-eq{margin:0 12px 10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.13);font-size:13px;font-weight:700;color:#F1EBFF;text-align:center;line-height:1.7}
+.om .om-eq i{font-style:normal;color:#FFB27A;font-weight:900;margin:0 3px}
+.om .om-bk{display:flex;align-items:center;justify-content:center;gap:7px;margin:-2px 12px 10px;padding:6px 10px;line-height:1.5;border-radius:12px;background:#E9FBF1;color:#0E5E36;font-size:12.5px;font-weight:800}
+.om .om-bk .om-i{width:24px;height:24px;border-radius:8px;background:#fff;color:#0E7A43}.om .om-bk .om-i svg{width:14px;height:14px}
+.om .om-bk b{font-weight:900}
+.om.om-t1 .om-tot{margin:12px 12px 0}
+.om.om-t1 .om-hero{padding-top:12px}
 
 .odt-acts{display:flex;gap:11px;margin-bottom:12px}
 .odt-btn{flex:1;border:0;border-radius:17px;padding:16px 10px;font-family:'Cairo',sans-serif;
