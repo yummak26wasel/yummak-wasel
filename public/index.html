@@ -24470,7 +24470,7 @@ function listenMyUser(){
 function gateHTML(){
   /* v352: طلب الانضمام انرفض — نبيّن السبب، وإذا مو نهائي يكدر يرسله مرة ثانية */
   if(me.rejected_at && me.approved!==true) return `<div class="blockmsg rj"><div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div> <h3>طلب انضمامك ما انقبل</h3><div class="rjwhy">السبب: ${esc(me.reject_reason||'—')}</div>${me.reject_final?'<p>هذا القرار نهائي. إذا عندك سؤال راسل الإدارة.</p>':'<p>إذا صلّحت السبب، أرسل طلبك مرة ثانية والإدارة تراجعه.</p><button class="rjbt" onclick="rjResubmit()">أرسل طلبي مرة ثانية</button>'}<button class="rjbt ghost" onclick="rjSupport()">راسل الإدارة</button>${me.role==='driver'?'<button class="rjbt ghost" onclick="drvBackToCustomer()">ارجع زبون</button>':''}</div>`;
-  if(!me.approved) return `<div class="blockmsg"><div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h10M7 21h10M7 3c0 4.5 5 5.6 5 9s-5 4.5-5 9M17 3c0 4.5-5 5.6-5 9s5 4.5 5 9"/></svg></div> <h3 style="color:var(--o2)">حسابك قيد المراجعة</h3> <p>المؤسس لازم يوافق على انضمامك قبل ما تبدأ تستلم طلبات.<br>راح ننبّهك أول ما تنقبل.</p>${me.role==='driver'?depBoxDriver():''}${me.role==='driver'?'<button class="rjbt ghost" onclick="drvBackToCustomer()">ألغِ طلبي وارجع زبون</button>':''}</div>`;
+  if(!me.approved) return `<div class="blockmsg"><div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h10M7 21h10M7 3c0 4.5 5 5.6 5 9s-5 4.5-5 9M17 3c0 4.5-5 5.6-5 9s5 4.5 5 9"/></svg></div> <h3 style="color:var(--o2)">حسابك قيد المراجعة</h3> <p>المؤسس لازم يوافق على انضمامك قبل ما تبدأ تستلم طلبات.<br>راح ننبّهك أول ما تنقبل.</p>${me.role==='driver'?depBoxDriver():''}${me.role==='driver'?'<button class="rjbt" onclick="openShopping()">🛍️ اطلب لنفسك</button><div style="font-size:12px;color:var(--muted,#6B6880);margin:6px 0 2px">لحد ما ينقبل طلبك تگدر تطلب أكل بنفس حسابك</div><button class="rjbt ghost" onclick="drvBackToCustomer()">ألغِ طلبي وارجع زبون</button>':''}</div>`;   /* v897: عبد 17/12 — نفس الرقم زبون وسائق */
   if(me.blocked===true) return `<div class="blockmsg"><div class="ic"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div> <h3>حسابك موقوف</h3><p>تواصل مع إدارة واصل ليمَك.</p></div>`;
   const over=overdueMs();
   if(over>0){
@@ -36934,7 +36934,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v896', seen={}, n=0, q=[], t=null;
+  var VER='v897', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37192,7 +37192,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v896', t0=Date.now();
+  var VER='v897', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
