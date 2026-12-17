@@ -185,7 +185,9 @@ async function api(path, body){
 }
 
 const lessonChecks = n => DATA.checks.filter(c => c.lesson === n);
-const lessonDone = n => lessonChecks(n).every(c => checks.has(c.id)) && !!watched[n];
+/* 17/12 عبد: «ليش من اطلع وارجع كاعد تنعاد الاسئلة» — الدرس يخلص بأسئلته المحفوظة بالسيرفر؛
+   قبل جان يحتاج كمان علامة «شاف الفيديو للآخر» محفوظة بالتلفون بس، فلو انمسحت ذاكرة التطبيق يرجع يعيد */
+const lessonDone = n => lessonChecks(n).every(c => checks.has(c.id)) && (!!watched[n] || lessonChecks(n).length > 0);
 const unlocked = n => n === 1 || lessonDone(n - 1);
 const allDone = () => DATA.lessons.every(l => lessonDone(l.n));
 
@@ -263,7 +265,11 @@ function play(n){
         <button class="play" id="pp" aria-label="شغّل">${icPlay()}</button>
         <button class="back10" id="b10">رجّع 10 ثواني</button></div></div></div>`);
   const v = $('#v'), pp = $('#pp');
+  /* يكمل الفيديو من وين وگف (محفوظ بالتلفون) بدل ما يبدي من الصفر */
+  const PK = 'tr_pos_v1:' + (uid || 'g') + ':' + n;
   let maxT = 0, asking = false;
+  try { const sp = +localStorage.getItem(PK) || 0; if (sp > 3 && sp < (L.dur - 3)) { maxT = sp; v.addEventListener('loadedmetadata', () => { try { v.currentTime = sp; } catch (e) {} }, { once: true }); } } catch (e) {}
+  let _lastPS = 0; const savePos = () => { const t = Date.now(); if (t - _lastPS < 2000) return; _lastPS = t; try { localStorage.setItem(PK, String(Math.floor(maxT))); } catch (e) {} };
   const setIcon = () => { pp.innerHTML = v.paused ? icPlay() : icPause(); pp.setAttribute('aria-label', v.paused ? 'شغّل' : 'وگّف'); };
   v.addEventListener('play', setIcon); v.addEventListener('pause', setIcon);
   v.addEventListener('waiting', () => $('#wait').classList.remove('hidden'));
@@ -274,6 +280,7 @@ function play(n){
   v.addEventListener('timeupdate', () => {
     if (!document.body.contains(v)) return;
     if (!v.seeking) maxT = Math.max(maxT, v.currentTime);
+    savePos();
     $('#bar').style.width = (v.currentTime / (v.duration || L.dur) * 100) + '%';
     $('#time').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration || L.dur);
     if (asking) return;
@@ -283,7 +290,7 @@ function play(n){
   v.addEventListener('ended', () => {
     const missing = cks.filter(c => !checks.has(c.id));
     if (missing.length){ toast('فاتك سؤال، نرجع للجزء مالته'); v.currentTime = missing[0].back; v.play(); return; }
-    watched[n] = true; saveWatched();
+    watched[n] = true; saveWatched(); try { localStorage.removeItem(PK); } catch (e) {}
     const next = DATA.lessons.find(l => l.n === n + 1);
     openSheet(`<h2>خلص الدرس ${n} ✓</h2><div class="sub">${next ? 'الدرس الجاي: ' + esc(next.title) : 'خلصت كل الدروس. هسه دور الاختبار الأخير.'}</div>
       <button class="btn" id="nx">${next ? 'كمّل للدرس الجاي' : 'رجوع للدروس'}</button><button class="btn ghost" id="hm">رجوع للدروس</button>`, false);
@@ -329,8 +336,21 @@ function ask(c, done){
 
 /* ───── final test ───── */
 function quiz(){
-  const qs = shuffle(DATA.final).map(q => Object.assign({}, q, { o: shuffle(q.o) }));
-  const ans = {}; let i = 0;
+  /* الاختبار ينحفظ بالتلفون: لو طلع (مكالمة، واتساب، التطبيق انعاد تحميله) يرجع لنفس السؤال وبنفس أجوبته وترتيبه */
+  const QK = 'tr_quiz_v1:' + (uid || ('g:' + gidGet(false)));
+  let qs = null, ans = {}, i = 0;
+  try {
+    const sv = JSON.parse(localStorage.getItem(QK) || 'null');
+    if (sv && sv.t > Date.now() - 2 * 86400000 && Array.isArray(sv.ids) && sv.ids.length === DATA.final.length){
+      const by = {}; DATA.final.forEach(q => { by[q.id] = q; });
+      const r = sv.ids.map((id, k) => { const q = by[id]; if (!q) return null; const o = Array.isArray(sv.opts && sv.opts[k]) && sv.opts[k].length === q.o.length && sv.opts[k].every(x => q.o.includes(x)) ? sv.opts[k] : shuffle(q.o); return Object.assign({}, q, { o }); });
+      if (r.every(Boolean)){ qs = r; ans = sv.ans || {}; i = Math.max(0, Math.min(+sv.i || 0, qs.length - 1)); }
+    }
+  } catch (e) {}
+  if (!qs) qs = shuffle(DATA.final).map(q => Object.assign({}, q, { o: shuffle(q.o) }));
+  const saveQ = () => { try { localStorage.setItem(QK, JSON.stringify({ t: Date.now(), ids: qs.map(q => q.id), opts: qs.map(q => q.o), ans, i })); } catch (e) {} };
+  const dropQ = () => { try { localStorage.removeItem(QK); } catch (e) {} };
+  saveQ();
   function draw(){
     const q = qs[i], p = (i + 1) / qs.length * 100;
     app.innerHTML = `<div class="top"><div class="brand"><span class="o">واصل</span> <span class="w">ليمَك</span></div><h1>الاختبار الأخير</h1>
@@ -341,13 +361,13 @@ function quiz(){
       <div class="qnav">${i > 0 ? '<button class="btn ghost" id="prev">السابق</button>' : ''}
       <button class="btn" id="next" ${ans[q.id] ? '' : 'disabled'}>${i === qs.length - 1 ? 'سلّم الاختبار' : 'التالي'}</button></div></main>`;
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      ans[q.id] = q.o[+b.dataset.k];
+      ans[q.id] = q.o[+b.dataset.k]; saveQ();
       app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
       $('#next').disabled = false;
     });
-    if ($('#prev')) $('#prev').onclick = () => { i--; draw(); };
-    $('#quit').onclick = () => { if (confirm('تطلع من الاختبار؟ أجوبتك ما تنحفظ.')) home(); };
-    $('#next').onclick = () => { if (i < qs.length - 1){ i++; draw(); window.scrollTo(0, 0); } else submit(); };
+    if ($('#prev')) $('#prev').onclick = () => { i--; saveQ(); draw(); };
+    $('#quit').onclick = () => { if (confirm('تطلع من الاختبار؟ أجوبتك تنحفظ، ومن ترجع تكمل من نفس السؤال.')) home(); };
+    $('#next').onclick = () => { if (i < qs.length - 1){ i++; saveQ(); draw(); window.scrollTo(0, 0); } else submit(); };
   }
   async function submit(){
     app.innerHTML = '<div class="msg"><div class="spin"></div><p>نصحّح أجوبتك…</p></div>';
@@ -359,6 +379,7 @@ function quiz(){
       app.innerHTML = '<div class="msg"><div class="big">ما وصل الاختبار</div><p>النت ضعيف. أجوبتك بعدها محفوظة هنا، اضغط حاول مرة ثانية.</p><button class="btn" id="rt">حاول مرة ثانية</button></div>';
       $('#rt').onclick = submit; return;
     }
+    dropQ();   /* سلّم — الاختبار الجاي يبدي من جديد */
     if (!r.passed) for (const n of r.wrong_lessons) delete watched[n];
     saveWatched();
     await refresh();
