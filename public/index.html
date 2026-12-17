@@ -8464,7 +8464,7 @@ html[data-theme=dark] .acc-it{background:#2a2340;color:#eee}
   <div class="bdots" id="bDots"></div>
 </div>
 
-<div class="ymk-sec secats"><h3>الأقسام</h3><button type="button" class="secmap" onclick="openShopsMap()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg> الخريطة</button><button type="button" class="catallbtn" id="catAllBtn" style="display:none" onclick="pickCat('all')">الكل <i>✕</i></button></div>
+<div class="ymk-sec secats"><h3>الأقسام</h3><button type="button" class="secmap" onclick="openShopsMap()"><i><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></i>الخريطة</button><button type="button" class="catallbtn" id="catAllBtn" style="display:none" onclick="pickCat('all')" aria-label="رجّع كل الأقسام"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></i>الكل</button></div>
 <div class="catrow" id="catCards"></div>
 <div class="ymk-sec" id="recSec" style="display:none"><h3>شاهدتها مؤخراً</h3></div>
 <div class="rec-wrap" id="recWrap" style="display:none"><div class="rec-track" id="recTrack"></div></div>
@@ -14013,10 +14013,13 @@ function renderCats(){
   ];
   const el=document.getElementById('catCards'); if(!el)return;
   el.innerHTML=C.map(([v,img,l])=>
-    `<div class="catc ${cat===v?'on':''}${catSoon(v)?' soon':''}" onclick="pickCat('${v}')">${catSoon(v)?'<em class="cat-soon">قريباً</em>':''}${cat===v?'<em class="cat-x" aria-label="إلغاء">✕</em>':''}
+    `<div class="catc ${cat===v?'on':''}${catSoon(v)?' soon':''}" onclick="pickCat('${v}')">${catSoon(v)?'<em class="cat-soon">قريباً</em>':''}
        <img src="${img}" alt="" onerror="this.onerror=null;this.src=this.src.replace(/\.webp$/,'.png')"><span>${l}</span></div>`).join('');
   /* v348: لما تختار قسم، يطلع زر «الكل ✕» بنص سطر «الأقسام» حتى ترجع لكل المحلات */
   const cab=document.getElementById('catAllBtn'); if(cab) cab.style.display=(cat!=='all')?'inline-flex':'none';
+  /* v894: عبد 17/12 «اريد شي مرتب نازك عالمي» — ضوء لافندر ناعم ينزلق ورا القسم المختار (من قسم لقسم)،
+     بدل الإطار الغامق وعلامة ✕ على الزاوية. نفس المكان، بس أنعم */
+  catHlMove(el);
   const t=document.getElementById('listTtl');
   if(t) t.textContent={all:'كل المحلات',restaurant:'المطاعم',cafe:'الكافيهات',store:'المتاجر',
                        sweet:'الحلويات',cosmetics:'كوزمتك',veg:'المخضر',gifts:'هدايا',market:'سوبر ماركت',pharmacy:'الصيدليات',
@@ -14362,6 +14365,21 @@ function wcGo(v){
 const CAT_SOON=[];   /* v324: المتاجر والكوزمتك اشتغلت — ماكو قسم «قريباً» */
 /* v379: السوبر ماركت والمستلزمات الطبية يطلع عليهم «قريباً» لحد ما ينفتح أول محل بيهم */
 function catSoon(v){ if(CAT_SOON.includes(v)) return true; if(v!=='market'&&v!=='pharmacy') return false; return !!window.__shopsLoaded && !(shops||[]).some(s=>shopSec(s)===v) }
+let _catHl=null;
+function catHlMove(box){
+  try{
+    let hl=document.createElement('i'); hl.className='cat-hl'; hl.setAttribute('aria-hidden','true'); box.prepend(hl);
+    const on=box.querySelector('.catc.on');
+    const R=on?(()=>{ const im=on.querySelector('img'), sp=on.querySelector('span'); const t=im.offsetTop-9, b=sp.offsetTop+sp.offsetHeight+7;
+      return {x:on.offsetLeft+5, y:t, w:on.offsetWidth-10, h:b-t} })():null;
+    const put=(r,o)=>{ hl.style.width=r.w+'px'; hl.style.height=r.h+'px'; hl.style.transform='translate('+r.x+'px,'+r.y+'px)'; hl.style.opacity=o };
+    if(R && _catHl){ hl.style.transition='none'; put(_catHl,1); hl.getBoundingClientRect(); hl.style.transition=''; requestAnimationFrame(()=>put(R,1)) }
+    else if(R){ hl.style.transition='none'; put(R,0); hl.classList.add('in'); hl.getBoundingClientRect(); hl.style.transition=''; requestAnimationFrame(()=>{ hl.classList.remove('in'); put(R,1) }) }
+    else if(_catHl){ hl.style.transition='none'; put(_catHl,1); hl.getBoundingClientRect(); hl.style.transition=''; requestAnimationFrame(()=>{ hl.classList.add('in'); hl.style.opacity=0 }) }
+    else hl.style.opacity=0;
+    _catHl=R;
+  }catch(e){}
+}
 function pickCat(v){
   if(v==='special'){ openSpecialOrder && openSpecialOrder(); return }
   if(catSoon(v)){ toast((SEC_LBL[v]||'هذا القسم')+' — قريباً إن شاء الله'); try{ buzz(12) }catch(e){} return }
@@ -36352,6 +36370,30 @@ html[data-theme=dark] #aoSheet .aoitems{background:#2b2447}html[data-theme=dark]
   cursor:pointer;box-shadow:0 4px 12px rgba(91,43,201,.28);-webkit-tap-highlight-color:transparent}
 .catallbtn i{font-style:normal;font-size:11px;opacity:.9}
 .catallbtn:active{transform:translate(-50%,-50%) scale(.95)}
+/* v894: القسم المختار — ضوء لافندر ناعم ينزلق ورا القسم، والأيقونة ترتفع شوية؛ «الكل» صار حبّة ناعمة يم «الخريطة» */
+#cApp #p_home #catCards{position:relative}
+#cApp #p_home #catCards .catc{z-index:1}
+#cApp #p_home #catCards .cat-hl{position:absolute;left:0;top:0;z-index:0;border-radius:22px;pointer-events:none;
+  background:linear-gradient(180deg,#F6F2FF 0%,#ECE4FF 100%);border:1px solid rgba(91,43,201,.13);box-shadow:0 12px 26px -18px rgba(91,43,201,.7);
+  transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .25s ease,scale .3s ease}
+#cApp #p_home #catCards .cat-hl.in{scale:.82}
+#cApp #catCards .catc img{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+#cApp #p_home #catCards .catc.on img{background:#fff;box-shadow:0 10px 20px -10px rgba(59,26,158,.45);transform:translateY(-2px)}
+#cApp #p_home #catCards .catc.on span{color:#4B1FB8;font-weight:800}
+#cApp #p_home .secats{justify-content:flex-start;align-items:center;gap:8px}
+#cApp #p_home .secats h3{margin-inline-end:auto!important}
+#cApp #p_home .secats .catallbtn,#cApp #p_home .secats .secmap{position:static;transform:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px 0 5px;padding-inline-start:5px;padding-inline-end:13px;
+  border-radius:14px;border:1px solid #ECE6F7;background:#fff;color:#2A1170;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 6px 14px -10px rgba(42,17,112,.45);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#cApp #p_home .secats .catallbtn i,#cApp #p_home .secats .secmap i{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;opacity:1;font-style:normal;
+  background:linear-gradient(135deg,#8C5CF0,#5B2BC9);color:#fff;box-shadow:0 5px 10px -6px rgba(91,43,201,.9)}
+#cApp #p_home .secats .catallbtn i svg,#cApp #p_home .secats .secmap i svg{width:15px;height:15px}
+#cApp #p_home .secats .catallbtn{order:1;animation:cabIn .3s ease-out}
+#cApp #p_home .secats .secmap{order:2}
+#cApp #p_home .secats .catallbtn:active,#cApp #p_home .secats .secmap:active{transform:scale(.95)}
+@keyframes cabIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cApp #p_home #catCards .cat-hl{transition:none}}
+html[data-theme=dark] #cApp #p_home #catCards .cat-hl{background:linear-gradient(180deg,#2b2447,#241d3b);border-color:#3a3160}
+html[data-theme=dark] #cApp #p_home .secats .catallbtn,html[data-theme=dark] #cApp #p_home .secats .secmap{background:#1f1a30;color:#ece8f7;border-color:#30284a}
 /* v348: خريطة السواق */
 .h2-mapbtn{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:12px 14px;
   background:linear-gradient(135deg,#5B2BC9,#7B45E6);color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(91,43,201,.25)}
@@ -36892,7 +36934,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v893', seen={}, n=0, q=[], t=null;
+  var VER='v894', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37150,7 +37192,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v893', t0=Date.now();
+  var VER='v894', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
