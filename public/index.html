@@ -25293,6 +25293,9 @@ function tierSum(totals){ return Math.round((totals||[]).reduce((a,t)=>a+tierU(t
 /* v406: عمولة الطلب الواصل تنحفظ بالسيرفر (shop_com) — تغيير النسبة بعدين ما يغيّر القديم */
 function ordComU(o){ if(o&&o.shop_com!=null&&o.shop_com!=='') return Math.round(Number(o.shop_com)*10000);
   if(o&&o.source==='external') return shopPct()>0 ? Number(o.ext_fee||0)*10000 : 0;
+  /* v906: عبد 18/12 «طبق 2» — الماركت عمولته 3% (shops.com_pct)، وما تزيد عن الشرائح. نفس السيرفر order_com_shop */
+  try{ const sid=o&&(o.shopId||o.shop_id), sh=(typeof myShopDoc!=='undefined'&&myShopDoc&&myShopDoc.id===sid)?myShopDoc:_shById(sid), cp=sh&&sh.com_pct!=null&&sh.com_pct!==''?Number(sh.com_pct):null;
+    if(cp!=null && shopPct()>0){ const t=tierU(o&&o.sub), f=Math.round(Math.max(0,Number(o&&o.sub)||0)*cp/100)*10000; return Math.min(t,f) } }catch(e){}
   return tierU(o&&o.sub) }
 function ordComSum(list){ return Math.round((list||[]).reduce((a,o)=>a+ordComU(o),0)/10000) }
 function tierPct(total){ const t=Number(total)||0; return t>0 ? tierU(t)/100/t : shopPct() }      /* النسبة الفعلية لطلب */
@@ -37061,7 +37064,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v905', seen={}, n=0, q=[], t=null;
+  var VER='v906', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37319,7 +37322,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v905', t0=Date.now();
+  var VER='v906', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
