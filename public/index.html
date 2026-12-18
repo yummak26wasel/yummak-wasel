@@ -11911,8 +11911,20 @@ async function openBoxAdmin(sel,quiet){
     }).join('')+`</div>`:'')
     +(ms.length?`<div class="bx2-sec">ما صوّروا بعد</div>`+ms.map(m=>`<div class="bx2-ms"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${_bxLive(m)}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">سماح</button>${_bxWa(m,'miss')?`<a class="bx2-wa" href="${_bxWa(m,'miss')}" target="_blank" rel="noopener" aria-label="راسله واتساب">${BX_WA}</a>`:''}</div>`).join(''):'')
     +(ex.length?`<div class="bx2-sec">مسموح لهم بدون صورة</div>`+ex.map(m=>`<div class="bx2-ms exd"><span class="bx2-av">${ini(m.name)}</span><div><b>${esc(m.name||'سائق')}</b><small>${esc(_bxUntil(m.until))}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(m.driver_id)}')">تغيير</button><button type="button" class="bx2-exx" onclick="boxExcCancel('${esc(m.driver_id)}',this)">إلغاء</button></div>`).join(''):'')
+    +_bxAllHTML(ck,ms,ex,ini)
     +(!ck.length&&!ms.length&&!ex.length?'<div class="bx2-load">ماكو سواق مداومين بهاي الفترة</div>':'');
   body.querySelectorAll('.bx2-pim img').forEach(async im=>{ try{ const u=await docUrl(im.dataset.ref); if(u) im.src=u }catch(e){} });
+}
+/* v907: عبد 18/12 «طلعلي قائمة سواق كلهم علمود اكدر انطيهم سماح حته لو ماخذين او مماخذين صور»
+   — قائمة وحدة بكل السواق (صوّروا، ما صوّروا، مسموح لهم) وكل واحد يمه زر «سماح» أو «تغيير» */
+function _bxAllHTML(ck,ms,ex,ini){
+  const M=new Map(), ST={ok:'صوّر اليوم ✓',pending:'صورته تنتظر مراجعتك',rejected:'صورته مرفوضة'};
+  ck.forEach(c=>{ if(c&&c.driver_id) M.set(c.driver_id,{id:c.driver_id,name:c.name,st:ST[c.status]||'صوّر'}) });
+  ms.forEach(m=>{ if(m&&m.driver_id&&!M.has(m.driver_id)) M.set(m.driver_id,{id:m.driver_id,name:m.name,st:'ما صوّر'}) });
+  ex.forEach(m=>{ if(m&&m.driver_id){ const o=M.get(m.driver_id)||{id:m.driver_id,name:m.name}; o.ex=_bxUntil(m.until); M.set(m.driver_id,o) } });
+  const L=[...M.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
+  if(!L.length) return '';
+  return `<div class="bx2-sec">كل السواق (${L.length})</div>`+L.map(d=>`<div class="bx2-ms${d.ex?' exd':''}"><span class="bx2-av">${ini(d.name)}</span><div><b>${esc(d.name||'سائق')}</b><small>${esc(d.ex?('مسموح '+d.ex):d.st)}</small></div><button type="button" class="bx2-exb" onclick="boxExcOpen('${esc(d.id)}')">${d.ex?'تغيير':'سماح'}</button></div>`).join('');
 }
 /* 11/12 عبد: «مفروض يطلعولي كل السواق» — admin_box_list يرجّع كل السواق المقبولين، مو بس المداومين هسه */
 function _bxLive(m){
@@ -37064,7 +37076,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v906', seen={}, n=0, q=[], t=null;
+  var VER='v907', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37322,7 +37334,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v906', t0=Date.now();
+  var VER='v907', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
