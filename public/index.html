@@ -20499,6 +20499,7 @@ async function apkGo(btn,now){
     if(a.mode==='shop' && now){
       const msg=((document.getElementById('apkM')||{}).value||'').trim();
       const r=await rpc('shop_item_add_now',{p_order:a.oid,p_pid:cu?null:a.sel.pid,p_size:cu?null:(a.sel.size||null),p_qty:a.n,p_name:cu?nm:null,p_price:cu?unit:null,p_msg:msg||null})||{};
+      if(r.dup){ apkClose(); toast('هاي المادة انضافت قبل ثواني ✓ — إذا تريد ثنتين زيد العدد'); return }   /* v903: ضغطة مكررة — السيرفر ما ضافها مرة ثانية */
       const nn=r.name||nm, pp=Number(r.price||unit), bb='«'+nn+'» ×'+a.n+' · +'+(pp*a.n).toLocaleString()+' د.ع'+(r.total!=null?' — المبلغ صار '+Number(r.total).toLocaleString()+' د.ع':'');
       const cuid=r.customer||o.customerUid; if(cuid) pushTo(cuid,'🛒 المحل ضاف لطلبك'+no, bb+' (مثل ما اتفقتوا بالرسائل)', d);
       if(r.driver) try{ pushTo(r.driver,'تغيّر الطلب'+no,bb,d) }catch(e){}
@@ -20515,6 +20516,7 @@ async function apkGo(btn,now){
       apkClose(); toast('انرسل للزبون ✓ — ننتظر موافقته'); try{ renderOrdDet() }catch(_){}
     }else{
       const r=await rpc('cust_item_add',{p_order:a.oid,p_pid:a.sel.pid,p_size:a.sel.size||null,p_qty:a.n})||{};
+      if(r.dup){ apkClose(); toast('هاي المادة انضافت قبل ثواني ✓ — إذا تريد ثنتين زيد العدد'); return }   /* v903 */
       const tt='🆕 الزبون ضاف لطلب'+no, bb='«'+(r.name||nm)+'» ×'+a.n+(r.total!=null?' · المبلغ صار '+Number(r.total).toLocaleString()+' د.ع':'');
       try{ if(r.owner) __sendPush({user_id:r.owner},tt,bb,d); if(r.shop) __sendPush({shop_staff:r.shop},tt,bb,d) }catch(e){}
       if(r.driver) try{ pushTo(r.driver,'تغيّر الطلب'+no,bb,d) }catch(e){}
@@ -36992,7 +36994,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v902', seen={}, n=0, q=[], t=null;
+  var VER='v903', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37250,7 +37252,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v902', t0=Date.now();
+  var VER='v903', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
