@@ -16226,6 +16226,15 @@ function drvMoneyBox(o){
       <div class="tb-m-sub">فاتورة السوق ترجعلك — إنت دفعتها من جيبك</div>
       <div class="tb-m-3">${appCol}${col('أجرة التوصيل',N(earn),'إلك','me')}</div>${bBtn}</div>`;
   }
+  /* v904: حساب بسيط — تاخذ من الزبون − تنطي المحل − للتطبيق = أجرتك */
+  try{
+    const m=drvSplit(o), goods=Number(o.sub||0), d=_csDisc(o,m,'driver');
+    const rows=[{ic:'user',l:'تاخذ من الزبون',v:m.total},{ic:'shop',l:'تنطي المحل',s:d.length?('حساب الأغراض '+goods.toLocaleString()+' ناقص '+m.disc.toLocaleString()+' ('+d.map(x=>x.l).join(' + ')+')'):'حساب الأغراض',v:m.toShop,mn:1}];
+    if(m.app) rows.push({ic:'app',l:m.com?'للتطبيق':'رسوم الخدمة',s:m.com?'رسوم الخدمة + عمولتك — تبقى يمك':'تبقى يمك للتطبيق',v:m.app,mn:1});
+    const back=goods-m.toShop;
+    return cashStory(rows,{l:'أجرتك',s:m.comp?('منها '+m.comp.toLocaleString()+' يعوّضك التطبيق (توصيل مجاني)'):'تبقى إلك',v:m.mine+m.comp},
+      back>0?`بالمحل: إذا انطيتهم ${goods.toLocaleString()}، لازم يرجّعولك ${back.toLocaleString()}`:'');
+  }catch(e){ __silent(e,'drvMoney') }
   const m=drvSplit(o), dw=discWho(o);
   const dnote=dw&&dw.app?`<div class="tb-m-sub dsc-note">🎁 خصم ${N(dw.app)} على حساب <b>التطبيق</b> — تنطي المحل ${N(m.toShop)} بس، والباقي يرجعله من التطبيق. أجرتك ما تنقص.</div>`
     :(dlvShopOf(o)&&dw&&dw.shop===dlvShopOf(o)?`<div class="tb-m-sub dsc-note">🛵 توصيل مجاني على حساب <b>المحل</b> — تنطيه ${N(m.toShop)} بس. أجرتك ${N(o.deliveryFee)} كاملة.</div>`
@@ -20054,7 +20063,37 @@ function renderOrdDet(){
 /* v898: عبد 17/12 — «هوسة… ميعرف شكد ينطيهم وشكد ياخذ» → صندوق بنفسجي واحد: «تستلم من السايق» بالچبير،
    وإذا التوصيل على المحل يطلع تحته «مجموع الفلوس مع التوصيل» (عبد: «اريد اهنا يطلع مجموع فلوس مع توصيل»).
    خصم التطبيق: سطر الطرح + «التطبيق يرجعلكم». قبل: «الزبون يدفع» بالچبير + سطور + ملاحظة — المحل يدوخ */
+/* v904: عبد 18/12 — الكاشير شاف 10,000 بالحاسبة و9,000 بالتطبيق، والسايق انطاه 10 ورجّعله 2,000 (غلط بألف).
+   «مفروض هيج تفهم سائق وتفهم محل»: الفلوس كحساب بسيط من فوگ لجوة — رقم، ناقص رقم، = اللي يهمك،
+   وتحته «إذا انطاك 10,000 رجّعله 1,000». نفس الشكل للمحل وللسايق */
+function cashStory(rows,sum,tip){
+  const N=x=>Number(x||0).toLocaleString();
+  return `<div class="cs">${rows.map(r=>`<div class="cs-r${r.mn?' mn':''}">${_msIc(r.ic)}<span class="cs-l">${r.l}${r.s?`<small>${r.s}</small>`:''}</span><b dir="ltr">${r.mn?'− ':''}${N(r.v)}</b></div>`).join('')}
+    <div class="cs-sum"><span class="cs-l">${sum.l}${sum.s?`<small>${sum.s}</small>`:''}</span><b>${N(sum.v)} <small>د.ع</small></b></div>${tip?`<div class="cs-tip">💡 ${tip}</div>`:''}</div>`;
+}
+/* أسطر الخصم (نفسها للمحل وللسايق): توصيل مجاني على المحل · خصم المحل · خصم التطبيق */
+function _csDisc(o,m,who){
+  const dw=discWho(o), fdv=dlvShopOf(o), out=[]; if(!m.disc) return out;
+  const fd=!!(fdv&&dw&&dw.shop===fdv), shopD=dw?Number(dw.shop||0):0, appD=dw?Number(dw.app||0):0;
+  if(fd) out.push({ic:'bike',l:who==='shop'?'أجرة السايق':'التوصيل مجاني على المحل',s:who==='shop'?'التوصيل مجاني على حسابكم':'هو يدفع أجرتك',v:fdv,mn:1});
+  else if(shopD) out.push({ic:'gift',l:who==='shop'?'خصمكم للزبون':'خصم المحل',s:who==='shop'?'على حسابكم':'على حساب المحل',v:shopD,mn:1});
+  if(appD) out.push({ic:'app',l:'خصم التطبيق',s:who==='shop'?'يرجعلكم من التطبيق':'التطبيق يرجّعه للمحل',v:appD,mn:1});
+  const rest=m.disc-(fd?fdv:shopD)-appD; if(rest>0) out.push({ic:'gift',l:'خصم',v:rest,mn:1});
+  return out;
+}
 function odtMoneyHTML(o,sub){
+  /* v904: حساب بسيط بدل الأعمدة */
+  try{
+    const m=drvSplit(o), goods=Number(o.sub!=null?o.sub:(o.items_total!=null?o.items_total:sub||0)), rows=[{ic:'shop',l:'حساب الأغراض',s:'نفس الحاسبة',v:goods}], d=_csDisc(o,m,'shop');
+    if(!d.length) return cashStory([], {l:'السايق ينطيكم',s:'حساب الأغراض كامل — التوصيل يدفعه الزبون للسايق',v:m.toShop});
+    const back=goods-m.toShop;
+    const appD=(discWho(o)||{}).app||0;
+    return cashStory(rows.concat(d), {l:'السايق ينطيكم',s:appD?('والـ '+Number(appD).toLocaleString()+' يرجعلكم من التطبيق'):'حقّكم من هذا الطلب',v:m.toShop},
+      back>0?`إذا السايق انطاكم ${goods.toLocaleString()}، رجّعوله ${back.toLocaleString()}`:'');
+  }catch(e){ __silent(e,'odtMoney') }
+  return _odtMoneyOld(o,sub);
+}
+function _odtMoneyOld(o,sub){
   /* v901: عبد 17/12 «يم سايق شكل ويمنا شكل» — نفس صندوق السايق بالضبط وبنفس الأرقام (drvSplit)، بس بكلام المحل.
      قبل (v898): «مجموع الفلوس مع التوصيل 17,500» — رقم ما يدفعه أحد، والسايق يشوف 16,500 */
   const N=x=>Number(x||0).toLocaleString(), m=drvSplit(o), dw=discWho(o);
@@ -32593,6 +32632,19 @@ html[data-theme=dark] .odt-ii b.odt-v1{color:#ECE8F7}html[data-theme=dark] .odt-
 .om .om-bk .om-i{width:24px;height:24px;border-radius:8px;background:#fff;color:#0E7A43}.om .om-bk .om-i svg{width:14px;height:14px}
 .om .om-bk b{font-weight:900}
 .odt-tbm{margin:14px 0;background:#fff;box-shadow:0 2px 10px rgba(91,43,201,.07)}
+/* v904: الفلوس كحساب بسيط (رقم − رقم = اللي يهمك) — نفس الشكل للمحل وللسايق */
+.cs{background:#fff;border-radius:20px;padding:6px 14px 14px;box-shadow:0 2px 12px rgba(91,43,201,.08);margin:14px 0}
+.driverCurrent .cs,.spx2 .cs{margin:10px 0 4px;background:#F8F6FD;box-shadow:none}
+.cs-r{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F0ECF7}
+.cs-r .ms-ic{flex:none}
+.cs-l{flex:1;min-width:0;font-size:15px;font-weight:800;color:#2B2245;line-height:1.35}
+.cs-l small{display:block;font-size:12px;font-weight:700;color:#8A82A0;margin-top:2px}
+.cs-r>b{font-size:17px;font-weight:900;color:#2B2245;white-space:nowrap}
+.cs-r.mn>b{color:#D45A00}
+.cs-sum{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#5B1FC8,#7C3AED);color:#fff}
+.cs-sum .cs-l{color:#fff;font-size:16px}.cs-sum .cs-l small{color:#E3D8FF}
+.cs-sum>b{font-size:26px;font-weight:900;white-space:nowrap}.cs-sum>b small{font-size:13px;font-weight:800;color:#E3D8FF}
+.cs-tip{margin-top:10px;padding:10px 12px;border-radius:14px;background:#FFF4E5;color:#7A4100;font-size:14px;font-weight:800;line-height:1.6}
 .om.om-t1 .om-tot{margin:12px 12px 0}
 .om.om-t1 .om-hero{padding-top:12px}
 
@@ -36994,7 +37046,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v903', seen={}, n=0, q=[], t=null;
+  var VER='v904', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37252,7 +37304,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v903', t0=Date.now();
+  var VER='v904', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
