@@ -103,7 +103,19 @@ async function main() {
     shops = await r.json();
   } catch (e) { log('shops list failed — skipped:', e.message); return; }
 
-  const list = collect(shops);
+  /* 18/12: صور أقسام المحلات (+ البنرات والبراندات) — قبل ما جانت تنسخ، فشبكة أقسام بغداد ماركت (24 صورة، 674KB)
+     تنزل كاملة من supabase.co بأول شاشة. أي خطأ هنا ما يوقّف شي */
+  const extra = [];
+  for (const q of ['shop_categories?select=img&visible=is.true&img=not.is.null',
+                   'shop_banners?select=img&status=eq.approved&img=not.is.null',
+                   'shop_brands?select=img&active=is.true&img=not.is.null']) {
+    try {
+      const r = await fetch(`${SB}/rest/v1/${q}`, { headers: { apikey: SB_PUB, Authorization: 'Bearer ' + SB_PUB }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(String(r.status));
+      for (const x of await r.json()) if (x && x.img) extra.push({ products: [{ img: x.img }] });
+    } catch (e) { log('extra skipped:', q.split('?')[0], e.message); }
+  }
+  const list = collect(shops.concat(extra));
   let ok = 0, fail = 0, bytesIn = 0;
   const failed = [];
   let i = 0;

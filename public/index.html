@@ -15015,7 +15015,7 @@ function lzMark(){
   if(!LZ.t0) return;
   if(++LZ.cnt<6) return;
   const dt=Date.now()-LZ.t0, sid=LZ.sid; LZ.t0=0;
-  if(dt>4000) try{ const nc=navigator.connection||{}; window.__errPush&&window.__errPush('IMGSLOW '+Math.round(dt/100)/10+'s','shop='+sid+' net='+(nc.effectiveType||'?')+'/'+(nc.downlink||'?')+' origin='+location.host,'lz') }catch(e){}
+  if(dt>4000 && LZ.old) try{ const nc=navigator.connection||{}; window.__errPush&&window.__errPush('IMGSLOW '+Math.round(dt/100)/10+'s','shop='+sid+' net='+(nc.effectiveType||'?')+'/'+(nc.downlink||'?')+' origin='+location.host,'lz') }catch(e){}
 }
 function lzPump(){
   const _mx=lzSlowNet()?2:6;
@@ -15063,6 +15063,21 @@ function openShop(id){
     setTimeout(()=>{ try{ if(_g!==LZ.gen || document.hidden || !pg.classList.contains('on')) return; const V2=onScr(); if(!V2.length) return;
       window.__errPush&&window.__errPush('IMGHEAL ok='+okN(V2)+'/'+V2.length+' run='+LZ.run, 'shop='+LZ.sid+net,'lz') }catch(e){} },10000);
   }catch(e){} },15000) }catch(e){}
+  /* 18/12: IMGSLOW صار يقيس اللي الزبون يشوفه — كم ثانية لحد ما تطلع صور أول شاشة (حتى المحفوظة وصور الأقسام).
+     قبل: يحسب أول 6 صور «تنزل من جديد» — بالفتحة الثانية للمحل صور الشاشة محفوظة وتطلع فوراً، فكان يعدّ صور تحت الشاشة
+     تنزل بالخلفية ويطلّع «141 ثانية» والزبون شايف كل شي (بغداد ماركت 18/12) */
+  try{ clearInterval(LZ.fs); const _g=LZ.gen, _t0=Date.now(), _sid=LZ.sid, _rep=!!(window._shSeen||(window._shSeen={}))[_sid]; window._shSeen[_sid]=1;
+    LZ.fs=setInterval(()=>{ try{
+      const pg=document.getElementById('p_shop'), dt=Date.now()-_t0;
+      if(_g!==LZ.gen || document.hidden || !pg || !pg.classList.contains('on')){ clearInterval(LZ.fs); return }
+      const vw=innerWidth, vh=innerHeight;
+      const V=[...pg.querySelectorAll('img')].filter(i=>(i.getAttribute('src')||i.dataset.lz) && (()=>{ const r=i.getBoundingClientRect(); return r.width>8 && r.bottom>0 && r.top<vh && r.right>0 && r.left<vw })());
+      const ok=V.filter(i=>i.complete&&i.naturalWidth>0).length;
+      if(V.length && ok>=Math.min(6,V.length)){ clearInterval(LZ.fs);
+        if(dt>4000){ const nc=navigator.connection||{}; window.__errPush&&window.__errPush('IMGSLOW '+Math.round(dt/100)/10+'s','shop='+_sid+' scr='+ok+'/'+V.length+' again='+(_rep?1:0)+' net='+(nc.effectiveType||'?')+'/'+(nc.downlink||'?')+' sw='+(navigator.serviceWorker&&navigator.serviceWorker.controller?1:0)+' origin='+location.host,'lz') }
+        return }
+      if(dt>60000){ clearInterval(LZ.fs); const nc=navigator.connection||{}; window.__errPush&&window.__errPush('IMGSLOW 60s+','shop='+_sid+' scr='+ok+'/'+V.length+' again='+(_rep?1:0)+' net='+(nc.effectiveType||'?')+'/'+(nc.downlink||'?')+' origin='+location.host,'lz') }
+    }catch(e){ clearInterval(LZ.fs) } },500) }catch(e){}
   try{ window.__trk&&__trk('shop',curShop.id) }catch(e){}
   pushRecent(curShop.id);
   document.querySelectorAll('#cApp .page').forEach(x=>x.classList.remove('on'));
@@ -15223,7 +15238,7 @@ function _mkSubRow(subs){
   const allPs=prodsOfSec(menuSec);
   const tiles=[{id:'',name:'الكل',img:main.img||(allPs.find(p=>p.img)||{}).img||''}].concat(subs.map(x=>({id:x.id,name:x.name,img:x.img||(_prodsOfSub(x.id).find(p=>p.img)||{}).img||''})));
   return `<div class="mksubs" role="tablist">${tiles.map(t=>{ const on=(t.id||'')===(menuSub||'');
-    return `<button type="button" role="tab" aria-selected="${on}" class="mksub${on?' on':''}" onclick="pickSub(${_secAttr(t.id)})"><span class="mksi">${t.img?`<img loading="lazy" decoding="async" src="${esc(t.img)}" alt="">`:`<span class="ini${t.id?'':' all'}">${t.id?esc(String(t.name||'').trim().charAt(0)):'الكل'}</span>`}</span><em>${esc(t.name)}</em></button>` }).join('')}</div>`;
+    return `<button type="button" role="tab" aria-selected="${on}" class="mksub${on?' on':''}" onclick="pickSub(${_secAttr(t.id)})"><span class="mksi">${t.img?`<img loading="lazy" decoding="async" src="${esc(tImg(t.img))}" alt="">`:`<span class="ini${t.id?'':' all'}">${t.id?esc(String(t.name||'').trim().charAt(0)):'الكل'}</span>`}</span><em>${esc(t.name)}</em></button>` }).join('')}</div>`;
 }
 function pickSub(v){ menuSub=v||''; renderMenu() }
 /* v392: العروض / الأكثر طلباً داخل القسم */
@@ -15672,8 +15687,8 @@ function renderCatGrid(cats){
   const offTile=`<button type="button" class="mkcat mkoff" onclick="pickSec('__off')"><span class="mkci mkoffi">${_offBadge()}</span><b>العروض</b></button>`;   /* v561: مثل يمك مارت — أول مربع */
   const _b1=_sbnSplit().first, _b1h=_b1?`<button type="button" class="mkbn" onclick="sbnTap(0)"><img src="${_b1.img}" alt="" decoding="async"></button>`:'';
   box.dataset.b1=_b1?_b1.id:'';
-  box.innerHTML=`<h3 class="mkttl">تسوق حسب القسم</h3><div class="mkgrid" style="--rows:${rows}" onscroll="mkBar(this)">${offTile}${cats.map(c=>{ const im=c.img||(c.ps.find(p=>p.img)||{}).img;
-    return `<button type="button" class="mkcat" onclick="pickSec(${_secAttr(c.id)})"><span class="mkci">${im?`<img loading="lazy" decoding="async" src="${esc(im)}" alt="">`:prodPH()}</span><b>${esc(c.name)}</b></button>` }).join('')}</div><div class="mkbar"><i></i></div>${_b1h}`;
+  box.innerHTML=`<h3 class="mkttl">تسوق حسب القسم</h3><div class="mkgrid" style="--rows:${rows}" onscroll="mkBar(this)">${offTile}${cats.map(c=>{ const im=c.img||(c.ps.find(p=>p.img)||{}).img;   /* 18/12: tImg — قبل: صورة القسم الكاملة (~28KB JPG) من supabase.co مباشرة، 24 وحدة بأول شاشة بغداد ماركت (674KB) */
+    return `<button type="button" class="mkcat" onclick="pickSec(${_secAttr(c.id)})"><span class="mkci">${im?`<img loading="lazy" decoding="async" src="${esc(tImg(im))}" alt="">`:prodPH()}</span><b>${esc(c.name)}</b></button>` }).join('')}</div><div class="mkbar"><i></i></div>${_b1h}`;
   requestAnimationFrame(()=>{ const g=box.querySelector('.mkgrid'); if(g) mkBar(g) });
 }
 function mkBar(g){
@@ -37046,7 +37061,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v904', seen={}, n=0, q=[], t=null;
+  var VER='v905', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37304,7 +37319,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v904', t0=Date.now();
+  var VER='v905', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
