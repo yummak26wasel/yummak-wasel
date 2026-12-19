@@ -27573,44 +27573,11 @@ function _aoDrvT(o,sp){
   const m=Math.max(0,Math.floor((Date.now()-pk)/60000));
   return `<span class="ao-dt${m>=30?' late':''}">⏱ ${m<1?'استلمه هسه':'استلمه قبل '+_aoMin(m)}</span>`;
 }
-/* v909 (عبد 19/12: «حاول تكتبلي اهنا … موقع زبون علمود اعرف وين»): بقائمة طلبات الإدارة، على سطر الزبون — اسم الحي.
-   إذا الزبون كاتب اسم الحي بالعنوان ناخذه منه. وإلا (مثل «عنوان» أو «موقعي الحالي») ناخذه من أقرب الطلبات لدبوس الزبون
-   اللي عناوينها بيها اسم حي — أقرب 7 بحدود 350م، والأقرب وزنه أكثر، وطلبات نفس الزبون وزنها ×3.
-   إذا ما واضح (حيّين متقاربين) يطلع الاثنين: «العبور / الشيشان». إذا ماكو طلبات قريبة ما يطلع شي */
-const _AR_H=[['حي العبور',/ (ال|ل)?عبور | البور /],['الشيشان',/ (ال)?شيشان /],['حي اليرموك',/ (ال)?يرو?موك /],
-  ['حي النصر',/ (حي |ال)نصره? /],['حي القادسية',/ (ال)?قادسي[هي]? /],['حي التأميم',/ (ال)?تاميم /],['حي الشرطة',/ (حي )?الشرطه /],
-  ['راس الغربي',/ (ب)?را ?س الغربي /],['الريحانة',/ (ال|ناحيه ال)?ريحان[هي]? /],['حي التآخي',/ (ال)?تاخي /],['حي التآزر',/ (ال)?تازر /],
-  ['الحي الصناعي',/ (ال)?(حي )?صناعي /],['حي الهداية',/ (ال)?هداي[هة] /]];
-function _arNorm(s){ s=String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
-  return ' '+s.replace(/[\s\/\\\-_،,·—().؟?]+/g,' ')+' ' }
-function _arLbl(a){
-  const n=_arNorm(a); let best=null;
-  for(const [nm,rx] of _AR_H){ const m=rx.exec(n); if(!m) continue;
-    const pos=m.index, pri=(m[0].trim().indexOf('حي')===0 || n.slice(Math.max(0,pos-4),pos+4).indexOf(' حي ')>-1)?0:1;
-    if(!best || pri<best[0] || (pri===best[0] && pos<best[1])) best=[pri,pos,nm] }
-  return best?best[2]:'';
-}
-let _arP=null,_arK='';
-function _arPool(){
-  const L=allOrders||[], k=L.length+'|'+(L[0]&&L[0].id)+'|'+(L[L.length-1]&&L[L.length-1].id);
-  if(_arP && _arK===k) return _arP;
-  _arK=k; _arP=[];
-  L.forEach(o=>{ const g=o.loc; if(!g||!g.lat||!g.lng) return; const lb=_arLbl(o.addr); if(lb) _arP.push({id:o.id,cu:o.customerUid,la:+g.lat,ln:+g.lng,lb}) });
-  return _arP;
-}
+/* v909 (عبد 19/12: «حاول تكتبلي اهنا … موقع زبون علمود اعرف وين»): بقائمة طلبات الإدارة، على سطر الزبون — وين الزبون.
+   v911 (عبد: «لتكتبلي حي اكتبلي عانه راوة ريحانه افضل»): بس المدينة من دبوس الزبون — عانة / راوة / الريحانة (zoneName) */
 function _aoArea(o){
-  try{
-    const own=_arLbl(o.addr); if(own) return own;
-    const g=o.loc; if(!g||!g.lat||!g.lng) return '';
-    const la=+g.lat, ln=+g.lng, kx=111320*Math.cos(la*Math.PI/180), c=[];
-    for(const q of _arPool()){ if(q.id===o.id) continue; const d=Math.hypot((q.la-la)*111320,(q.ln-ln)*kx); if(d<=350) c.push([d,q]) }
-    if(!c.length) return String(g.zone||'');   /* ماكو طلبات قريبة (مثل راوة) — نكتب المدينة من الدبوس */
-    c.sort((a,b)=>a[0]-b[0]); const W={}; let tot=0;
-    c.slice(0,7).forEach(([d,q])=>{ const w=((q.cu&&q.cu===o.customerUid)?3:1)/(d+40); W[q.lb]=(W[q.lb]||0)+w; tot+=w });
-    const T=Object.entries(W).sort((a,b)=>b[1]-a[1]);
-    if(T.length<2 || T[0][1]/tot>=0.6) return T[0][0];
-    const sh=x=>x.replace(/^حي /,''); return sh(T[0][0])+' / '+sh(T[1][0]);
-  }catch(e){ return '' }
+  const g=o&&o.loc; if(!g||!g.lat||!g.lng) return '';
+  try{ return zoneName(+g.lat,+g.lng)||String(g.zone||'') }catch(e){ return String(g.zone||'') }
 }
 function _aoAreaTag(o){ const a=_aoArea(o); return a?`<span class="ao-ar"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21.5s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10.3" r="2.6"/></svg>${esc(a)}</span>`:'' }
 function aoCard(o){
@@ -37155,7 +37122,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v910', seen={}, n=0, q=[], t=null;
+  var VER='v911', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37413,7 +37380,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v910', t0=Date.now();
+  var VER='v911', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
