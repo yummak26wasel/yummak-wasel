@@ -27604,7 +27604,7 @@ function _aoArea(o){
     const g=o.loc; if(!g||!g.lat||!g.lng) return '';
     const la=+g.lat, ln=+g.lng, kx=111320*Math.cos(la*Math.PI/180), c=[];
     for(const q of _arPool()){ if(q.id===o.id) continue; const d=Math.hypot((q.la-la)*111320,(q.ln-ln)*kx); if(d<=350) c.push([d,q]) }
-    if(!c.length) return '';
+    if(!c.length) return String(g.zone||'');   /* ماكو طلبات قريبة (مثل راوة) — نكتب المدينة من الدبوس */
     c.sort((a,b)=>a[0]-b[0]); const W={}; let tot=0;
     c.slice(0,7).forEach(([d,q])=>{ const w=((q.cu&&q.cu===o.customerUid)?3:1)/(d+40); W[q.lb]=(W[q.lb]||0)+w; tot+=w });
     const T=Object.entries(W).sort((a,b)=>b[1]-a[1]);
@@ -37155,7 +37155,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v909', seen={}, n=0, q=[], t=null;
+  var VER='v910', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37413,7 +37413,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v909', t0=Date.now();
+  var VER='v910', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
