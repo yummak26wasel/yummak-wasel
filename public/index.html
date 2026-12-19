@@ -13560,6 +13560,11 @@ function drvStackMode(){
 }
 function drvCanStack(id){ return drvStackMode() && drvStackIds.has(String(id)) && (availOrders||[]).some(o=>o.id===id) }
 function drvAvailList(){ return drvBusy() ? (availOrders||[]).filter(o=>drvCanStack(o.id)) : (availOrders||[]) }
+/* v912 (عبد 19/12: شكاوي تأخير وأكل بارد — «بلش بالاول بس لاتشيل مكان طلب الثاني حاليا خلي بس مينضغط عليه»):
+   settings.stackOff=true ← كل سايق طلب واحد بس. الطلب الثاني يبقى يطلع بمكانه، بس زرّه مقفول، وما يرن ولا تنفتح شاشته.
+   السيرفر (claim_order2) يرفض هم. ترجيعه: update settings set "stackOff"=false where key='app' */
+function drvStackOff(){ return !!(SET && SET.stackOff===true) }
+const STK_LOCK_MSG='🔒 هسه كل سايق ياخذ طلب واحد بس — كمّل طلبك أول، وبعدين تگدر تاخذ طلب جديد';
 async function drvStackRefresh(){
   if(!drvStackMode() || !drvCanTake() || !(availOrders||[]).length){ if(drvStackIds.size){ drvStackIds=new Set(); scheduleDriverRender() } return }
   /* القائمة تتحدث كل ثانيتين — نسأل السيرفر بس إذا تغيّرت الطلبات، أو كل 20 ثانية */
@@ -13570,7 +13575,7 @@ async function drvStackRefresh(){
   try{
     const r=await rpc('drv_stack_list',{});
     drvStackIds=new Set((Array.isArray(r)?r:[]).map(String));
-    if(drvStackMode()) (availOrders||[]).forEach(o=>{ if(drvStackIds.has(String(o.id)) && !_stkSeen.has(o.id)){ _stkSeen.add(o.id); if(!dofCur){ alarm('driver',o); dofShow(o,false) } } });
+    if(drvStackMode() && !drvStackOff()) (availOrders||[]).forEach(o=>{ if(drvStackIds.has(String(o.id)) && !_stkSeen.has(o.id)){ _stkSeen.add(o.id); if(!dofCur){ alarm('driver',o); dofShow(o,false) } } });
     scheduleDriverRender();
   }catch(e){ _stkKey=''; /* إذا ما وصل — يبقى طلب واحد مثل قبل */ }
   finally{ _stkBusy=false; if(_stkAgain){ _stkAgain=false; setTimeout(()=>{ try{ drvStackRefresh() }catch(_){} },1500) } }
@@ -13579,6 +13584,7 @@ function dofShow(o,sp){
   if(!o||!o.id||!me||me.role!=='driver'||me.duty===false) return;
   if(!drvCanTake()) return;   /* v445: سائق ينتظر الموافقة / موقوف ما يطلعله عرض (حتى لو وصله إشعار) */
   if(drvBusy() && (sp || !drvCanStack(o.id))) return;   /* v631: إلا الطلب الثاني اللي على نفس الطريق */
+  if(drvBusy() && drvStackOff()) return;   /* v912: طلب واحد بس — الثاني ما ينفتح */
   if(dofCur) return;
   dofCur={o, sp:!!sp, t0:Date.now()};
   dofRender(); dofRing();
@@ -22482,7 +22488,7 @@ function _renderDriverBody(){
       <div class="dvtip"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.3 18h5.4"/><path d="M10 21h4"/><path d="M12 3a5.6 5.6 0 0 1 3.4 10.1c-.6.5-.9 1.1-.9 1.9h-5c0-.8-.3-1.4-.9-1.9A5.6 5.6 0 0 1 12 3z"/></svg>
         تأكد من أن المفتاح في وضع متاح لاستقبال الطلبات.</div>`;
   }else{
-    av.innerHTML=(_stkL?'<div class="dvtip">🛵 تگدر تاخذ هذا الطلب ويه طلبك — استلمهن سوا من المحل</div>':'')+(_stkL||availOrders).map(o=>{
+    av.innerHTML=(_stkL?(drvStackOff()?'<div class="dvtip">'+STK_LOCK_MSG+'</div>':'<div class="dvtip">🛵 تگدر تاخذ هذا الطلب ويه طلبك — استلمهن سوا من المحل</div>'):'')+(_stkL||availOrders).map(o=>{
       const df=Number(o.deliveryFee||SET.deliveryFee||1250);
       const earn=(SET.commissionEnabled===true)?Math.max(0,df-(SET.commissionPerOrder||0)):df;
       const km=o.distanceKm!=null?Number(o.distanceKm).toFixed(1)+' كم تقريباً':'';
@@ -22522,7 +22528,7 @@ function _renderDriverBody(){
             <div><span>أرباحك من هذا الطلب</span><b>${xFareOpen(o)?'حتى '+Number(o.fare_max||df).toLocaleString():earn.toLocaleString()} د.ع</b></div>
           </div>
         </div>
-        <button class="av-go" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر الصندوق واقبل':`<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل`}</button>
+        ${(_stkL&&drvStackOff())?'<button class="av-go stk-lock" disabled>🔒 طلب واحد بس هسه</button>':`<button class="av-go" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر الصندوق واقبل':`<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.5 2.5 2 10.2l7.6 2.9 2.9 7.6z"/><path d="M21.5 2.5 9.6 13.1"/></svg> ابدأ بالتوصيل`}</button>`}
         ${o.q_until?`<button class="q-no" onclick="qDecline('${o.id}')">رفض — خلّيه للي بعدي</button>`:''}
       </div>`}).join('');
   }
@@ -22564,7 +22570,7 @@ function _renderDriverBody(){
           ${_dt?`<div class="av-ft" style="margin-top:8px"><div class="av-cnt"><b>${_dt}</b><span>المسافة للمحل</span></div><div class="av-cnt"><b>~${_eta} دقيقة</b><span>الوقت التقريبي</span></div></div>`:''}
           <div style="display:flex;gap:9px;margin-top:11px">
             <button class="av-go" style="flex:1;margin-top:0;background:rgba(255,255,255,.16);box-shadow:none" onclick="amReject('${o.id}')">رفض</button>
-            <button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر واقبل':'قبول الطلب'}</button>
+            ${(drvBusy()&&drvStackOff())?'<button class="av-go stk-lock" style="flex:2;margin-top:0" disabled>🔒 طلب واحد بس هسه</button>':`<button class="av-go" style="flex:2;margin-top:0" onclick="claim('${o.id}')">${_boxBlocks(o)?'📦 صوّر واقبل':'قبول الطلب'}</button>`}
           </div>
         </div>`;
     }
@@ -22796,6 +22802,7 @@ async function claim(id){
   if(_boxBlocks((availOrders||[]).find(x=>x.id===id))){ try{ dofClose&&dofClose() }catch(e){} return boxAskFor(id) }
   /* v631: إذا عنده طلب — يگدر ياخذ بس الطلب الثاني اللي على نفس الطريق */
   const _2nd=drvBusy();
+  if(_2nd && drvStackOff()){ try{ dofClose&&dofClose() }catch(e){} return toast(STK_LOCK_MSG) }   /* v912 */
   if(_2nd && !drvCanStack(id)){ try{ dofClose&&dofClose() }catch(e){}
     return toast(drvStackMode()?'ما تگدر تاخذ هذا الطلب ويه طلبك — لازم يكون من نفس المحل أو محل قريب، وبيت الزبون داخل دائرة التوصيل':'عندك طلب شغّال — كمّله أول وبعدين تطلعلك طلبات جديدة') }
   /* v866: طلب راوة — السائق يكتب أجرته قبل ما ياخذ الطلب (أعلى شي fare_max) */
@@ -36798,6 +36805,8 @@ html[data-theme=dark] .p4p-st>*{border-color:#1d1829}html[data-theme=dark] .p4p-
 .ao-dt{float:left;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:#EAF3FF;color:#2F6FD6;margin-right:6px;line-height:1.6}.ao-dt.late{background:#FFEDEE;color:#DC2626}.ao-dt.done{background:#E7F8EE;color:#15803D}
 .ao-ar{float:left;display:inline-flex;align-items:center;gap:3px;max-width:52%;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:#F1ECFF;color:#6D28D9;margin-right:6px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ao-ar .wic{width:13px;height:13px;flex:none;stroke-width:2.2}
 html[data-theme=dark] .ao-ar{background:#241a3d;color:#c4b5fd}
+.av-go.stk-lock,.av-go.stk-lock:disabled{background:#E9E5F2!important;color:#7A7091!important;box-shadow:none!important;cursor:not-allowed;opacity:1}
+html[data-theme=dark] .av-go.stk-lock{background:#2a2440!important;color:#a49cbb!important}
 html[data-theme=dark] .ao-dt{background:#16233a;color:#93c5fd}html[data-theme=dark] .ao-dt.late{background:#2e1517;color:#fca5a5}html[data-theme=dark] .ao-dt.done{background:#132a1e;color:#86efac}
 /* v834 (عبد 13/12 «من اضغط على ام عبدالله ما تطلع تفاصيل»): سطر الزبون بورقة الطلب يفتح ملف الزبون */
 #aoSheet .aorow.aocus{cursor:pointer;border-radius:16px;transition:background .15s}#aoSheet .aorow.aocus:active{background:#F4F0FF}
@@ -37122,7 +37131,7 @@ window.__silent = function(e, where){
 <script>
 /* ══ v324: تبليغ تلقائي بالأخطاء — أي خطأ عند زبون/سائق/مطعم يوصل للمؤسس بدون ما يحس أحد ══ */
 (function(){
-  var VER='v911', seen={}, n=0, q=[], t=null;
+  var VER='v912', seen={}, n=0, q=[], t=null;
   window.__VER=VER;   /* v880: للقياس */
   var NOISE=/ResizeObserver|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|aborted|انتهت المهلة|الاتصال ضعيف|ماكو اتصال|ERR_|chrome-extension|moz-extension|safari-(web-)?extension|webkit-masked-url|Non-Error promise rejection|cancelled|cancelado/i;
   function scr(){ try{ return [].map.call(document.querySelectorAll('.screen.on'),function(e){ return e.id }).join(',')+'|'+(window.__step||'') }catch(e){ return '' } }
@@ -37380,7 +37389,7 @@ setInterval(function(){ try{ if(document.visibilityState==='visible' && me && me
 /* حارس الشاشة الفارغة: إذا ما يبين شي (لا صورة البداية ولا شاشة ولا تحميل) نطلّع «جاري التحميل».
    وبأسفلها رقم النسخة والمرحلة — حتى نعرف من الصورة وين واكف */
 (function(){
-  var VER='v911', t0=Date.now();
+  var VER='v912', t0=Date.now();
   function vis(el){ if(!el) return false; var cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0' }
   function tick(){
     try{
